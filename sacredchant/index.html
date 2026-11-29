@@ -3735,6 +3735,7 @@ function getSupabase() {
 }
 
 function showBanned(info){
+  try{localStorage.setItem('sc-blocked',JSON.stringify(info||{}))}catch(e){}
   try{$('#auth').classList.remove('on');}catch(e){}
   try{document.getElementById('app')?.remove();}catch(e){}
   let b=document.getElementById('banned');
@@ -4017,6 +4018,7 @@ document.addEventListener('DOMContentLoaded', () => {
 /* ENTRA DIRETO no app (visitante), sem muro de login. Se houver sessão salva ou e-mail na URL,
    o login acontece sozinho. O e-mail só é pedido quando a pessoa clica em pegar +10 tokens ou gastar tokens. */
 window.__account=false;window.__pendingAction=null;
+try{var __bk=localStorage.getItem('sc-blocked');if(__bk){var __bi=null;try{__bi=JSON.parse(__bk)}catch(e){}setTimeout(function(){showBanned(__bi)},0)}}catch(e){}
 function loggedIn(){return window.__account===true}
 function showEmailPrompt(reason){try{var n=$('#authReason');if(n){n.textContent=reason||'';n.hidden=!reason}}catch(e){}try{document.body.classList.add('auth-popup')}catch(e){}$('#auth').classList.add('on');try{setTimeout(function(){var m=$('#aMail');if(m)m.focus()},150)}catch(e){}}
 function closeEmailPrompt(){$('#auth').classList.remove('on');try{document.body.classList.remove('auth-popup')}catch(e){}window.__pendingAction=null;}
@@ -4034,6 +4036,7 @@ function rememberedEmail(){
 function urlEmail(){try{var q=new URLSearchParams(location.search);var em=(q.get('email')||q.get('e')||q.get('buyer_email')||q.get('buyer_mail')||'').trim().toLowerCase();return EM.test(em)?em:''}catch(x){return ''}}
 getSupabase().then(function(c){return c.auth.getSession()}).then(function(r){
   if(window.__account||window.__appStarted)return;
+  try{if(localStorage.getItem('sc-blocked'))return}catch(e){}
   if(r&&r.data&&r.data.session)return; /* sessão salva: o onAuthStateChange já entra na conta */
   if(urlEmail())return;               /* e-mail no link: o autoLogin cuida */
   var em=rememberedEmail();
