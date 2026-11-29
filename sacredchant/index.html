@@ -91,7 +91,7 @@ details p,details li{color:var(--mute);margin-top:8px;font-size:15px}details ol{
 .dot.now{border-color:var(--acc);color:var(--acc)}
 .bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--gold));transition:width .4s}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}.stat b{display:block;font-size:26px;font-weight:800;color:var(--acc)}.stat small{color:var(--mute)}
-input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:13px 14px;font:inherit;margin:6px 0 12px}
+input[type=text],#acctIn{width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:13px 14px;font:inherit;margin:6px 0 12px}
 .sheet{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.sheet button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 16px;font-weight:600;color:var(--mute)}.sheet button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
 .tabbar div{display:flex;max-width:520px;margin:0 auto}
@@ -143,6 +143,8 @@ input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);
 @keyframes authArrow{0%,100%{transform:translate(0,0)}50%{transform:translate(6px,6px)}}
 @media(prefers-reduced-motion:reduce){.auth-arrow{animation:none}}
 .auth{position:fixed;inset:0;z-index:50;display:none;overflow:auto;padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,var(--b1),var(--b2))}.auth.on{display:block}.auth>div{max-width:420px;margin:0 auto;text-align:center}.auth form{text-align:left;margin-top:14px}.auth label{font-size:13px;font-weight:600;color:var(--mute)}.auth .err{color:#d24b4b;min-height:22px;font-size:14px;margin:4px 0 8px}
+body.auth-popup .auth-skip{display:block!important}
+body.auth-popup #authNote{display:none}
 .cert{display:none;position:fixed;inset:0;z-index:25;background:rgba(10,20,50,.6);place-items:center;padding:20px}.cert.on{display:grid}
 #baEarly{z-index:120} /* acima do Blessings Accelerator (.ba z-index:30) pra não abrir atrás */
 .cert>div{background:linear-gradient(160deg,#fffdf5,#e9f2ff);color:#1c2a4a;border:3px double #e0ad3e;border-radius:20px;padding:28px 22px;text-align:center;max-width:400px;width:100%}
@@ -1132,8 +1134,9 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
   <div class="card"><h3>Text size</h3><p class="lab" style="font-weight:500;margin:4px 0 10px">Make everything bigger and easier to read.</p>
    <div class="tsize"><button type="button" data-fs-set="n">Normal</button><button type="button" data-fs-set="l">Larger</button><button type="button" data-fs-set="x">Largest</button></div>
   </div>
-  <div class="card"><h3>Your account</h3><p class="lab" style="font-weight:500;margin:4px 0 8px">This is the email your account and purchases are tied to. It can't be changed here.</p>
-   <div class="acct-mail"><span class="em" id="acctEmail" title="">—</span><button type="button" class="cp" id="acctCopy">Copy</button></div>
+  <div class="card"><h3>Your account</h3><p class="lab" id="acctLab" style="font-weight:500;margin:4px 0 8px">This is the email your account and purchases are tied to. It can't be changed here.</p>
+   <div id="acctAdd" hidden><p class="lab" style="font-weight:500;margin:4px 0 10px">Add your email to keep your progress and tokens safe. No password needed.</p><input type="email" id="acctIn" inputmode="email" autocomplete="email" placeholder="your@email.com"><button type="button" class="btn" id="acctGo">Save my email</button><p id="acctErr" style="color:#ff9b9b;font-size:15px;margin:8px 0 0"></p></div>
+   <div class="acct-mail" id="acctBox"><span class="em" id="acctEmail" title="">—</span><button type="button" class="cp" id="acctCopy">Copy</button></div>
   </div>
   <div class="card bill"><h3>My subscription</h3><p class="lab" style="font-weight:500;margin:4px 0 10px">Your plan, status and next payment.</p>
    <div id="billBody"></div>
@@ -1201,11 +1204,13 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
 <svg width="120" height="90" viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="14" rx="24" ry="7" fill="none" stroke="#e0ad3e" stroke-width="4"/><circle cx="60" cy="44" r="18" fill="#ffe2c4"/><path d="M24 90c3-26 17-34 36-34s33 8 36 34z" fill="#7aa6f5"/></svg>
 <h1 style="font-size:26px;font-weight:800">Welcome to Sacred Chant</h1>
 <p class="intro" style="margin-top:4px">Just type your email and tap Enter. No password, no code.</p>
+<p class="intro" id="authReason" style="margin-top:4px;color:#f0d58a;font-weight:700" hidden></p>
 
 <form id="aForm" novalidate>
 <label for="aMail">Email</label><input type="text" id="aMail" inputmode="email" autocomplete="email" autocapitalize="none" maxlength="120" placeholder="you@email.com">
 <p class="err" id="aErr" role="alert"></p>
 <button type="submit" class="btn" id="aGo" style="width:100%">Enter</button></form>
+<button type="button" class="ghost auth-skip" id="authSkip" style="display:none;margin:12px auto 0">Maybe later</button>
 <div id="authNote" style="background:rgba(224,173,62,.14);border:1px solid rgba(224,173,62,.45);border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:14px;line-height:1.5;color:#f0d58a;text-align:left">📧 <b>Important: use the same email you bought with.</b> Your purchase, Light Tokens and access are tied to that email. Logging in with a different email opens an empty account.</div>
 </div></section>
 <div class="cert" id="lk"><div><p style="font-size:30px">🔒</p><h2 id="lkH"></h2><p id="lkT" style="margin-top:6px"></p><div class="low-actions"><button class="btn gold" id="lkU">Unlock now · 10 ✦</button><button class="ghost" id="lkX">Wait for it</button></div></div></div>
@@ -1279,7 +1284,7 @@ const CH=[
  {id:'nf',k:'n',n:'Forest wind',tag:'Field recording',m:'Be still.',x:'',noise:{t:'lowpass',f:420,q:.7,lfo:.12},g:'linear-gradient(135deg,#7dc79a,#3b8f7a)',e:'🌲',src:''}
 ];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let K='sc-guest';let S={name:'',light:10,min:0,days:[],last:'',vow:null,unl:null};
+let K='sc-guest';let S={name:'',light:10,min:0,days:[],last:'',vow:null,unl:null};try{const __r=localStorage.getItem('sc-guest');if(__r)S=Object.assign(S,JSON.parse(__r))}catch(x){}
 function loadUser(e){K='sc-user:'+e;S={name:'',light:10,min:0,days:[],last:'',lastTs:0,vow:null,unl:null};try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(x){}}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const ymd=d=>{const m=d.getMonth()+1,da=d.getDate();return d.getFullYear()+'-'+(m<10?'0'+m:m)+'-'+(da<10?'0'+da:da)},today=()=>ymd(new Date());
@@ -2196,6 +2201,7 @@ function renderRewardCard(){
  const b=$('#rwClaim');if(b)b.onclick=claimLoginReward;
 }
 async function claimLoginReward(){
+ if(!loggedIn())return requireAccount('Enter your email to claim your daily reward 🎁', claimLoginReward);
  const b=$('#rwClaim');if(b){b.disabled=true}
  try{
   const client=await getSupabase();
@@ -2278,6 +2284,7 @@ function sparkleToTokens(){
 $('#offer').onclick = async () => {
   const button = $('#offer');
   if (offerBusy || button.disabled || !canOffer()) return;
+  if(!loggedIn())return requireAccount('Enter your email to claim and save your free tokens 🎁', ()=>$('#offer').click());
   offerBusy = true;
   button.disabled = true;
   button.textContent = 'Sending your light...';
@@ -2357,6 +2364,7 @@ $('#cX').onclick=()=>$('#cert').classList.remove('on');
 const COST={chants:2},PLAY_COST=3;
 async function spend(n,cb){
   if(!Number.isInteger(n)||n<1)return;
+  if(!loggedIn()){requireAccount('Enter your email to use your tokens ✦', ()=>spend(n,cb));return;}
   try{
     const client=await getSupabase();
     const {data,error}=await client.rpc('spend_light',{p_amount:n});
@@ -3060,6 +3068,7 @@ function nextPaymentDate(){
 }
 function renderAccount(){
  const el=$('#acctEmail');if(!el)return;
+ try{const g=!(typeof loggedIn==='function'&&loggedIn());const a=$('#acctAdd'),b=$('#acctBox'),l=$('#acctLab'),o=$('#sOut');if(a)a.hidden=!g;if(b)b.style.display=g?'none':'';if(l)l.style.display=g?'none':'';if(o)o.style.display=g?'none':''}catch(e){}
  const em=(S.email||'').trim();
  el.textContent=em||'Not signed in';el.title=em;
 }
@@ -3738,9 +3747,17 @@ function showBanned(info){
 }
 
 function enterApp(user){
+var __gRaw=null,__hadUser=false;try{__gRaw=localStorage.getItem('sc-guest');__hadUser=!!localStorage.getItem('sc-user:'+user.id)}catch(e){}
+var __isNew=false;try{var __c=Date.parse(user&&user.created_at||'');__isNew=Number.isFinite(__c)&&(Date.now()-__c)<20*60*1000}catch(e){}
             loadUser(user.id);
+/* Visitante que acabou de criar a conta: leva junto o que fez como visitante (quiz, dias, sequência).
+   Contas que JÁ EXISTIAM nunca são tocadas: usam só os dados delas. */
+var __migrated=false;
+if(__gRaw&&__isNew&&!__hadUser){try{var __g=JSON.parse(__gRaw);if(__g&&typeof __g==='object'){delete __g.email;S=Object.assign(S,__g);__migrated=true}}catch(e){}}
+try{localStorage.removeItem('sc-guest')}catch(e){}
 
 if (user.email) S.email = user.email;
+try{if(user.email)localStorage.setItem('sc-last-email',String(user.email).toLowerCase())}catch(e){}
 if (user.user_metadata?.full_name) {
   S.name = user.user_metadata.full_name;
 }
@@ -3763,10 +3780,15 @@ checkStreakFreeze();
 homeTiles();
 
 save();
+if(__migrated){try{baSyncBa()}catch(e){}try{if(S.novena)novSync()}catch(e){}try{if(S.onboardingSeen&&sbClient)sbClient.auth.updateUser({data:{sacredchant_onboarding_seen:true}}).catch(()=>{})}catch(e){}}
 if(typeof applyFs==='function')applyFs(curFs());
+window.__account=true; /* a partir daqui a pessoa tem conta (e-mail) */
+try{document.body.classList.remove('auth-popup')}catch(e){}
 $('#auth').classList.remove('on');
 go('home');
 render();
+/* roda a ação que a pessoa tentou fazer antes de digitar o e-mail (pegar +10, gastar tokens...) */
+try{if(window.__pendingAction){var __f=window.__pendingAction;window.__pendingAction=null;setTimeout(function(){try{__f()}catch(e){}},400)}}catch(e){}
 if(typeof maybeA2==='function')maybeA2();
 if(typeof applyDmsPending==='function')applyDmsPending();
 
@@ -3804,20 +3826,18 @@ async function pwForEmail(email) {
     if(mail&&mail.value){var note=document.getElementById('authNote');if(note)note.innerHTML='📧 <b>Signing you in with the email from your purchase.</b><br>Wrong email? Tap the field above to change it.';}
   }catch(e){}
 })();
-$('#aForm').onsubmit = async e => {
-  e.preventDefault();
-
-  const email = $('#aMail').value.trim().toLowerCase();
-  const button = $('#aGo');
-  const error = $('#aErr');
+$('#aForm').onsubmit = e => { e.preventDefault(); doLogin($('#aMail').value, $('#aErr'), $('#aGo')); };
+async function doLogin(rawEmail, error, button, silent) {
+  const email = String(rawEmail||'').trim().toLowerCase();
+  error = error || {textContent:''};
+  const btnLabel = button ? button.textContent : '';
 
   if (!EM.test(email)) {
     error.textContent = 'Enter a valid email address.';
     return;
   }
 
-  button.disabled = true;
-  button.textContent = 'Entering...';
+  if (button) { button.disabled = true; button.textContent = silent ? btnLabel : 'Entering...'; }
   error.textContent = '';
 
   try {
@@ -3852,11 +3872,11 @@ $('#aForm').onsubmit = async e => {
     console.error('Authentication error:', err);
     error.textContent = err.message || 'Could not log in. Please try again.';
   } finally {
-    button.disabled = false;
-    button.textContent = 'Enter';
+    if (button) { button.disabled = false; button.textContent = btnLabel || 'Enter'; }
   }
-};
+}
 
+try{var __sk=$('#authSkip');if(__sk)__sk.onclick=closeEmailPrompt;}catch(e){}
 /* Login AUTOMÁTICO: se o e-mail veio no link da compra (?email=...), entra sozinho,
    sem a pessoa precisar digitar ou tocar em nada. Só mostra a tela de login se não houver e-mail,
    ou se o login automático falhar. */
@@ -3866,13 +3886,12 @@ $('#aForm').onsubmit = async e => {
     var em=(q.get('email')||q.get('e')||q.get('buyer_email')||q.get('buyer_mail')||'').trim().toLowerCase();
     if(!em||!EM.test(em))return;
     var mail=$('#aMail');if(mail)mail.value=em;
-    var btn=$('#aGo');if(btn){btn.disabled=true;btn.textContent='Signing you in…';}
-    // espera o Supabase checar se já existe sessão salva; se não houver, entra sozinho.
+    // espera o Supabase checar se já existe sessão salva; se não houver, entra sozinho (mesmo com a tela escondida).
     setTimeout(function(){
-      if($('#auth').classList.contains('on') && !window.__appStarted){
+      if(!window.__account && !window.__appStarted){
         try{ if($('#aForm').requestSubmit){$('#aForm').requestSubmit();} else {$('#aGo').click();} }
         catch(e){ try{$('#aGo').click();}catch(_){ } }
-      } else if(btn){ btn.disabled=false; btn.textContent='Enter'; }
+      }
     }, 1000);
   }catch(e){}
 })();
@@ -3887,7 +3906,9 @@ $('#sOut').onclick = async () => {
 
   try {
     localStorage.removeItem('sc-session');
+    localStorage.removeItem('sc-last-email');
   } catch (err) {}
+  window.__account = false;
 
   clearTimeout(nt);
   $('#aMail').value = '';
@@ -3993,10 +4014,33 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 });
 
-/* Tutorial de acesso: so carrega e mostra o video quando a pessoa clica */
+/* ENTRA DIRETO no app (visitante), sem muro de login. Se houver sessão salva ou e-mail na URL,
+   o login acontece sozinho. O e-mail só é pedido quando a pessoa clica em pegar +10 tokens ou gastar tokens. */
+window.__account=false;window.__pendingAction=null;
+function loggedIn(){return window.__account===true}
+function showEmailPrompt(reason){try{var n=$('#authReason');if(n){n.textContent=reason||'';n.hidden=!reason}}catch(e){}try{document.body.classList.add('auth-popup')}catch(e){}$('#auth').classList.add('on');try{setTimeout(function(){var m=$('#aMail');if(m)m.focus()},150)}catch(e){}}
+function closeEmailPrompt(){$('#auth').classList.remove('on');try{document.body.classList.remove('auth-popup')}catch(e){}window.__pendingAction=null;}
+function requireAccount(reason,cb){if(loggedIn()){if(typeof cb==='function')cb();return}window.__pendingAction=(typeof cb==='function')?cb:null;showEmailPrompt(reason)}
 setAuth('login');
-try{if(typeof healthStop==='function')healthStop()}catch(e){}$('#auth').classList.add('on');
+try{go('home')}catch(e){}
 
+try{var __ag=$('#acctGo');if(__ag)__ag.onclick=function(){var v=($('#acctIn').value||'').trim();if(!EM.test(v.toLowerCase())){$('#acctErr').textContent='Please type a valid email.';return}window.__pendingAction=function(){try{go('me')}catch(e){}};doLogin(v,$('#acctErr'),__ag)}}catch(e){}
+function rememberedEmail(){
+  try{var e=localStorage.getItem('sc-last-email');if(e&&EM.test(e))return e}catch(x){}
+  /* contas antigas (antes desta versão): procura o e-mail salvo no progresso deste aparelho */
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('sc-user:')===0){var o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.email&&EM.test(String(o.email).toLowerCase()))return String(o.email).toLowerCase()}}}catch(x){}
+  return '';
+}
+function urlEmail(){try{var q=new URLSearchParams(location.search);var em=(q.get('email')||q.get('e')||q.get('buyer_email')||q.get('buyer_mail')||'').trim().toLowerCase();return EM.test(em)?em:''}catch(x){return ''}}
+getSupabase().then(function(c){return c.auth.getSession()}).then(function(r){
+  if(window.__account||window.__appStarted)return;
+  if(r&&r.data&&r.data.session)return; /* sessão salva: o onAuthStateChange já entra na conta */
+  if(urlEmail())return;               /* e-mail no link: o autoLogin cuida */
+  var em=rememberedEmail();
+  if(em){ doLogin(em,null,null,true); return; } /* já teve conta neste aparelho: entra sozinho, sem pedir nada */
+  /* visitante novo: mesmo começo de antes (Blessings Accelerator) */
+  try{if(!(S.ba&&S.ba.report)&&!S.onboardingSeen){S.onboardingSeen=true;save();document.body.classList.add('ba-forced');if(typeof openBA==='function')openBA()}}catch(e){}
+}).catch(function(){});
 getSupabase().catch(err => {
   console.error('Supabase initialization error:', err);
   $('#aErr').textContent =
