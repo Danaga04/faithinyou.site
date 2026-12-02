@@ -2990,7 +2990,7 @@ function novSync(){try{if(sbClient)sbClient.auth.updateUser({data:{sc_novena:S.n
 function homeTiles(){
  if(!S.firstSeen){S.firstSeen=Date.now();try{save()}catch(e){}} // marca o PRIMEIRO acesso (base do contador do sorteio)
  {const tn=$('#tNew');if(tn)tn.innerHTML=tile('data-new="'+AMEN_MOD.id+'"',AMEN_MOD.img,AMEN_MOD.t,0,'<span class="new-badge">NEW</span>');}
- $('#tSup').innerHTML=tile('data-mod="start"',IMG.start,'Start here',0)+tile('data-mod="pray"',IMG.pray,'I want to pray for you',0)+tile('data-bonus="install"',(BONUS.find(x=>x.id==='install')||{}).img,'How to install the app on your phone',0)+tile('data-mod="support"',IMG.support,'Support',0);
+ $('#tSup').innerHTML=tile('data-mod="start"',IMG.start,'Start here',0)+tile('data-bonus="install"',(BONUS.find(x=>x.id==='install')||{}).img,'How to install the app on your phone',0)+tile('data-mod="support"',IMG.support,'Support',0);
  $('#tPrd').innerHTML=tile('data-mod="solomon"',IMG.solomon,'7 Prayers of Solomon',0)+tile('data-mod="jesus"',JES_IMG,'7 Prayers of Jesus, guided by Mark',0)+PRODS.map(p=>tile('data-prod="'+p.id+'"',p.img,p.t,0)).join('');
  $('#tBon').innerHTML=NEWMODS.map(m=>tile('data-new="'+m.id+'"',m.img,m.t,0)).join('')+BONUS.filter(b=>b.id!=='install').map(b=>tile('data-bonus="'+b.id+'"',b.img,b.t,0)).join('');if(typeof renderDmsHome==='function')renderDmsHome();if(typeof renderNovCard==='function')renderNovCard();if(typeof renderRewardCard==='function')renderRewardCard()}
 /* desbloqueio permanente por conta (salvo no aparelho e na conta do usuario) */
@@ -4130,7 +4130,6 @@ setInterval(tickOffer, 1000);
   start: ['Open Start here · 2 ✦', () => mod('start')],
   solomon: ['Open 7 Prayers of Solomon · 2 ✦', () => mod('solomon')],
   jesus: ['Open 7 Prayers of Jesus', () => mod('jesus')],
-  pray: ['Open "I want to pray for you"', () => mod('pray')],
   store: ['Visit the Store', () => access('store')],
   chants: ['Open Chants · 2 ✦', () => access('chants')],
   buy: ['See Light Token plans', () => openBuy()],
@@ -4183,7 +4182,7 @@ setInterval(tickOffer, 1000);
  const KB = [
   /* ===== the app ===== */
   { id: 'about_app', k: ['what is this app', 'what is sacred chant', 'about the app', 'what can i do here', 'what does this app do', 'how does this app work', 'how does the app work', 'explain the app', 'what is in the app', 'what is inside'],
-   r: [() => "Sacred Chant is your pocket sanctuary: guided prayers, sacred chants and quiet practices for faith, peace and provision. On Home you'll find Support & blessings (Start here, \"I want to pray for you\", Support), My products (like the 7 Prayers of Solomon and the 7 Prayers of Jesus, which I guide), Exclusive bonuses, the things you trade for tokens, and rare prayers that open with time. The Chants tab has sacred mantras and relaxing sounds, the Store has special programs for 120 ✦, and Profile keeps your streak and certificate. Where would you like to begin?"],
+   r: [() => "Sacred Chant is your pocket sanctuary: guided prayers, sacred chants and quiet practices for faith, peace and provision. On Home you'll find Support & blessings (Start here, Support), My products (like the 7 Prayers of Solomon and the 7 Prayers of Jesus, which I guide), Exclusive bonuses, the things you trade for tokens, and rare prayers that open with time. The Chants tab has sacred mantras and relaxing sounds, the Store has special programs for 120 ✦, and Profile keeps your streak and certificate. Where would you like to begin?"],
    a: ['start', 'jesus', 'store'], f: ['How do Light Tokens work?', 'Where should I start?', 'What is free?'] },
   /* ===== aprendido com os e-mails de suporte (dúvidas reais dos clientes) ===== */
   { id: 'sup_link', k: ['where is the app', 'find the app', 'cannot find the app', 'lost the app', 'where do i find it', 'how do i open the app', 'open the app', 'unable to open', 'cannot open the app', 'app link', 'link to the app', 'the link', 'where is sacred chant', 'not in the play store', 'not in play store', 'google play', 'not in the app store', 'cannot download', 'can not download', 'get back in', 'come back to the app', 'how do i get back'],
@@ -4220,7 +4219,7 @@ setInterval(tickOffer, 1000);
    r: ["Distance doesn't matter at all to God. Your prayer reaches your loved one wherever they are, just as Jesus healed the centurion's servant from far away with a single word (Matthew 8:13). A beautiful way to pray for them every day is to add them to your Prayer Circle."],
    a: ['circle'] },
   { id: 'sup_circle', k: ['prayer circle', 'my circle', 'circle', 'add someone', 'add a person', 'add my family', 'photo of', 'take a photo', 'camera', 'answered prayers', 'god answered'],
-   r: ["In the Prayer Circle you add the people you love: a photo (optional, it stays only on your phone), who they are and what to pray for. Every day you get a new prayer with their name, from Scripture, and you can tap Listen to hear it. When God answers, tap \"God answered this prayer\" to keep it on your wall of answered prayers. Open it with Circle at the bottom, or the camera at the top."],
+   r: ["In the Prayer Circle you add the people you love: a photo (optional, it stays only on your phone), who they are and what to pray for. Every day you get a new prayer with their name, from Scripture. When God answers, tap \"God answered this prayer\" to keep it on your wall of answered prayers. Open it with Circle at the bottom, or the camera at the top."],
    a: ['circle'] },
   { id: 'sup_charges', k: ['charged twice', 'two charges', 'extra charge', 'extra charges', 'additional charge', 'more charges', 'new charges', 'why was i charged', 'charge i did not expect', 'did not expect', 'several charges', 'different amounts', 'bank statement', 'digistore on my statement', 'charged more', 'how much did i pay', 'won t be charged', 'not be charged again', 'will i be charged', 'be charged any more', 'charged any more', 'charged anymore', 'any more charges'],
    r: ["The Sacred Chant app itself is a one-time purchase. Right after checkout, a few extra programs are offered, and each one you chose is its own separate charge. They show on your statement as DIGISTORE24. Only the plans marked monthly (like Sacred Premium and the Light Token plans) renew each month until you cancel. If something was added by mistake, just tell our team with your purchase email and they'll help you."],
@@ -4244,13 +4243,13 @@ setInterval(tickOffer, 1000);
    r: [() => "Plenty is free: the Support popup, the 7 Prayers of Jesus (days 1 and 2 from the start), the bonuses How to install the app, 15 Words Prayer, Prayer of Saint Benedict and The Book of Hidden Light, plus Sacred Chant, Song of God, The Journey with My Angel and Family Protect in My products. And every 24 hours you get +10 ✦ free by offering your intention."],
    a: ['jesus', 'words15', 'benedict'], f: ['How do I get free tokens?', 'What costs tokens?'] },
   { id: 'tokens', k: ['light token', 'token', 'tokens', 'what are tokens', 'how do tokens work', 'what is light', 'my balance', 'how many tokens', 'how much light', 'what are the stars', 'star symbol', 'currency'],
-   r: [() => "Light Tokens (✦) are the light you use inside Sacred Chant. Right now you have " + G.light() + " ✦. You earn +10 ✦ free every 24 hours with \"Free tokens\" on Home, or you can add more with a plan. They open things like Start here (2 ✦ a day), a chant session (3 ✦), \"I want to pray for you\" (10 ✦ once), the Carlos Acutis and Archangel Raphael prayers (10 ✦, yours forever) and Store programs (120 ✦, yours forever). The 7 Prayers of Solomon and 7 Prayers of Jesus are all open for you."],
+   r: [() => "Light Tokens (✦) are the light you use inside Sacred Chant. Right now you have " + G.light() + " ✦. You earn +10 ✦ free every 24 hours with \"Free tokens\" on Home, or you can add more with a plan. They open things like Start here (2 ✦ a day), a chant session (3 ✦), the Carlos Acutis and Archangel Raphael prayers (10 ✦, yours forever) and Store programs (120 ✦, yours forever). The 7 Prayers of Solomon and 7 Prayers of Jesus are all open for you."],
    a: ['offer', 'buy'], f: ['How do I get free tokens?', 'What costs tokens?', 'My tokens did not arrive'] },
   { id: 'free_tokens', k: ['free tokens', 'free light', 'earn tokens', 'get tokens', 'get more tokens', 'more light', 'daily light', 'daily reward', 'free tokens', 'free token', 'offer your intention', 'offer my intention', 'intention button', 'claim', 'plus 10', '+10', 'daily bonus', 'every day tokens'],
    r: [() => G.canOffer() ? "Your daily light is ready right now! Go to Home and tap \"Free tokens\". Take one breath, hold your intention in your heart, and +10 ✦ are added. You can do it once every 24 hours." : "You already offered your intention. Your next free +10 ✦ will be ready in about " + fmtLeft(G.offerLeft()) + ". The button on Home shows the countdown, and in Profile you can turn on a reminder so you don't miss it."],
    a: ['offer', 'profile'], f: ['What can I do with tokens?', 'How do I buy more tokens?'] },
   { id: 'costs', k: ['what costs', 'how much does it cost', 'how much is', 'price of', 'cost tokens', 'spend tokens', 'why did i lose tokens', 'tokens disappeared', 'tokens went down', 'charged tokens', 'took my tokens', 'used my tokens'],
-   r: [() => "Here's what uses Light Tokens: Start here costs 2 ✦ to open (once per day), the Chants tab 2 ✦, each chant session 3 ✦, \"I want to pray for you\" 10 ✦ once, Archangel Raphael 10 ✦ (forever), Carlos Acutis free, each Store program 120 ✦ (forever), and talking with me 3 ✦ per message. The 7 Prayers of Solomon and the 7 Prayers of Jesus are all open — every day is free to go through."],
+   r: [() => "Here's what uses Light Tokens: Start here costs 2 ✦ to open (once per day), the Chants tab 2 ✦, each chant session 3 ✦, Archangel Raphael 10 ✦ (forever), Carlos Acutis free, each Store program 120 ✦ (forever), and talking with me 3 ✦ per message. The 7 Prayers of Solomon and the 7 Prayers of Jesus are all open — every day is free to go through."],
    a: ['offer', 'buy'], f: ['How do I get free tokens?', 'What is free?'] },
   { id: 'plans', k: ['plan', 'plans', 'buy tokens', 'purchase tokens', 'price', 'prices', 'how much', 'pricing', 'premium', 'devotional plan', 'essential plan', 'sacred premium', 'package', 'pay', 'payment', 'checkout', 'digistore', 'upgrade'],
    r: [() => { const p = G.plans(); return p.length ? "These are the Light Token plans: " + list(p.map(x => x.name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) + ' — ' + x.tokens.toLocaleString('en-US') + ' ✦ for ' + x.price + (x.monthly ? ' per month' : x.yearly ? ' per year' : ' one-time'))) + ". Sacred Premium is the best value. All plans are monthly subscriptions. Tap the ✦ counter at the top of the screen anytime to see them." : "Tap the ✦ counter at the top of the screen to see the Light Token plans." }],
@@ -4285,9 +4284,6 @@ setInterval(tickOffer, 1000);
   { id: 'jesus7', k: ['7 prayers of jesus', 'seven prayers of jesus', 'prayers of jesus', 'jesus program', 'guided by mark', 'jesus day'],
    r: [() => { const o = G.jesOpenDays(); return "The 7 Prayers of Jesus is the journey I guide, and it's free. Days 1 and 2 are open right away. Each following day opens on its own day (day 3 after 3 days, day 4 after 4 days…), or you can open it at once for 20 ✦." + (o ? " For you, day" + (o.length > 1 ? 's ' : ' ') + list(o.map(String)) + (o.length > 1 ? ' are' : ' is') + " open now." : " Take it slowly, one prayer a day.") }],
    a: ['jesus'] },
-  { id: 'prayforyou', k: ['i want to pray for you', 'pray for you module', 'personal reading', 'reading', 'quiz', 'message meant for me', 'my message'],
-   r: ["In \"I want to pray for you\" you answer three short questions about what's on your heart, and a personal reading is prepared for your reflection. You unlock it once for 10 ✦ and it stays open for you."],
-   a: ['pray'] },
   { id: 'support_mod', k: ['support', 'contact', 'talk to a human', 'real person', 'customer service', 'help desk', 'speak to someone', 'email you', 'contact you', 'yellow button', 'yellow chat', 'team'],
    r: ["Our team is happy to help with anything about orders, payments, access or refunds. Tap the yellow chat button at the bottom right (or the Support tile on Home), write your name, email and question, and send it. They'll reply to your email."],
    a: ['support'] },
@@ -4802,6 +4798,31 @@ body.mm-open #supportFab,body.mm-open .help-fab{display:none!important}
 .pc-ring .pc-core .pc-ic{width:24px;height:24px;stroke-width:1.8}
 .pc-ring .pc-orb .pc-ic{width:16px;height:16px;opacity:.8}
 @keyframes pcGlow{0%,100%{box-shadow:0 0 22px rgba(247,220,146,.55)}50%{box-shadow:0 0 40px rgba(247,220,146,.95)}}
+.pc-tree{position:relative;width:100%;max-width:340px;aspect-ratio:3/2;margin:-4px auto 6px;cursor:pointer}
+.pc-tree-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pc-trunk{fill:none;stroke:url(#pcBr);stroke-width:6;stroke-linecap:round}
+.pc-trunk.thin{stroke-width:2;opacity:.6}
+.pc-branch{fill:none;stroke:url(#pcBr);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:4 6;animation:pcFlow 3.2s linear infinite;opacity:.9}
+@keyframes pcFlow{to{stroke-dashoffset:-40}}
+.pc-root{fill:#fff3cf;filter:drop-shadow(0 0 6px #f7dc92);animation:pcGlow 3.2s ease-in-out infinite}
+.pc-halo{animation:pcHaloP 5s ease-in-out infinite;transform-origin:150px 40px}
+@keyframes pcHaloP{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+.pc-node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;animation:pcFloat 5s ease-in-out infinite;z-index:1}
+@keyframes pcFloat{0%,100%{transform:translate(-50%,-50%) translateY(0) rotate(0)}25%{transform:translate(-50%,-50%) translateY(-6px) rotate(-1.5deg)}50%{transform:translate(-50%,-50%) translateY(-2px) rotate(0)}75%{transform:translate(-50%,-50%) translateY(-7px) rotate(1.5deg)}}
+.pc-face{width:clamp(40px,13vw,54px);height:clamp(40px,13vw,54px);border-radius:50%;border:2px solid var(--gold);background:#26305e center/cover no-repeat;display:grid;place-items:center;color:var(--gold2);font-weight:800;font-size:18px;box-shadow:0 0 0 4px rgba(224,173,62,.12),0 0 18px rgba(247,220,146,.45)}
+.pc-node:not(.empty) .pc-face{animation:pcGlow 3.6s ease-in-out infinite}
+.pc-node.empty .pc-face{border:1.5px dashed rgba(224,173,62,.55);background:rgba(255,255,255,.04);box-shadow:none;opacity:.7}
+.pc-face .pc-ic{width:18px;height:18px}
+.pc-node small{font-size:11.5px;font-weight:700;color:#fbeecb;background:rgba(13,22,54,.7);padding:1px 7px;border-radius:99px;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-spark{position:absolute;bottom:0;font-style:normal;font-size:9px;color:#f7dc92;opacity:0;animation:pcRise 7s linear infinite;pointer-events:none}
+@keyframes pcRise{0%{opacity:0;transform:translateY(0)}15%{opacity:.8}100%{opacity:0;transform:translateY(-150px)}}
+.pc-until{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:var(--gold2);border:1px solid rgba(224,173,62,.45);border-radius:999px;padding:5px 12px}
+.pc-or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:20px 0 12px}
+.pc-or::before,.pc-or::after{content:"";flex:1;height:1px;background:rgba(160,185,245,.25)}
+.pc-dw{border:1px solid rgba(224,173,62,.55);border-radius:18px;padding:16px;background:linear-gradient(135deg,rgba(224,173,62,.12),rgba(255,255,255,.03));text-align:left}
+.pc-dw b.t{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:23px;color:#fff3cf;margin-bottom:4px}
+.pc-dw p{margin:0 0 12px;color:#dfe6f7;font-size:15.5px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){.pc-node,.pc-branch,.pc-spark,.pc-halo,.pc-root,.pc-face{animation:none!important}}
 .pc-hero h2{font-size:34px;font-weight:700;margin:6px 0 4px;line-height:1.1}
 .pc-hero p{color:var(--mute);font-size:16px;line-height:1.5;max-width:420px;margin:0 auto}
 .pc-stats{display:flex;gap:8px;margin:14px 0 0}
@@ -4917,7 +4938,7 @@ textarea.pc-in{min-height:96px;resize:vertical;font-size:17px;line-height:1.45}
 </div></div>
 <section class="pc-ov" id="pcAdd" role="dialog" aria-modal="true" aria-label="Add someone to your Prayer Circle"><div class="pc-wrap" id="pcAddBody"></div></section>
 <section class="pc-ov" id="pcView" role="dialog" aria-modal="true" aria-label="Prayer"><div class="pc-wrap" id="pcViewBody"></div></section>
-<div class="pc-bar" id="pcBar"><button type="button" class="pc-big alt" id="pcRead"></button><button type="button" class="pc-big" id="pcAmen"></button></div>
+<div class="pc-bar" id="pcBar"><button type="button" class="pc-big" id="pcAmen"></button></div>
 <input type="file" id="pcCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="pcLib" accept="image/*" hidden>
 
@@ -5037,7 +5058,7 @@ function prayedToday(p){return !!(p.prayed&&p.prayed[dayKey()])}
 function daysPrayed(p){return p.prayed?Object.keys(p.prayed).length:0}
 function active(){return st().people.filter(p=>!p.answered)}
 function answered(){return st().people.filter(p=>p.answered)}
-function pcPro(){return premiumOK()||!premGated()} /* contas criadas ANTES do corte têm o Circle grátis, pra sempre */
+function pcPro(){return premiumOK()||!!circleUntil()||!premGated()||(typeof prayerSub==='function'&&prayerSub())} /* contas criadas ANTES do corte têm o Circle grátis, pra sempre */
 function pcLocked(p){return !pcPro()&&!!p&&dayKey(new Date(p.created||Date.now()))!==dayKey()}
 function saveAll(){try{save()}catch(e){}pcSync();pcBadge();try{pcHome()}catch(e){}}
 function pcSync(){try{if(!(typeof loggedIn==='function'&&loggedIn())||!sbClient)return;const c=st();const slim={people:c.people.map(p=>({id:p.id,name:p.name,rel:p.rel,need:p.need,note:p.note,created:p.created,prayed:p.prayed,answered:p.answered})),total:c.total||0};sbClient.auth.updateUser({data:{sc_circle:slim}}).catch(()=>{})}catch(e){}}
@@ -5091,12 +5112,21 @@ function pcRender(){
  const box=$('#s-circle');if(!box)return;
  const c=st(),act=active(),ans=answered();
  const todo=act.filter(p=>!prayedToday(p)).length;
- const orbs=act.slice(0,6);
- const pos=[[39,0],[78,20],[78,58],[39,78],[0,58],[0,20]];
- let ring='<div class="pc-ring" aria-hidden="true"><span class="pc-core">'+ic('star')+'</span>';
- for(let i=0;i<6;i++){const p=orbs[i],ph=p?getPhoto(p.id):'';ring+='<span class="pc-orb" style="left:'+pos[i][0]+'px;top:'+pos[i][1]+'px;'+(ph?'background-image:url('+ph+')':'')+'">'+(p&&!ph?initial(p):(p?'':ic('plus')))+'</span>'}
+ const TP=[[50,17],[24,33],[76,33],[10,60],[90,60],[33,64],[67,64]]; /* posições (%) dos rostos na árvore */
+ const tp=act.slice(0,7);
+ let ring='<div class="pc-tree" aria-hidden="true"><svg class="pc-tree-svg" viewBox="0 0 300 200" preserveAspectRatio="none"><defs><linearGradient id="pcBr" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8a6420"/><stop offset=".6" stop-color="#e0ad3e"/><stop offset="1" stop-color="#fff0c2"/></linearGradient><radialGradient id="pcHalo"><stop offset="0" stop-color="#fff3cf" stop-opacity=".55"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></radialGradient></defs>'
+  +'<circle cx="150" cy="40" r="70" fill="url(#pcHalo)" class="pc-halo"/>'
+  +'<path class="pc-trunk" d="M150 200 C146 188 154 174 150 160"/><path class="pc-trunk thin" d="M150 200 C140 196 128 199 118 200M150 200 C160 196 172 199 182 200"/>';
+ TP.forEach((q,i)=>{const x=q[0]*3,y=q[1]*2;const c2=Math.min(y+46,150);ring+='<path class="pc-branch" style="animation-delay:'+(i*.35)+'s" d="M150 160 C150 '+(160-30)+' '+x+' '+c2+' '+x+' '+(y+20)+'"/>'});
+ ring+='<circle cx="150" cy="160" r="5" class="pc-root"/></svg>';
+ TP.forEach((q,i)=>{const p=tp[i],ph=p?getPhoto(p.id):'';
+  ring+='<span class="pc-node'+(p?'':' empty')+'" style="left:'+q[0]+'%;top:'+q[1]+'%;animation-delay:'+(-i*1.3)+'s;animation-duration:'+(5+(i%3))+'s">'
+   +'<span class="pc-face"'+(ph?' style="background-image:url('+ph+')"':'')+'>'+(p?(ph?'':initial(p)):ic('plus'))+'</span>'
+   +(p?'<small>'+esc(relOf(p.rel).self?'Me':(p.name||'').split(' ')[0])+'</small>':'')+'</span>'});
+ for(let i=0;i<9;i++)ring+='<i class="pc-spark" style="left:'+(8+i*10.5)+'%;animation-delay:'+(i*.9)+'s;animation-duration:'+(6+i%4)+'s">✦</i>';
  ring+='</div>';
  let h='<div class="pc-hero">'+ring+'<h2 class="pc-gold">My Prayer Circle</h2><div class="pc-orn"><span></span>✦<span></span></div><p>Add the people you love. Every day you get a <b>new prayer for each one</b>, with their name, from the Word of God.</p>'
+  +(circleUntil()&&!premiumOK()?'<span class="pc-until">Prayer Circle active until '+new Date(circleUntil()).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})+'</span>':'')
   +'<div class="pc-stats"><div><b>'+act.length+'</b><small>in my circle</small></div><div><b>'+(c.total||0)+'</b><small>prayers said</small></div><div><b>'+ans.length+'</b><small>answered</small></div></div></div>';
  h+='<p class="pc-sh">'+(act.length?'Today’s prayers':'Start your circle')+(act.length?'<small>'+(todo?todo+' waiting':'All prayed')+'</small>':'')+'</p><div class="pc-list">';
  if(!act.length)h+='<p class="pc-empty">Who is on your heart today? A child, a grandchild, a husband who is sick, a friend who is struggling? Add them below. It takes less than a minute.</p>';
@@ -5195,7 +5225,7 @@ function openView(id){
   +'<div class="pc-more"><button type="button" class="wide" id="pcAnsBtn">'+ic('sunrise')+' God answered this prayer</button><button type="button" id="pcShare">'+ic('send')+' Send to '+(self?'a friend':esc(p.name))+'</button><button type="button" id="pcEdit">'+ic('pen')+' Change</button><button type="button" id="pcDel" style="grid-column:1/-1;background:none;border:0;color:var(--mute);text-decoration:underline;min-height:40px">Remove from my circle</button></div>';
  $('#pcViewBody').innerHTML=h;
  $('#pcView').classList.add('on');$('#pcView').scrollTop=0;$('#pcBar').classList.add('on');document.body.classList.add('nos');
- $('#pcAmen').innerHTML=done?ic('check')+' Prayed today':'Amen';const rb=$('#pcRead');if(rb&&!speaking)rb.innerHTML=ic('speaker')+' Listen';
+ $('#pcAmen').innerHTML=done?ic('check')+' Prayed today':'Amen';
  $('#pcViewX').onclick=closeView;
  $('#pcAnsBtn').onclick=()=>markAnswered(p);
  $('#pcEdit').onclick=()=>{spStop();closeView();openAdd(p)};
@@ -5259,10 +5289,9 @@ window.pcHome=pcHome;
 /* ---------- ligações ---------- */
 try{$('#topCam').onclick=()=>{go('circle');if(!active().length)setTimeout(openAdd,250)}}catch(e){}
 $('#pcCam').onchange=onFile;$('#pcLib').onchange=onFile;
-$('#pcRead').onclick=()=>spToggle(viewParas);
 $('#pcAmen').onclick=amen;
 document.addEventListener('click',e=>{
- const a=e.target.closest&&e.target.closest('#pcAddBtn');if(a){openAdd();return}
+ const a=e.target.closest&&e.target.closest('#pcAddBtn,.pc-node.empty');if(a){openAdd();return}
  const o=e.target.closest&&e.target.closest('[data-pc-open]');if(o){openView(o.dataset.pcOpen);return}
  const r=e.target.closest&&e.target.closest('[data-pc-ans]');if(r){openAnswered(r.dataset.pcAns);return}
 });
@@ -5276,10 +5305,16 @@ try{if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{}}catch(
    ===================================================================== */
 const PREMIUM_URL='https://www.checkout-ds24.com/product/680706';
 const PREMIUM_PRICE='$69/month';
+/* DW1 = downsell do Premium: pagamento ÚNICO de $69, libera SÓ o Prayer Circle por 6 meses. */
+const DW1_PRODUCT_ID='TROQUE_PELO_ID_DO_DW1'; /* <<< coloque o ID do produto DW1 da Digistore24 */
+const DW1_URL='https://www.checkout-ds24.com/product/'+DW1_PRODUCT_ID;
+const DW1_PRICE='$69';
+const dw1Ready=()=>!/TROQUE/.test(DW1_PRODUCT_ID);
+function circleUntil(){const u=S.prem&&S.prem.circleUntil;const t=u?Date.parse(u):0;return t>Date.now()?t:0}
 const BA_FREE_STEPS=3;
 function premApply(pm){
  if(!pm||typeof pm!=='object')return;
- S.prem={active:!!pm.active,lifetime:!!pm.lifetime,until:pm.paid_until||null,had:!!(pm.paid_until||pm.lifetime||(S.prem&&S.prem.had)),at:Date.now()};
+ S.prem={active:!!pm.active,lifetime:!!pm.lifetime,until:pm.paid_until||null,circleUntil:pm.circle_until||null,hadCircle:!!(pm.circle_until||(S.prem&&S.prem.hadCircle)),had:!!(pm.paid_until||pm.lifetime||(S.prem&&S.prem.had)),at:Date.now()};
  try{save()}catch(e){}
  try{pcRender();pcHome()}catch(e){}
  try{if(typeof updateMarkCard==='function')updateMarkCard()}catch(e){}
@@ -5299,15 +5334,15 @@ async function refreshPremium(manual){
  if(premChecking)return;
  if(!(typeof loggedIn==='function'&&loggedIn())){if(manual)requireAccount('Enter the same email you used to pay, so we can find your Sacred Premium.',()=>refreshPremium(true));return}
  premChecking=true;premLastCheck=Date.now();
- const was=premiumOK();
+ const was=premiumOK()||!!circleUntil();
  try{const c=await getSupabase();const {data,error}=await c.rpc('sc_premium_status');if(!error)premApply(data)}catch(e){}
  premChecking=false;
- if(premiumOK()&&!was){closePremium();celebrate('✦');try{toast('Sacred Premium is active. Welcome.')}catch(e){}}
- else if(manual&&!premiumOK()){const m=$('#premMsg');if(m)m.textContent='We haven’t received your payment yet. It can take 1–2 minutes. Please try again shortly, and make sure you paid with the same email you use here.'}
+ if((premiumOK()||circleUntil())&&!was){closePremium();celebrate('✦');try{toast('Sacred Premium is active. Welcome.')}catch(e){}}
+ else if(manual&&!premiumOK()&&!circleUntil()){const m=$('#premMsg');if(m)m.textContent='We haven’t received your payment yet. It can take 1–2 minutes. Please try again shortly, and make sure you paid with the same email you use here.'}
 }
-function premCheckout(){
+function premCheckout(base){
  const em=(S.email||'').trim();
- const url=PREMIUM_URL+(em?('?email='+encodeURIComponent(em)):'');
+ const url=(base||PREMIUM_URL)+(em?('?email='+encodeURIComponent(em)):'');
  try{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}catch(e){location.href=url}
  const m=$('#premMsg');if(m)m.innerHTML='The secure checkout opened in a new tab. After paying, come back here and tap <b>“I already paid”</b>.';
  const chk=$('#premCheck');if(chk)chk.hidden=false;
@@ -5330,12 +5365,14 @@ function openPremium(src,person){
   +'<button type="button" class="pc-big" id="premGo">'+(lapsed?'Renew':'Get Sacred Premium')+' — '+PREMIUM_PRICE+'</button>'
   +'<p class="fine"><b>'+PREMIUM_PRICE+', renews every month until you cancel.</b> Cancel anytime by contacting support. Secure checkout by Digistore24 — use the same email you use in this app.</p>'
   +'<p class="pc-qs" id="premMsg" style="margin:14px auto 0;font-size:15px"></p>'
+  +((premSrc==='circle'&&dw1Ready())?'<div class="pc-or">or pay just once</div><div class="pc-dw"><b class="t">Prayer Circle for 6 months</b><p>'+(S.prem&&S.prem.hadCircle&&!circleUntil()?'Your 6 months have ended. Renew with one payment and keep praying for everyone you love.':'Only the Prayer Circle, with unlimited people and a new prayer every day, for 6 full months. That\u2019s 6 months for the price of one.')+' <b>'+DW1_PRICE+' one time. No monthly charges.</b></p><button type="button" class="pc-big alt" id="dw1Go">Get 6 months — '+DW1_PRICE+' once</button></div>':'')
   +'<button type="button" class="pc-big alt" id="premCheck"'+(lapsed?'':' hidden')+' style="margin-top:10px">I already paid — check again</button>'
   +'<button type="button" class="pc-link" id="premNo">Not now</button></div>';
  $('#pcAdd').classList.add('on');document.body.classList.add('nos');$('#pcAdd').scrollTop=0;
  $('#pcAddX').onclick=closePremium;$('#premNo').onclick=closePremium;
  $('#premGo').onclick=()=>{if(!(typeof loggedIn==='function'&&loggedIn())){closePremium();requireAccount('Enter the same email you will use to pay, so Sacred Premium goes to your account.',()=>{openPremium(src,person);premCheckout()});return}premCheckout()};
  $('#premCheck').onclick=()=>refreshPremium(true);
+ const dg=$('#dw1Go');if(dg)dg.onclick=()=>{if(!(typeof loggedIn==='function'&&loggedIn())){closePremium();requireAccount('Enter the same email you will use to pay, so your 6 months go to your account.',()=>{openPremium(src,person);premCheckout(DW1_URL)});return}premCheckout(DW1_URL)};
 }
 function closePremium(){closeAdd()}
 document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&typeof loggedIn==='function'&&loggedIn()&&!premiumOK()&&Date.now()-premLastCheck>20000)refreshPremium(false)}catch(e){}});
