@@ -5019,6 +5019,11 @@ textarea.pc-in{min-height:96px;resize:vertical;font-size:17px;line-height:1.45}
    ===================================================================== */
 (function(){
 const PC_FREE=1;
+/* Com acesso ao Circle: até 5 pessoas incluídas. Da 6ª em diante, cada pessoa extra custa 30 ✦, uma vez só
+   (a vaga fica pra sempre; se remover alguém, a vaga pode ser reusada). */
+const PC_INCLUDED=5, PC_EXTRA_COST=30;
+function pcCap(){return PC_INCLUDED+(Number(st().slots)||0)}
+function pcNeedsSlot(){return pcPro()&&active().length>=pcCap()}
 const PC_IC={
  health:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7.5 12.5h2.3l1.4-2.4 1.9 3.8 1.3-1.4h2.1"/>',
  peace:'<path d="M3.5 15.5c3.2.2 5.6-1.2 7.1-3.9L13.7 6l1.1 3.6 5.2 1.2-4 3c-1.6 3.7-5 5.7-8.9 5.7H3.5z"/><path d="M15.2 7.6h.01"/>',
@@ -5129,7 +5134,7 @@ function answered(){return st().people.filter(p=>p.answered)}
 function pcPro(){return premiumOK()||!!circleUntil()||!premGated()||(typeof prayerSub==='function'&&prayerSub())} /* contas criadas ANTES do corte têm o Circle grátis, pra sempre */
 function pcLocked(p){return !pcPro()&&!!p&&dayKey(new Date(p.created||Date.now()))!==dayKey()}
 function saveAll(){try{save()}catch(e){}pcSync();pcBadge();try{pcHome()}catch(e){}}
-function pcSync(){try{if(!(typeof loggedIn==='function'&&loggedIn())||!sbClient)return;const c=st();const slim={people:c.people.map(p=>({id:p.id,name:p.name,rel:p.rel,need:p.need,note:p.note,created:p.created,prayed:p.prayed,answered:p.answered})),total:c.total||0};sbClient.auth.updateUser({data:{sc_circle:slim}}).catch(()=>{})}catch(e){}}
+function pcSync(){try{if(!(typeof loggedIn==='function'&&loggedIn())||!sbClient)return;const c=st();const slim={slots:Number(c.slots)||0,people:c.people.map(p=>({id:p.id,name:p.name,rel:p.rel,need:p.need,note:p.note,created:p.created,prayed:p.prayed,answered:p.answered})),total:c.total||0};sbClient.auth.updateUser({data:{sc_circle:slim}}).catch(()=>{})}catch(e){}}
 window.pcSync=pcSync;
 
 /* ---------- a oração do dia ---------- */
@@ -5200,7 +5205,7 @@ function pcRender(){
  if(!act.length)h+='<p class="pc-empty">Who is on your heart today? A child, a grandchild, a husband who is sick, a friend who is struggling? Add them below. It takes less than a minute.</p>';
  act.forEach(p=>{const d=prayedToday(p);h+='<button type="button" class="pc-person'+(d?'':' todo')+'" data-pc-open="'+esc(p.id)+'">'+avatar(p)+'<span class="pc-pi"><b>'+esc(displayName(p))+'</b><span class="pc-sub">'+ic(p.need)+esc(needOf(p.need).l)+(daysPrayed(p)?' · '+daysPrayed(p)+(daysPrayed(p)===1?' day':' days'):'')+'</span></span>'+(pcLocked(p)?'<span class="pc-chip lock">'+ic('lock')+'Unlock</span>':'<span class="pc-chip'+(d?' done':'')+'">'+(d?ic('check')+'Prayed':'Pray')+'</span>')+'</button>'});
  const locked=!pcPro()&&act.length>=PC_FREE;
- h+='<button type="button" class="pc-add" id="pcAddBtn"><span class="pc-plus">'+ic('plus')+'</span><span>Add someone you love'+(locked?'<small>Unlimited people with Sacred Premium</small>':'<small>Take their photo or choose one</small>')+'</span></button></div>';
+ h+='<button type="button" class="pc-add" id="pcAddBtn"><span class="pc-plus">'+ic('plus')+'</span><span>Add someone you love'+(locked?'<small>More people with Sacred Premium</small>':(pcNeedsSlot()?'<small>Extra person \u00b7 '+PC_EXTRA_COST+' ✦ once</small>':'<small>Take their photo or choose one</small>'))+'</span></button></div>';
  if(ans.length){h+='<p class="pc-sh">Prayers God answered</p><div class="pc-list">';ans.slice().sort((a,b)=>(b.answered.at||0)-(a.answered.at||0)).forEach(p=>{const dt=new Date(p.answered.at||Date.now());h+='<button type="button" class="pc-ans" data-pc-ans="'+esc(p.id)+'">'+avatar(p)+'<span class="pc-pi"><b>'+esc(displayName(p))+'</b><span>'+esc(needOf(p.need).l)+' · '+dt.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+'</span>'+(p.answered.text?'<p>“'+esc(p.answered.text)+'”</p>':'')+'</span></button>'});h+='</div>'}
  h+='<p class="pc-foot">Each prayer is written from Scripture for the person and the need you choose, and changes every day. Photos stay only on this phone.</p>';
  box.innerHTML=h;
@@ -5210,10 +5215,27 @@ window.pcRender=pcRender;
 
 /* ---------- adicionar / editar ---------- */
 let draft=null,addStep=0;
-function openAdd(edit){
+function openAdd(edit,slotOk){
  if(!edit&&!pcPro()&&active().length>=PC_FREE)return openPay();
- draft=edit?Object.assign({},edit,{_photo:getPhoto(edit.id),_edit:true}):{id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',rel:'',need:'',note:'',_photo:''};
+ if(!edit&&!slotOk&&pcNeedsSlot())return openSlot(()=>openAdd(null,true));
+ draft=edit?Object.assign({},edit,{_photo:getPhoto(edit.id),_edit:true}):{id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',rel:'',need:'',note:'',_photo:'',_slot:!!slotOk};
  addStep=0;drawAdd();$('#pcAdd').classList.add('on');document.body.classList.add('nos');
+}
+function openSlot(next){
+ const n=active().length+1,bal=Number(S.light)||0,enough=bal>=PC_EXTRA_COST;
+ const ord=n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th');
+ $('#pcAddBody').innerHTML='<button type="button" class="pc-x" id="pcAddX" aria-label="Close">✕</button><div class="pc-pay">'
+  +'<div class="pc-ring" aria-hidden="true"><span class="pc-core">'+ic('plus')+'</span></div>'
+  +'<p class="pc-step">Your circle is growing</p><h2 class="pc-q">Add a '+ord+' person</h2>'
+  +'<p class="pc-qs">Your Prayer Circle includes '+PC_INCLUDED+' people. Each extra person costs <b>'+PC_EXTRA_COST+' ✦, just once</b>. After that you can pray for them every day, for as long as you want.</p>'
+  +'<p class="pc-qs" style="margin-top:-6px">You have <b>'+bal+' ✦</b>.</p>'
+  +(enough?'<button type="button" class="pc-big" id="slotGo">Continue \u2014 '+PC_EXTRA_COST+' ✦</button><p class="fine">The '+PC_EXTRA_COST+' ✦ are only used when you finish adding the person.</p>'
+          :'<button type="button" class="pc-big" id="slotGet">Get more ✦</button><p class="fine">You need '+(PC_EXTRA_COST-bal)+' more ✦. Tip: you get +10 ✦ free every day on Home.</p>')
+  +'<button type="button" class="pc-link" id="slotNo">Not now</button></div>';
+ $('#pcAdd').classList.add('on');document.body.classList.add('nos');$('#pcAdd').scrollTop=0;
+ $('#pcAddX').onclick=closeAdd;$('#slotNo').onclick=closeAdd;
+ const g=$('#slotGo');if(g)g.onclick=()=>next();
+ const b=$('#slotGet');if(b)b.onclick=()=>{closeAdd();try{noLight(PC_EXTRA_COST)}catch(e){try{openBuy('Get more ✦ to add more people to your Prayer Circle.')}catch(x){}}};
 }
 function closeAdd(){$('#pcAdd').classList.remove('on');if(!$('#pcView').classList.contains('on'))document.body.classList.remove('nos');draft=null}
 function drawAdd(){
@@ -5265,6 +5287,7 @@ function onFile(e){
 }
 function finishAdd(){
  const n=$('#pcNote');if(n&&draft)draft.note=n.value.replace(/\s+/g,' ').trim().slice(0,180);
+ if(draft&&draft._slot&&!draft._edit&&pcNeedsSlot()){const d0=draft;return spend(PC_EXTRA_COST,()=>{st().slots=(Number(st().slots)||0)+1;draft=d0;draft._slot=false;finishAdd()})}
  const d=draft,c=st();
  let p=c.people.find(x=>x.id===d.id);
  if(!p){p={id:d.id,created:Date.now(),prayed:{},answered:null};c.people.push(p)}
@@ -5338,7 +5361,9 @@ function sharePrayer(p,pr){
 function openAnswered(id){const p=st().people.find(x=>x.id===id);if(!p)return;
  if(!confirmBox('Pray for '+displayName(p)+' again?\n\n(Tap Cancel to keep it in your answered prayers.)'))return;
  if(!pcPro()&&active().length>=PC_FREE)return openPay();
- p.answered=null;saveAll();pcRender();openView(p.id)}
+ const reopen=()=>{p.answered=null;saveAll();pcRender();openView(p.id)};
+ if(pcNeedsSlot())return openSlot(()=>{closeAdd();spend(PC_EXTRA_COST,()=>{st().slots=(Number(st().slots)||0)+1;reopen()})});
+ reopen()}
 
 /* ---------- paywall ---------- */
 function openPay(){return openPremium('circle')}
@@ -5429,11 +5454,11 @@ function openPremium(src,person){
  $('#pcAddBody').innerHTML='<button type="button" class="pc-x" id="pcAddX" aria-label="Close">✕</button><div class="pc-pay">'+top
   +(lapsed?'<p class="pc-step" style="color:#ffb4a8">Your Sacred Premium is paused</p>':'<p class="pc-step">Sacred Premium</p>')
   +'<h2 class="pc-q">'+head.t+'</h2><p class="pc-qs">'+(lapsed?'Your last monthly payment did not go through, or the plan was cancelled. Renew to continue right where you stopped.':head.s)+'</p>'
-  +'<ul><li><span><b>Prayer Circle</b> — unlimited people, a new prayer every day for each one</span></li><li><span><b>Blessings Accelerator</b> — your full 21-day personal prayer plan</span></li><li><span><b>Chat with Mark</b> — your spiritual companion, any time</span></li><li><span>Your wall of answered prayers, kept forever</span></li></ul>'
+  +'<ul><li><span><b>Prayer Circle</b> — up to 5 loved ones, a new prayer every day for each one</span></li><li><span><b>Blessings Accelerator</b> — your full 21-day personal prayer plan</span></li><li><span><b>Chat with Mark</b> — your spiritual companion, any time</span></li><li><span>Your wall of answered prayers, kept forever</span></li></ul>'
   +'<button type="button" class="pc-big" id="premGo">'+(lapsed?'Renew':'Get Sacred Premium')+' — '+PREMIUM_PRICE+'</button>'
   +'<p class="fine"><b>'+PREMIUM_PRICE+', renews every month until you cancel.</b> Cancel anytime by contacting support. Secure checkout by Digistore24 — use the same email you use in this app.</p>'
   +'<p class="pc-qs" id="premMsg" style="margin:14px auto 0;font-size:15px"></p>'
-  +((premSrc==='circle'&&dw1Ready())?'<div class="pc-or">or pay just once</div><div class="pc-dw"><b class="t">Prayer Circle for 6 months</b><p>'+(S.prem&&S.prem.hadCircle&&!circleUntil()?'Your 6 months have ended. Renew with one payment and keep praying for everyone you love.':'Only the Prayer Circle, with unlimited people and a new prayer every day, for 6 full months. That\u2019s 6 months for the price of one.')+' <b>'+DW1_PRICE+' one time. No monthly charges.</b></p><button type="button" class="pc-big alt" id="dw1Go">Get 6 months — '+DW1_PRICE+' once</button></div>':'')
+  +((premSrc==='circle'&&dw1Ready())?'<div class="pc-or">or pay just once</div><div class="pc-dw"><b class="t">Prayer Circle for 6 months</b><p>'+(S.prem&&S.prem.hadCircle&&!circleUntil()?'Your 6 months have ended. Renew with one payment and keep praying for everyone you love.':'Only the Prayer Circle, for up to 5 loved ones, with a new prayer every day, for 6 full months. That\u2019s 6 months for the price of one.')+' <b>'+DW1_PRICE+' one time. No monthly charges.</b></p><button type="button" class="pc-big alt" id="dw1Go">Get 6 months — '+DW1_PRICE+' once</button></div>':'')
   +'<button type="button" class="pc-big alt" id="premCheck"'+(lapsed?'':' hidden')+' style="margin-top:10px">I already paid — check again</button>'
   +'<button type="button" class="pc-link" id="premNo">Not now</button></div>';
  $('#pcAdd').classList.add('on');document.body.classList.add('nos');$('#pcAdd').scrollTop=0;
