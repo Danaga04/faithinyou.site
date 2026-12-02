@@ -1012,6 +1012,7 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
    <p class="lab"><span id="greet">Tonight</span>, <b id="uname">Guest</b></p>
    <p style="margin-top:16px"><button class="btn gold" id="offer">✦ Get 10 free credits</button></p>
   </div>
+  <button type="button" class="pc-home" id="pcHomeCard"></button>
   <p class="sh sh-new">✦ Recently added</p><p>Brand-new prayer modules, just added for you.</p>
   <div class="tiles" id="tNew"></div>
   <button type="button" class="ba-banner" id="baBanner"><div class="ba-ban-art"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><g fill="none" stroke="#D4AF37" stroke-width="1.4"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="40"/><circle cx="60" cy="60" r="28"/></g><path d="M60 24 72 56 106 56 78 76 88 108 60 88 32 108 42 76 14 56 48 56Z" fill="#D4AF37" opacity=".5"/></svg></div><div class="ba-ban-txt"><span class="ba-kicker">Your prayer plan</span><b>Blessings Accelerator</b><span class="ba-sub">See which prayer to pray, and when</span></div><span class="ba-go">✦</span></button>
@@ -1160,6 +1161,7 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
   <button class="ghost" id="reset">Reset my progress</button> <button class="ghost" id="sOut">Sign out</button>
  </section>
  <section class="screen" id="s-health"><div id="healthBody"></div></section>
+ <section class="screen" id="s-circle"></section>
  <p class="help-foot">Need help? <button type="button" class="lnk" data-open-support>Contact us</button></p>
 </div>
 
@@ -1187,11 +1189,11 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
  <p class="h-note" style="margin:16px auto 0;max-width:420px">For comfort and hope, alongside your doctor’s care — never instead of it.</p>
 </div>
 <nav class="tabbar" aria-label="Main"><div>
- <button class="tab" data-t="health"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.3A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/></svg>Health</button>
  <button class="tab on" data-t="home"><svg viewBox="0 0 24 24"><path d="M12 3l1.2 7.8L21 12l-7.8 1.2L12 21l-1.2-7.8L3 12l7.8-1.2z"/></svg>Home</button>
+ <button class="tab" data-t="health"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.3A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/></svg>Health</button>
+ <button class="tab" data-t="circle"><span class="pc-dot"></span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16.6s-4.2-2.5-4.2-5.4A2.2 2.2 0 0 1 12 10a2.2 2.2 0 0 1 4.2 1.2c0 2.9-4.2 5.4-4.2 5.4z"/></svg>Circle</button>
  <button class="tab" data-t="chants"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>Chants</button>
- <button class="tab" data-t="store"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 01-1.5 1.3H7.7a1.5 1.5 0 01-1.5-1.3z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg>Store</button>
- <button class="tab" data-t="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-4.5 3.1-7 7.5-7s7.5 2.5 7.5 7"/></svg>Profile</button>
+ <button class="tab" data-t="menu" id="tabMenu" aria-label="More: Store and Profile" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</button>
 </div></nav>
 
 <section class="im" id="im" role="dialog" aria-modal="true" aria-label="Chant session">
@@ -1435,7 +1437,7 @@ const TUT=[
  {i:'🙏',h:'Tap a prayer to listen',p:'Your prayers are on the Home page. Just tap one and it begins — nothing to set up.'},
  {i:'💬',h:'Talk with Mark anytime',p:'Mark is your companion. Tap “Talk with Mark” to pray together or ask him for a prayer.'},
  {i:'✦',h:'Get free credits every day',p:'Tap “Get free credits” once a day for 10 free. Use them to open prayers, light a candle, or talk with Mark.'},
- {i:'🔎',h:'Make the text bigger',p:'Open the Profile tab and choose a bigger text size to make everything larger and easier to read.'},
+ {i:'🔎',h:'Make the text bigger',p:'Tap More (bottom right), then Profile, and choose a bigger text size to make everything larger and easier to read.'},
  {i:'💬',h:'Need help? We are here',p:'Tap the blue “Help” button at the bottom-right anytime — our team will help you.'}
 ];
 let tutStep=0;
@@ -2439,9 +2441,9 @@ async function access(t){
 function play(c){spend(PLAY_COST,()=>open(c))}
 /* ===== popup de compra (3 planos, Digistore24) ===== */
 const PLANS=[
- {id:'734741',name:'ESSENTIAL',oldPrice:'$9.99',price:'$4.99',tokens:100,best:false,badge:'',monthly:true,yearly:false,cta:'Get Essential',url:'https://www.checkout-ds24.com/product/734741',perks:['2 Store programs unlocked','Secret 12 Words Prayer & The Miracle Prayer','100 Light Tokens every month','Cancel anytime']},
- {id:'734742',name:'BLESSED',oldPrice:'$19.99',price:'$9.99',tokens:600,best:true,badge:'MOST POPULAR',monthly:true,yearly:false,cta:'Get Blessed',url:'https://www.checkout-ds24.com/product/734742',perks:['4 Store programs unlocked','Adds Prayer for Arthritis & Diabetes','600 Light Tokens every month','Cancel anytime']},
- {id:'734743',name:'SACRED PREMIUM',oldPrice:'$29.99',price:'$14.99',tokens:1200,best:false,badge:'EVERYTHING UNLOCKED',monthly:true,yearly:false,cta:'Get Sacred Premium',url:'https://www.checkout-ds24.com/product/734743',perks:['The entire Store unlocked (all programs)','Chat with Mark unlocked (3 ✦ per message)','1,200 Light Tokens every month','Priority support · Cancel anytime']}
+ {id:'734741',name:'ESSENTIAL',oldPrice:'$9.99',price:'$4.99',tokens:100,best:false,badge:'',monthly:true,yearly:false,cta:'Get Essential',url:'https://www.checkout-ds24.com/product/734741',perks:['2 Store programs unlocked','Prayer Circle: pray for unlimited people','Secret 12 Words Prayer & The Miracle Prayer','100 Light Tokens every month','Cancel anytime']},
+ {id:'734742',name:'BLESSED',oldPrice:'$19.99',price:'$9.99',tokens:600,best:true,badge:'MOST POPULAR',monthly:true,yearly:false,cta:'Get Blessed',url:'https://www.checkout-ds24.com/product/734742',perks:['4 Store programs unlocked','Prayer Circle: pray for unlimited people','Adds Prayer for Arthritis & Diabetes','600 Light Tokens every month','Cancel anytime']},
+ {id:'734743',name:'SACRED PREMIUM',oldPrice:'$29.99',price:'$14.99',tokens:1200,best:false,badge:'EVERYTHING UNLOCKED',monthly:true,yearly:false,cta:'Get Sacred Premium',url:'https://www.checkout-ds24.com/product/734743',perks:['The entire Store unlocked (all programs)','Prayer Circle: pray for unlimited people','Chat with Mark unlocked (3 ✦ per message)','1,200 Light Tokens every month','Priority support · Cancel anytime']}
 ];
 const BUY_DEFAULT='Choose a plan to add Light Tokens to your account.';
 let buyFocus=null,buyBusy=false,purchaseStarted=false;
@@ -3776,6 +3778,7 @@ if (user.user_metadata?.sc_mark) S.markUnlocked = true;
 if (user.user_metadata?.sc_mark_trial) { S.markTrialStart = Number(user.user_metadata.sc_mark_trial); S.markTrialUsed = true; }
 if (user.user_metadata?.sc_dms) S.dmsTier = Math.max(Number(S.dmsTier)||0, Number(user.user_metadata.sc_dms)||0);
 if (user.user_metadata?.sc_ba && !S.ba) S.ba = user.user_metadata.sc_ba;
+if (user.user_metadata?.sc_circle && !(S.circle && S.circle.people && S.circle.people.length)) S.circle = user.user_metadata.sc_circle;
 if (user.user_metadata?.sc_tier) applyTier(user.user_metadata.sc_tier);
 if (user.user_metadata?.sc_plan_id) S.planId = user.user_metadata.sc_plan_id;
 if (user.user_metadata?.sc_plan_at) S.planAt = Number(user.user_metadata.sc_plan_at) || S.planAt;
@@ -3785,9 +3788,10 @@ setMileStart(user);
 checkStreakFreeze();
 /* tutorial de boas-vindas desativado — novos usuários fazem o Blessings Accelerator (ver maybeStartOnboarding) */
 homeTiles();
+try{if(window.pcHome)window.pcHome()}catch(e){}
 
 save();
-if(__migrated){try{baSyncBa()}catch(e){}try{if(S.novena)novSync()}catch(e){}try{if(S.onboardingSeen&&sbClient)sbClient.auth.updateUser({data:{sacredchant_onboarding_seen:true}}).catch(()=>{})}catch(e){}}
+if(__migrated){try{if(S.circle&&window.pcSync)setTimeout(window.pcSync,500)}catch(e){}try{baSyncBa()}catch(e){}try{if(S.novena)novSync()}catch(e){}try{if(S.onboardingSeen&&sbClient)sbClient.auth.updateUser({data:{sacredchant_onboarding_seen:true}}).catch(()=>{})}catch(e){}}
 if(typeof applyFs==='function')applyFs(curFs());
 try{document.body.classList.remove('auth-lock');var __kb=$('#keepBar');if(__kb)__kb.hidden=true}catch(e){}
 window.__account=true; /* a partir daqui a pessoa tem conta (e-mail) */
@@ -4682,6 +4686,483 @@ setInterval(tickOffer, 1000);
     <p id="supportStatus" role="status" aria-live="polite">We’ll use your email to reply to your request.</p>
   </form>
 </section>
+
+<style>
+/* ===== PRAYER CIRCLE ===== */
+body.mm-open #supportFab,body.mm-open .help-fab{display:none!important}
+.tab[data-t=circle]:not(.on){color:var(--gold2)}
+.tab[data-t=circle] svg{stroke-width:1.9}
+.mm-ov{position:fixed;inset:0;z-index:9500;display:none;background:rgba(5,8,24,.55);backdrop-filter:blur(2px)}
+.mm-ov.on{display:block}
+.mm-sheet{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:#171d42;border-top:1px solid var(--line);box-shadow:0 -12px 40px rgba(0,0,0,.45);animation:mmUp .22s ease-out}
+@keyframes mmUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.mm-grab{width:44px;height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin:2px auto 12px}
+.mm-sheet h3{font-size:15px;color:var(--mute);font-weight:700;margin:0 4px 10px}
+.mm-item{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 14px;margin-bottom:10px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:19px;font-weight:800;text-align:left;cursor:pointer}
+.mm-item svg{width:30px;height:30px;stroke:var(--gold2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.mm-item small{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-top:2px}
+.mm-item i{margin-left:auto;font-style:normal;font-size:24px;color:var(--mute)}
+.mm-close{display:block;width:100%;min-height:52px;border-radius:999px;border:0;background:none;color:var(--mute);font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+.pc-safe{display:flex;gap:10px;align-items:flex-start;margin:0 auto 18px;max-width:440px;padding:12px 14px;border-radius:14px;background:rgba(120,210,150,.10);border:1px solid rgba(120,210,150,.4);color:#c8f1d6;font-size:15px;line-height:1.45;text-align:left}
+.pc-safe b{color:#e2fbe9}
+
+.tabbar .tab[data-t=circle]{position:relative}
+.tab .pc-dot{position:absolute;top:3px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--b1),0 0 10px rgba(224,173,62,.9);display:none}
+.tab .pc-dot.on{display:block}
+#s-circle{padding-bottom:30px}
+.pc-hero{position:relative;text-align:center;padding:22px 16px 18px;border-radius:24px;background:radial-gradient(120% 90% at 50% 0%,rgba(247,220,146,.20),rgba(255,255,255,.03) 60%);border:1px solid rgba(224,173,62,.35);overflow:hidden}
+.pc-hero::before{content:"";position:absolute;inset:-40% -20% auto;height:180px;background:radial-gradient(circle,rgba(255,236,170,.25),transparent 65%);pointer-events:none}
+.pc-ring{position:relative;width:118px;height:118px;margin:0 auto 10px}
+.pc-ring .pc-orb{position:absolute;width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);background:#1f2750 center/cover no-repeat;display:grid;place-items:center;font-size:18px;color:var(--gold2);box-shadow:0 0 14px rgba(224,173,62,.45)}
+.pc-ring .pc-core{position:absolute;inset:34px;border-radius:50%;background:radial-gradient(circle,#fff7d6,#e0ad3e 70%);box-shadow:0 0 28px rgba(247,220,146,.8);display:grid;place-items:center;font-size:22px;animation:pcGlow 3.2s ease-in-out infinite}
+@keyframes pcGlow{0%,100%{box-shadow:0 0 22px rgba(247,220,146,.55)}50%{box-shadow:0 0 40px rgba(247,220,146,.95)}}
+.pc-hero h2{font-size:26px;font-weight:800;margin:4px 0 6px}
+.pc-hero p{color:var(--mute);font-size:16px;line-height:1.5;max-width:420px;margin:0 auto}
+.pc-stats{display:flex;gap:8px;margin:14px 0 0}
+.pc-stats div{flex:1;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:9px 4px}
+.pc-stats b{display:block;font-size:22px;color:var(--gold2)}
+.pc-stats small{font-size:12.5px;color:var(--mute)}
+.pc-sh{font-size:19px;font-weight:800;margin:22px 4px 10px;display:flex;align-items:center;gap:8px}
+.pc-sh small{font-size:13px;font-weight:600;color:var(--mute);margin-left:auto}
+.pc-list{display:grid;gap:10px}
+.pc-person{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer}
+.pc-person:active{transform:scale(.985)}
+.pc-person.todo{border-color:rgba(224,173,62,.6);background:linear-gradient(135deg,rgba(224,173,62,.13),rgba(255,255,255,.05))}
+.pc-av{flex:0 0 auto;width:62px;height:62px;border-radius:50%;background:#26305e center/cover no-repeat;border:2.5px solid var(--gold);display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--gold2)}
+.pc-person.todo .pc-av{animation:pcGlow 3.2s ease-in-out infinite}
+.pc-pi{flex:1;min-width:0}
+.pc-pi b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-pi span{display:block;font-size:14px;color:var(--mute);margin-top:1px}
+.pc-chip{flex:0 0 auto;font-size:13px;font-weight:800;padding:7px 11px;border-radius:999px;background:var(--gold);color:#1a1408}
+.pc-chip.done{background:rgba(120,210,150,.16);color:#9fe3b6;border:1px solid rgba(120,210,150,.4)}
+.pc-add{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:18px 14px;border-radius:18px;border:2px dashed rgba(224,173,62,.6);background:rgba(224,173,62,.07);color:var(--gold2);font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.pc-add small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.pc-add .pc-plus{width:40px;height:40px;border-radius:50%;background:var(--gold);color:#1a1408;display:grid;place-items:center;font-size:26px;line-height:1}
+.pc-empty{text-align:center;color:var(--mute);font-size:15px;padding:6px 10px 2px}
+.pc-ans{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(120,210,150,.12),rgba(255,255,255,.04));border:1px solid rgba(120,210,150,.35);cursor:pointer;width:100%;text-align:left;color:var(--ink);font:inherit}
+.pc-ans .pc-av{width:50px;height:50px;font-size:20px;border-color:#9fe3b6}
+.pc-ans p{margin:2px 0 0;font-size:14px;color:#cfeedd;line-height:1.4}
+.pc-foot{font-size:13px;color:var(--mute);text-align:center;margin:22px 10px 0;line-height:1.5}
+/* Home card */
+.pc-home{display:flex;align-items:center;gap:13px;width:100%;margin:18px 0 4px;padding:14px;border-radius:20px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;background:linear-gradient(135deg,rgba(224,173,62,.22),rgba(90,134,230,.16));border:1px solid rgba(224,173,62,.55);box-shadow:0 8px 26px rgba(224,173,62,.12)}
+.pc-home .pc-av{width:58px;height:58px;display:grid!important;margin:0;font-size:26px;color:var(--gold2)}
+.pc-text .pc-verse{margin:4px 0 18px}
+.pc-verse .hold{display:block;font-family:inherit;font-style:normal;font-size:16px;color:#eef3ff;margin-top:10px}
+.pc-home b{display:block;font-size:17.5px;line-height:1.3}
+.pc-home span{display:block;font-size:14px;color:var(--mute);margin-top:2px;line-height:1.35}
+.pc-home i{font-style:normal;font-size:24px;color:var(--gold2);margin-left:auto}
+/* Overlays */
+.pc-ov{position:fixed;inset:0;z-index:115;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#0d1636,#1b1f45 55%,#14183a);padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(120px + env(safe-area-inset-bottom,0px))}
+.pc-ov.on{display:block}
+.pc-x{position:sticky;top:0;margin-left:auto;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(20,26,60,.85);color:var(--ink);font-size:22px;z-index:2;cursor:pointer}
+.pc-wrap{max-width:560px;margin:0 auto}
+.pc-step{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);text-align:center;margin:0 0 6px}
+.pc-q{font-size:25px;font-weight:800;text-align:center;line-height:1.25;margin:0 0 8px}
+.pc-qs{font-size:16px;color:var(--mute);text-align:center;margin:0 auto 18px;max-width:420px;line-height:1.5}
+.pc-photo{width:170px;height:170px;margin:6px auto 18px;border-radius:50%;border:3px dashed rgba(224,173,62,.7);background:rgba(255,255,255,.05) center/cover no-repeat;display:grid;place-items:center;font-size:54px;color:var(--gold2)}
+.pc-photo.has{border-style:solid;box-shadow:0 0 34px rgba(247,220,146,.45)}
+.pc-btns{display:grid;gap:10px}
+.pc-big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:14px 18px;border-radius:999px;border:0;font:inherit;font-size:18px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#f7dc92,#e0ad3e);color:#1a1408;box-shadow:0 8px 24px rgba(224,173,62,.3)}
+.pc-big.alt{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.pc-big:disabled{opacity:.45}
+.pc-link{display:block;margin:14px auto 0;background:none;border:0;color:var(--mute);font:inherit;font-size:16px;text-decoration:underline;cursor:pointer}
+.pc-in{width:100%;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:15px 16px;font:inherit;font-size:19px;margin:0 0 14px}
+textarea.pc-in{min-height:96px;resize:vertical;font-size:17px;line-height:1.45}
+.pc-lab{display:block;font-size:15px;font-weight:700;color:var(--mute);margin:4px 2px 8px}
+.pc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.pc-opt{display:flex;align-items:center;gap:8px;min-height:54px;padding:10px 12px;border-radius:15px;border:1.5px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer}
+.pc-opt .e{font-size:22px}
+.pc-opt.on{border-color:var(--gold);background:rgba(224,173,62,.18);color:#fff}
+.pc-prep{text-align:center;padding-top:16vh}
+.pc-prep .pc-av{width:130px;height:130px;margin:0 auto 22px;font-size:48px;animation:pcGlow 1.6s ease-in-out infinite}
+.pc-prep p{font-size:19px;color:var(--gold2);font-weight:700}
+.pc-prep small{display:block;color:var(--mute);margin-top:8px;font-size:15px}
+/* Prayer view */
+.pc-pv-top{text-align:center;margin-top:-30px}
+.pc-pv-top .pc-av{width:128px;height:128px;margin:0 auto 12px;font-size:46px;border-width:3px;box-shadow:0 0 40px rgba(247,220,146,.5)}
+.pc-pv-top small{display:block;font-size:14px;color:var(--gold);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.pc-pv-top h2{font-size:28px;font-weight:800;margin:4px 0 6px}
+.pc-tag{display:inline-block;font-size:14px;font-weight:700;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--mute)}
+.pc-verse{margin:18px 0 16px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,rgba(247,220,146,.14),rgba(247,220,146,.05));border:1px solid rgba(224,173,62,.5);font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.55;color:#fbeecb;font-style:italic}
+.pc-verse cite{display:block;font-style:normal;font-family:inherit;font-size:14px;font-weight:700;color:var(--gold);margin-top:8px;letter-spacing:.03em}
+.pc-text p{font-size:19.5px;line-height:1.7;margin:0 0 14px;color:#eef3ff}
+.pc-text p.on{color:#fff;background:rgba(224,173,62,.14);border-radius:12px;box-shadow:0 0 0 6px rgba(224,173,62,.14)}
+.pc-text p.amen{font-weight:800;color:var(--gold2)}
+.pc-bar{position:fixed;left:0;right:0;bottom:0;z-index:116;display:none;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(13,22,54,0),rgba(13,22,54,.96) 30%)}
+.pc-bar.on{display:flex}
+.pc-bar .pc-big{flex:1;min-height:56px;font-size:17px}
+.pc-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:20px}
+.pc-more button{min-height:50px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}
+.pc-more .wide{grid-column:1/-1;background:linear-gradient(135deg,rgba(120,210,150,.2),rgba(120,210,150,.08));border-color:rgba(120,210,150,.5);color:#c8f1d6;font-size:17px;min-height:56px}
+.pc-count{text-align:center;color:var(--mute);font-size:15px;margin:6px 0 0}
+.pc-done{text-align:center;padding:14px 12px;border-radius:16px;background:rgba(120,210,150,.12);border:1px solid rgba(120,210,150,.4);color:#c8f1d6;font-size:17px;font-weight:700;margin-top:6px;line-height:1.45}
+.pc-celebrate{position:fixed;inset:0;z-index:118;pointer-events:none;display:grid;place-items:center}
+.pc-celebrate span{position:absolute;font-size:22px;animation:pcFly 1.8s ease-out forwards;opacity:0}
+@keyframes pcFly{0%{opacity:0;transform:translate(0,40px) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-260px) scale(1.2)}}
+/* Paywall */
+.pc-pay{text-align:center;padding-top:4vh}
+.pc-pay .pc-ring{width:150px;height:150px}
+.pc-pay .pc-ring .pc-core{inset:44px}
+.pc-pay ul{list-style:none;padding:0;margin:16px auto 20px;max-width:400px;text-align:left}
+.pc-pay li{display:flex;gap:10px;font-size:17px;line-height:1.45;padding:9px 0;border-bottom:1px solid rgba(160,185,245,.15)}
+.pc-pay li::before{content:"✦";color:var(--gold)}
+.pc-pay .fine{font-size:13.5px;color:var(--mute);margin-top:12px;line-height:1.5}
+@media(max-width:370px){.tab{font-size:10px}.tab svg{width:21px;height:21px}.pc-grid{grid-template-columns:1fr}}
+</style>
+
+<div class="mm-ov" id="mmOv" role="dialog" aria-modal="true" aria-label="More"><div class="mm-sheet">
+ <div class="mm-grab"></div><h3>More</h3>
+ <button type="button" class="mm-item" data-mm="store"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 01-1.5 1.3H7.7a1.5 1.5 0 01-1.5-1.3z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg><span>Store<small>Special prayer programs</small></span><i>›</i></button>
+ <button type="button" class="mm-item" data-mm="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-4.5 3.1-7 7.5-7s7.5 2.5 7.5 7"/></svg><span>Profile<small>Your account, text size and progress</small></span><i>›</i></button>
+ <button type="button" class="mm-close" id="mmClose">Close</button>
+</div></div>
+<section class="pc-ov" id="pcAdd" role="dialog" aria-modal="true" aria-label="Add someone to your Prayer Circle"><div class="pc-wrap" id="pcAddBody"></div></section>
+<section class="pc-ov" id="pcView" role="dialog" aria-modal="true" aria-label="Prayer"><div class="pc-wrap" id="pcViewBody"></div></section>
+<div class="pc-bar" id="pcBar"><button type="button" class="pc-big alt" id="pcRead">🔊 Read it to me</button><button type="button" class="pc-big" id="pcAmen">🙏 Amen</button></div>
+<input type="file" id="pcCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="pcLib" accept="image/*" hidden>
+
+<script>
+/* =====================================================================
+   PRAYER CIRCLE — a pessoa tira a foto de quem ama, escolhe a necessidade
+   e recebe todo dia uma oração NOVA com o nome dela, baseada nas Escrituras.
+   Grátis: 1 pessoa. Ilimitado: qualquer plano mensal (PLANS) ou o "Prayer for you".
+   Fotos ficam só no aparelho; nomes/necessidades sincronizam na conta (sc_circle).
+   ===================================================================== */
+(function(){
+const PC_FREE=1;
+const PC_RELS=[
+ {k:'me',l:'Myself',e:'🙋',o:'me',p:'my',self:true},
+ {k:'husband',l:'My husband',e:'💑',o:'him',p:'his'},
+ {k:'wife',l:'My wife',e:'💑',o:'her',p:'her'},
+ {k:'son',l:'My son',e:'👦',o:'him',p:'his'},
+ {k:'daughter',l:'My daughter',e:'👧',o:'her',p:'her'},
+ {k:'grandson',l:'My grandson',e:'👶',o:'him',p:'his'},
+ {k:'granddaughter',l:'My granddaughter',e:'👶',o:'her',p:'her'},
+ {k:'mother',l:'My mother',e:'👵',o:'her',p:'her'},
+ {k:'father',l:'My father',e:'👴',o:'him',p:'his'},
+ {k:'sister',l:'My sister',e:'👩',o:'her',p:'her'},
+ {k:'brother',l:'My brother',e:'👨',o:'him',p:'his'},
+ {k:'friend',l:'A friend',e:'🤝'},
+ {k:'other',l:'Someone else',e:'💛'}
+];
+const PC_NEEDS=[
+ {k:'health',l:'Healing & health',e:'🩺'},
+ {k:'peace',l:'Peace & worry',e:'🕊️'},
+ {k:'protection',l:'Protection',e:'🛡️'},
+ {k:'provision',l:'Money & bills',e:'🍞'},
+ {k:'family',l:'Family & home',e:'🏡'},
+ {k:'marriage',l:'Marriage',e:'💍'},
+ {k:'grief',l:'Grief & loss',e:'🤍'},
+ {k:'faith',l:'Come back to God',e:'✝️'},
+ {k:'freedom',l:'Freedom from addiction',e:'⛓️'},
+ {k:'work',l:'Work & job',e:'💼'}
+];
+/* Versículos (King James Version, domínio público) */
+const PC_VERSES={
+ health:[['For I will restore health unto thee, and I will heal thee of thy wounds, saith the LORD.','Jeremiah 30:17'],['Bless the LORD, O my soul, and forget not all his benefits: who forgiveth all thine iniquities; who healeth all thy diseases.','Psalm 103:2-3'],['And the prayer of faith shall save the sick, and the Lord shall raise him up.','James 5:15'],['He healeth the broken in heart, and bindeth up their wounds.','Psalm 147:3'],['But he was wounded for our transgressions... and with his stripes we are healed.','Isaiah 53:5'],['I am the LORD that healeth thee.','Exodus 15:26']],
+ peace:[['Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid.','John 14:27'],['Come unto me, all ye that labour and are heavy laden, and I will give you rest.','Matthew 11:28'],['Thou wilt keep him in perfect peace, whose mind is stayed on thee: because he trusteth in thee.','Isaiah 26:3'],['Casting all your care upon him; for he careth for you.','1 Peter 5:7'],['And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.','Philippians 4:7']],
+ protection:[['For he shall give his angels charge over thee, to keep thee in all thy ways.','Psalm 91:11'],['The LORD shall preserve thee from all evil: he shall preserve thy soul.','Psalm 121:7'],['God is our refuge and strength, a very present help in trouble.','Psalm 46:1'],['But the Lord is faithful, who shall stablish you, and keep you from evil.','2 Thessalonians 3:3'],['The name of the LORD is a strong tower: the righteous runneth into it, and is safe.','Proverbs 18:10']],
+ provision:[['But my God shall supply all your need according to his riches in glory by Christ Jesus.','Philippians 4:19'],['The LORD is my shepherd; I shall not want.','Psalm 23:1'],['But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.','Matthew 6:33'],['I have been young, and now am old; yet have I not seen the righteous forsaken, nor his seed begging bread.','Psalm 37:25'],['Give us this day our daily bread.','Matthew 6:11']],
+ family:[['But as for me and my house, we will serve the LORD.','Joshua 24:15'],['Believe on the Lord Jesus Christ, and thou shalt be saved, and thy house.','Acts 16:31'],['And all thy children shall be taught of the LORD; and great shall be the peace of thy children.','Isaiah 54:13'],['Except the LORD build the house, they labour in vain that build it.','Psalm 127:1'],['And above all these things put on charity, which is the bond of perfectness.','Colossians 3:14']],
+ marriage:[['A threefold cord is not quickly broken.','Ecclesiastes 4:12'],['And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ’s sake hath forgiven you.','Ephesians 4:32'],['Charity suffereth long, and is kind... beareth all things, believeth all things, hopeth all things, endureth all things.','1 Corinthians 13:4,7'],['What therefore God hath joined together, let not man put asunder.','Mark 10:9']],
+ grief:[['Blessed are they that mourn: for they shall be comforted.','Matthew 5:4'],['The LORD is nigh unto them that are of a broken heart.','Psalm 34:18'],['And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying.','Revelation 21:4'],['Blessed be God... the Father of mercies, and the God of all comfort; who comforteth us in all our tribulation.','2 Corinthians 1:3-4']],
+ faith:[['For the Son of man is come to seek and to save that which was lost.','Luke 19:10'],['A new heart also will I give you, and a new spirit will I put within you.','Ezekiel 36:26'],['For whosoever shall call upon the name of the Lord shall be saved.','Romans 10:13'],['But when he was yet a great way off, his father saw him, and had compassion, and ran, and fell on his neck, and kissed him.','Luke 15:20']],
+ freedom:[['If the Son therefore shall make you free, ye shall be free indeed.','John 8:36'],['Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new.','2 Corinthians 5:17'],['God is faithful, who will not suffer you to be tempted above that ye are able; but will with the temptation also make a way to escape.','1 Corinthians 10:13'],['Stand fast therefore in the liberty wherewith Christ hath made us free.','Galatians 5:1']],
+ work:[['Commit thy works unto the LORD, and thy thoughts shall be established.','Proverbs 16:3'],['For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.','Jeremiah 29:11'],['And establish thou the work of our hands upon us; yea, the work of our hands establish thou it.','Psalm 90:17'],['And whatsoever ye do, do it heartily, as to the Lord.','Colossians 3:23']]
+};
+/* Pedidos por necessidade. {O}=him/her/me/nome · {P}=his/her/my/nome's · {N}=nome/"me" */
+const PC_PET={
+ health:['Touch {P} body with Your healing hand, Lord. Where there is pain, bring relief. Where there is weakness, bring new strength.','Guide the doctors, nurses and everyone who cares for {O}. Give them wisdom, patience and gentle hands.','Restore {P} health day by day, and let {O} feel Your presence in every test, every treatment and every long night.','Calm every fear about what comes next. Remind {O} that nothing is too hard for You.','Give {O} restful sleep tonight, good appetite and fresh strength in the morning.','Let no one carry this alone. Surround {O} with people who love, encourage and help.','Heal not only the body, Lord, but also the heart that is tired of waiting.'],
+ peace:['Quiet the storm in {P} mind, Lord. Speak Your peace over every worry that keeps {O} awake.','Lift the heavy weight from {P} shoulders and replace it with Your rest.','When fear knocks at the door, let Your love answer. Remind {O} that You hold tomorrow.','Slow {P} racing thoughts and fill {P} heart with calm trust in You.','Let {O} breathe again, Lord. Let today feel lighter than yesterday.','Guard {P} heart and mind in Christ Jesus, so that nothing can steal {P} joy.'],
+ protection:['Place Your angels around {O} today, at home, on the road and wherever {P} feet may go.','Keep {O} safe from accidents, sickness, danger and every plan of the enemy.','Cover {P} home with Your peace. Let no evil come near {P} door.','Be the strong tower where {O} can run and be safe.','Guard {P} going out and {P} coming in, today and always.','Protect {P} mind from fear and {P} heart from discouragement.'],
+ provision:['You know every bill, every need and every worry about money, Lord. Provide everything that is needed for today.','Open the right doors, bring the right people and the right opportunities to {O}.','Stretch what is in {P} hands, like the bread and the fish, so that it is more than enough.','Give {O} wisdom to use money well and peace to trust You with tomorrow.','Remove the shame and fear that come with lack, and fill {P} heart with hope.','Let {P} table never be empty, and let {O} always have something to share.'],
+ family:['Bless {P} home, Lord. Fill it with love, patience and laughter.','Heal what is broken between family members. Soften hard hearts and open closed doors.','Bring {P} loved ones closer to each other and closer to You.','Where there is distance, bring reunion. Where there is hurt, bring forgiveness.','Protect every child and grandchild in this family, and draw each one to You.','Let Your peace be the first thing anyone feels when they walk through {P} door.'],
+ marriage:['Strengthen {MAR}, Lord. Be the third strand in that cord.','Renew the love, the kindness and the friendship that brought {US} together.','Help {US} listen before speaking, forgive quickly and choose each other every day.','Heal old wounds and silence every voice that tries to divide {US}.','Bless {OUR} home with peace, and let others see Your love in {US}.'],
+ grief:['Hold {O} close, Lord, in this season of loss. Be near in the quiet moments, when the missing hurts the most.','Comfort {P} broken heart, and let the tears be met by Your gentle hand.','Fill the empty places with Your presence, and with sweet memories instead of pain.','Give {O} strength for each new day, one small step at a time.','Remind {O} that love does not end, and that in You there is hope beyond this life.'],
+ faith:['Lord, You are the Shepherd who leaves the ninety-nine to find the one. Go after {O} today.','Soften {P} heart and open {P} eyes to see how much You love {O}.','Put the right people and the right words in {P} path, at the right time.','Break every chain that keeps {O} far from You, and bring {O} home.','Whatever is in {P} past, remind {O} that Your arms are still open.','Let {O} feel Your love in a way that cannot be denied.'],
+ freedom:['Lord Jesus, break every chain of addiction in {P} life. What holds {O} today will not hold {O} tomorrow.','Give {O} strength in the moment of temptation, and make a way out every single time.','Heal the pain underneath, the wound that the addiction tries to cover.','Surround {O} with good people, good help and a safe place to start again.','Make {O} new, Lord. Let the old pass away and a new life begin.','Give {O} one clean day at a time, and let each day be a victory with You.'],
+ work:['Bless the work of {P} hands, Lord. Give {O} favor, strength and wisdom.','Open the right door for {O}: the right job, the right boss, the right opportunity.','Give {O} peace in the workplace and protection from conflict and injustice.','Help {O} to work with joy and honesty, as working for You.','Provide through {P} work everything that is needed, and more than enough to bless others.']
+};
+const PC_OPEN_OTHER=['Lord Jesus, I bring {REL}{N} before You today. You know {O} completely, and You love {O} even more than I do.','Heavenly Father, today I lift up {REL}{N}. You see {O}, You know {P} name, and You care for every detail of {P} life.','Lord, here is {REL}{N}, someone I love so much. I place {O} in Your hands this morning.','Jesus, You welcomed everyone who came to You. Today I come to You on behalf of {REL}{N}.','Father, thank You for {REL}{N}. Before I ask for anything, I thank You for {P} life.'];
+const PC_OPEN_SELF=['Lord Jesus, I come before You today just as I am. You know me completely, and You love me with an everlasting love.','Heavenly Father, here I am. You see me, You know my name, and You care for every detail of my life.','Lord, I open my heart to You this morning. I give You everything I am carrying.','Jesus, You said, "Come to me." So I come today, with my whole heart.'];
+const PC_NOTE_OTHER=['You know what {N} is going through: \u201c{NOTE}\u201d. Nothing is hidden from You.','You already see it all, Lord: \u201c{NOTE}\u201d. I trust You with this.'];
+const PC_NOTE_SELF=['You know what I am going through: \u201c{NOTE}\u201d. Nothing is hidden from You.','You already see it all, Lord: \u201c{NOTE}\u201d. I trust You with this.'];
+const PC_CLOSE=['I place {P} life in Your loving hands, today and always. In the name of Jesus, Amen.','I trust You, Lord, even when I cannot see the way. Your will be done in {P} life. In Jesus’ name, Amen.','Thank You, Father, for hearing this prayer. I believe You are already at work. In the name of Jesus, Amen.','May Your peace cover {O} like a warm blanket today. In Jesus’ mighty name, Amen.'];
+const PC_BLESS=['Today, let {O} feel that {P} name is spoken in heaven.','Today, let one small sign remind {O} that You are near.','Today, let {O} smile at least once and know it came from You.','Today, let {O} sleep in peace, knowing that someone is praying.','Today, surprise {O} with Your goodness.'];
+
+/* ---------- utilidades ---------- */
+const dayKey=(d)=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let x=seed||1;return()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}}
+const pick=(a,r)=>a[Math.floor(r()*a.length)%a.length];
+function pickN(a,n,r){const c=a.slice(),o=[];while(c.length&&o.length<n){o.push(c.splice(Math.floor(r()*c.length),1)[0])}return o}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const relOf=k=>PC_RELS.find(r=>r.k===k)||PC_RELS[PC_RELS.length-1];
+const needOf=k=>PC_NEEDS.find(n=>n.k===k)||PC_NEEDS[1];
+function st(){if(!S.circle||typeof S.circle!=='object')S.circle={people:[],total:0};if(!Array.isArray(S.circle.people))S.circle.people=[];return S.circle}
+function photoKey(id){return 'sc-pc-ph:'+id}
+function getPhoto(id){try{return localStorage.getItem(photoKey(id))||''}catch(e){return ''}}
+function setPhoto(id,d){try{if(d)localStorage.setItem(photoKey(id),d);else localStorage.removeItem(photoKey(id))}catch(e){try{toast('Your phone is full — the photo could not be saved.')}catch(x){}}}
+function initial(p){const r=relOf(p.rel);if(r.self)return '🙋';return esc((p.name||'?').trim().charAt(0).toUpperCase()||'♥')}
+function avatar(p,cls){const ph=getPhoto(p.id);return '<span class="pc-av'+(cls?' '+cls:'')+'"'+(ph?' style="background-image:url('+ph+')"':'')+'>'+(ph?'':initial(p))+'</span>'}
+function displayName(p){return relOf(p.rel).self?'Myself':(p.name||'Someone I love')}
+function prayedToday(p){return !!(p.prayed&&p.prayed[dayKey()])}
+function daysPrayed(p){return p.prayed?Object.keys(p.prayed).length:0}
+function active(){return st().people.filter(p=>!p.answered)}
+function answered(){return st().people.filter(p=>p.answered)}
+function pcPro(){try{if(typeof currentPlan==='function'&&currentPlan())return true}catch(e){}try{if(typeof prayerSub==='function'&&prayerSub())return true}catch(e){}return false}
+function saveAll(){try{save()}catch(e){}pcSync();pcBadge();try{pcHome()}catch(e){}}
+function pcSync(){try{if(!(typeof loggedIn==='function'&&loggedIn())||!sbClient)return;const c=st();const slim={people:c.people.map(p=>({id:p.id,name:p.name,rel:p.rel,need:p.need,note:p.note,created:p.created,prayed:p.prayed,answered:p.answered})),total:c.total||0};sbClient.auth.updateUser({data:{sc_circle:slim}}).catch(()=>{})}catch(e){}}
+window.pcSync=pcSync;
+
+/* ---------- a oração do dia ---------- */
+function buildPrayer(p,dk){
+ const r=rng(hash(p.id+'|'+(dk||dayKey())));
+ const rel=relOf(p.rel),self=!!rel.self,nm=(p.name||'').trim()||'this person';
+ const O=self?'me':(rel.o||nm),P=self?'my':(rel.p||(nm+'’s')),N=self?'me':nm;
+ const REL=self?'':(rel.k==='friend'?'my friend ':rel.k==='other'?'':rel.l.toLowerCase()+' ');
+ const couple=self||rel.k==='husband'||rel.k==='wife';
+ const MAR=couple?'our marriage':P+' marriage',US=couple?'us':'them',OUR=couple?'our':'their';
+ const fill=s=>s.replace(/\{MAR\}/g,MAR).replace(/\{US\}/g,US).replace(/\{OUR\}/g,OUR).replace(/\{REL\}/g,REL).replace(/\{N\}/g,N).replace(/\{O\}/g,O).replace(/\{P\}/g,P).replace(/\{NOTE\}/g,(p.note||'').trim().replace(/\s+/g,' ').slice(0,180));
+ const need=PC_NEEDS.some(n=>n.k===p.need)?p.need:'peace';
+ const verse=pick(PC_VERSES[need],r);
+ const paras=[];
+ paras.push(fill(pick(self?PC_OPEN_SELF:PC_OPEN_OTHER,r)));
+ paras.push(fill('Your Word says: “'+verse[0]+'” I hold on to this promise for '+(self?'my life':'{N}')+' today.'));
+ if((p.note||'').trim())paras.push(fill(pick(self?PC_NOTE_SELF:PC_NOTE_OTHER,r)));
+ pickN(PC_PET[need],3,r).forEach(t=>paras.push(fill(t)));
+ paras.push(fill(pick(PC_BLESS,r)));
+ paras.push(fill(pick(PC_CLOSE,r)));
+ return {verse,paras};
+}
+window.pcBuildPrayer=buildPrayer;
+
+/* ---------- voz ---------- */
+let speaking=false,spIdx=0,spParas=[];
+function enVoice(){try{const vs=speechSynthesis.getVoices()||[];const pref=['Samantha','Google US English','Microsoft Aria','Microsoft Jenny','Karen','Daniel','Moira','Google UK English Female'];for(const n of pref){const v=vs.find(v=>v.name&&v.name.indexOf(n)>-1);if(v)return v}return vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){return null}}
+function spMark(i){try{document.querySelectorAll('#pcViewBody .pc-text p').forEach((el,j)=>el.classList.toggle('on',j===i));const el=document.querySelector('#pcViewBody .pc-text p.on');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
+function spStop(){speaking=false;try{speechSynthesis.cancel()}catch(e){}spMark(-1);const b=$('#pcRead');if(b)b.textContent='🔊 Read it to me'}
+function spNext(){
+ if(!speaking)return;if(spIdx>=spParas.length){spStop();return}
+ spMark(spIdx);
+ const u=new SpeechSynthesisUtterance(spParas[spIdx].replace(/[“”"]/g,''));
+ const v=enVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+ u.rate=.86;u.pitch=1;
+ u.onend=()=>{spIdx++;setTimeout(spNext,350)};u.onerror=()=>{spIdx++;setTimeout(spNext,200)};
+ try{speechSynthesis.speak(u)}catch(e){spStop()}
+}
+function spToggle(paras){
+ if(!('speechSynthesis' in window)){try{toast('Your phone cannot read aloud here. You can read the prayer on the screen.')}catch(e){}return}
+ if(speaking){spStop();return}
+ try{speechSynthesis.cancel()}catch(e){}
+ speaking=true;spIdx=0;spParas=paras;const b=$('#pcRead');if(b)b.textContent='⏸ Stop reading';spNext();
+}
+
+/* ---------- tela principal ---------- */
+function pcRender(){
+ const box=$('#s-circle');if(!box)return;
+ const c=st(),act=active(),ans=answered();
+ const todo=act.filter(p=>!prayedToday(p)).length;
+ const orbs=act.slice(0,6);
+ const pos=[[39,0],[78,20],[78,58],[39,78],[0,58],[0,20]];
+ let ring='<div class="pc-ring" aria-hidden="true"><span class="pc-core">🙏</span>';
+ for(let i=0;i<6;i++){const p=orbs[i],ph=p?getPhoto(p.id):'';ring+='<span class="pc-orb" style="left:'+pos[i][0]+'px;top:'+pos[i][1]+'px;'+(ph?'background-image:url('+ph+')':'')+'">'+(p&&!ph?initial(p):(p?'':'+'))+'</span>'}
+ ring+='</div>';
+ let h='<div class="pc-hero">'+ring+'<h2>My Prayer Circle</h2><p>Add the people you love. Every day you get a <b>new prayer for each one</b>, with their name, from the Word of God.</p>'
+  +'<div class="pc-stats"><div><b>'+act.length+'</b><small>in my circle</small></div><div><b>'+(c.total||0)+'</b><small>prayers said</small></div><div><b>'+ans.length+'</b><small>answered 🙌</small></div></div></div>';
+ h+='<p class="pc-sh">'+(act.length?'Today’s prayers':'Start your circle')+(act.length?'<small>'+(todo?todo+' waiting':'All prayed ✓')+'</small>':'')+'</p><div class="pc-list">';
+ if(!act.length)h+='<p class="pc-empty">Who is on your heart today? A child, a grandchild, a husband who is sick, a friend who is struggling? Add them below. It takes less than a minute.</p>';
+ act.forEach(p=>{const d=prayedToday(p);h+='<button type="button" class="pc-person'+(d?'':' todo')+'" data-pc-open="'+esc(p.id)+'">'+avatar(p)+'<span class="pc-pi"><b>'+esc(displayName(p))+'</b><span>'+needOf(p.need).e+' '+esc(needOf(p.need).l)+(daysPrayed(p)?' · '+daysPrayed(p)+(daysPrayed(p)===1?' day':' days'):'')+'</span></span><span class="pc-chip'+(d?' done':'')+'">'+(d?'Prayed ✓':'Pray ✨')+'</span></button>'});
+ const locked=!pcPro()&&act.length>=PC_FREE;
+ h+='<button type="button" class="pc-add" id="pcAddBtn"><span class="pc-plus">+</span><span>Add someone you love'+(locked?'<small>🔒 Unlimited people with any monthly plan</small>':'<small>Take their photo or choose one</small>')+'</span></button></div>';
+ if(ans.length){h+='<p class="pc-sh">🙌 Prayers God answered</p><div class="pc-list">';ans.slice().sort((a,b)=>(b.answered.at||0)-(a.answered.at||0)).forEach(p=>{const dt=new Date(p.answered.at||Date.now());h+='<button type="button" class="pc-ans" data-pc-ans="'+esc(p.id)+'">'+avatar(p)+'<span class="pc-pi"><b>'+esc(displayName(p))+'</b><span>'+esc(needOf(p.need).l)+' · '+dt.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+'</span>'+(p.answered.text?'<p>“'+esc(p.answered.text)+'”</p>':'')+'</span></button>'});h+='</div>'}
+ h+='<p class="pc-foot">Each prayer is written from Scripture for the person and the need you choose, and changes every day. Photos stay only on this phone.</p>';
+ box.innerHTML=h;
+ pcBadge();
+}
+window.pcRender=pcRender;
+
+/* ---------- adicionar / editar ---------- */
+let draft=null,addStep=0;
+function openAdd(edit){
+ if(!edit&&!pcPro()&&active().length>=PC_FREE)return openPay();
+ draft=edit?Object.assign({},edit,{_photo:getPhoto(edit.id),_edit:true}):{id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',rel:'',need:'',note:'',_photo:''};
+ addStep=0;drawAdd();$('#pcAdd').classList.add('on');document.body.classList.add('nos');
+}
+function closeAdd(){$('#pcAdd').classList.remove('on');if(!$('#pcView').classList.contains('on'))document.body.classList.remove('nos');draft=null}
+function drawAdd(){
+ const b=$('#pcAddBody'),d=draft;if(!b||!d)return;
+ const x='<button type="button" class="pc-x" id="pcAddX" aria-label="Close">✕</button>';
+ const total=4,stepLab='<p class="pc-step">Step '+(addStep+1)+' of '+total+'</p>';
+ let h=x;
+ if(addStep===0){
+  h+=stepLab+'<h2 class="pc-q">Add a photo of the person you’re praying for</h2><p class="pc-qs">Seeing their face while you pray makes it personal. You can skip this.</p>'
+   +'<div class="pc-photo'+(d._photo?' has':'')+'" style="'+(d._photo?'background-image:url('+d._photo+')':'')+'">'+(d._photo?'':'📷')+'</div>'
+   +'<div class="pc-safe"><span>🔒</span><span><b>Your photo is private.</b> It stays only on your phone. We cannot see it, we don\u2019t store it and we never share it.</span></div>'
+   +'<div class="pc-btns"><button type="button" class="pc-big" id="pcTake">📷 Take a photo</button><button type="button" class="pc-big alt" id="pcPick">🖼️ Choose from my photos</button>'
+   +(d._photo?'<button type="button" class="pc-big" id="pcN1">Continue →</button>':'')+'</div>'
+   +'<button type="button" class="pc-link" id="pcSkip">'+(d._photo?'Remove photo':'Skip, no photo')+'</button>';
+ }else if(addStep===1){
+  h+=stepLab+'<h2 class="pc-q">Who is this?</h2><p class="pc-qs">Tap one.</p><div class="pc-grid">'
+   +PC_RELS.map(r=>'<button type="button" class="pc-opt'+(d.rel===r.k?' on':'')+'" data-pc-rel="'+r.k+'"><span class="e">'+r.e+'</span>'+esc(r.l)+'</button>').join('')+'</div>'
+   +'<div id="pcNameWrap"'+(d.rel==='me'||!d.rel?' hidden':'')+'><label class="pc-lab" for="pcName">Their first name</label><input class="pc-in" id="pcName" maxlength="30" autocomplete="off" placeholder="For example: Maria" value="'+esc(d.name)+'"></div>'
+   +'<button type="button" class="pc-big" id="pcN2"'+(d.rel?'':' disabled')+'>Continue →</button><button type="button" class="pc-link" id="pcBack">← Back</button>';
+ }else if(addStep===2){
+  h+=stepLab+'<h2 class="pc-q">What do you want to pray for'+(d.rel==='me'?'':' '+esc(d.name||'them'))+'?</h2><p class="pc-qs">Choose the most important one. You can change it later.</p><div class="pc-grid">'
+   +PC_NEEDS.map(n=>'<button type="button" class="pc-opt'+(d.need===n.k?' on':'')+'" data-pc-need="'+n.k+'"><span class="e">'+n.e+'</span>'+esc(n.l)+'</button>').join('')+'</div>'
+   +'<button type="button" class="pc-big" id="pcN3"'+(d.need?'':' disabled')+'>Continue →</button><button type="button" class="pc-link" id="pcBack">← Back</button>';
+ }else{
+  h+=stepLab+'<h2 class="pc-q">Anything you want to tell God about it?</h2><p class="pc-qs">Optional. A few words are enough, like “her surgery on Friday” or “he lost his job”. It will be part of the prayer.</p>'
+   +'<textarea class="pc-in" id="pcNote" maxlength="180" placeholder="Write here (optional)">'+esc(d.note)+'</textarea>'
+   +'<button type="button" class="pc-big" id="pcDone">🙏 '+(d._edit?'Save changes':'Create my prayer')+'</button><button type="button" class="pc-link" id="pcBack">← Back</button>';
+ }
+ b.innerHTML=h;
+ try{$('#pcAdd').scrollTop=0}catch(e){}
+ const on=(id,f)=>{const el=document.getElementById(id);if(el)el.onclick=f};
+ on('pcAddX',closeAdd);on('pcBack',()=>{readName();addStep=Math.max(0,addStep-1);drawAdd()});
+ on('pcTake',()=>$('#pcCam').click());on('pcPick',()=>$('#pcLib').click());
+ on('pcSkip',()=>{if(d._photo){d._photo='';drawAdd()}else{addStep=1;drawAdd()}});
+ on('pcN1',()=>{addStep=1;drawAdd()});
+ on('pcN2',()=>{readName();if(d.rel!=='me'&&!d.name.trim()){const i=$('#pcName');if(i){i.focus();i.style.borderColor='#e0ad3e'}try{toast('Please type their first name')}catch(e){}return}addStep=2;drawAdd()});
+ on('pcN3',()=>{addStep=3;drawAdd()});
+ on('pcDone',finishAdd);
+ b.querySelectorAll('[data-pc-rel]').forEach(el=>el.onclick=()=>{readName();d.rel=el.dataset.pcRel;if(d.rel==='me')d.name='';drawAdd();const i=$('#pcName');if(i&&d.rel!=='me'&&!d.name)setTimeout(()=>i.focus(),60)});
+ b.querySelectorAll('[data-pc-need]').forEach(el=>el.onclick=()=>{d.need=el.dataset.pcNeed;drawAdd()});
+}
+function readName(){const i=$('#pcName');if(i&&draft)draft.name=i.value.replace(/\s+/g,' ').trim().slice(0,30)}
+function onFile(e){
+ const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!draft)return;
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{try{const s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=c.height=360;const g=c.getContext('2d');g.drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,360,360);draft._photo=c.toDataURL('image/jpeg',.72)}catch(x){}URL.revokeObjectURL(url);drawAdd()};
+ img.onerror=()=>{URL.revokeObjectURL(url);try{toast('That photo could not be opened. Try another one.')}catch(x){}};
+ img.src=url;
+}
+function finishAdd(){
+ const n=$('#pcNote');if(n&&draft)draft.note=n.value.replace(/\s+/g,' ').trim().slice(0,180);
+ const d=draft,c=st();
+ let p=c.people.find(x=>x.id===d.id);
+ if(!p){p={id:d.id,created:Date.now(),prayed:{},answered:null};c.people.push(p)}
+ p.name=d.rel==='me'?'':d.name;p.rel=d.rel;p.need=d.need;p.note=d.note;
+ setPhoto(p.id,d._photo||'');
+ const wasEdit=d._edit;
+ saveAll();
+ // tela "preparando" (honesta: monta a oração a partir das Escrituras)
+ $('#pcAddBody').innerHTML='<div class="pc-prep">'+avatar(p)+'<p>'+(wasEdit?'Updating':'Preparing')+' today’s prayer'+(relOf(p.rel).self?'':' for '+esc(p.name))+'…</p><small>Finding the right words in Scripture</small></div>';
+ setTimeout(()=>{closeAdd();pcRender();openView(p.id)},1700);
+}
+
+/* ---------- ver / rezar ---------- */
+let viewId=null,viewParas=[];
+function openView(id){
+ const p=st().people.find(x=>x.id===id);if(!p)return;
+ viewId=id;const pr=buildPrayer(p);viewParas=[pr.paras[0],pr.paras[1]].concat(pr.paras.slice(2));
+ const self=relOf(p.rel).self,done=prayedToday(p),dp=daysPrayed(p);
+ const dateStr=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ let h='<button type="button" class="pc-x" id="pcViewX" aria-label="Close">✕</button>'
+  +'<div class="pc-pv-top">'+avatar(p)+'<small>'+esc(dateStr)+'</small><h2>'+(self?'Today’s prayer for me':'Today’s prayer for '+esc(p.name))+'</h2><span class="pc-tag">'+needOf(p.need).e+' '+esc(needOf(p.need).l)+'</span></div>'
+  +'<div class="pc-text">'+pr.paras.map((t,i)=>i===1?'<p class="pc-verse">“'+esc(pr.verse[0])+'”<cite>— '+esc(pr.verse[1])+'</cite><span class="hold">'+esc(t.replace(/^.*\u201d\s*/,''))+'</span></p>':'<p'+(i===pr.paras.length-1?' class="amen"':'')+'>'+esc(t)+'</p>').join('')+'</div>'
+  +(done?'<div class="pc-done">🙏 You prayed for '+(self?'yourself':esc(p.name))+' today.<br>Come back tomorrow for a new prayer.</div>':'')
+  +'<p class="pc-count">'+(dp?'You have prayed '+(self?'for yourself':'for '+esc(p.name))+' on <b>'+dp+'</b> '+(dp===1?'day':'different days')+'.':'This is your first prayer'+(self?'':' for '+esc(p.name))+'. 💛')+'</p>'
+  +'<div class="pc-more"><button type="button" class="wide" id="pcAnsBtn">🙌 God answered this prayer!</button><button type="button" id="pcShare">💌 Send to '+(self?'a friend':esc(p.name))+'</button><button type="button" id="pcEdit">✏️ Change</button><button type="button" id="pcDel" style="grid-column:1/-1;background:none;border:0;color:var(--mute);text-decoration:underline;min-height:40px">Remove from my circle</button></div>';
+ $('#pcViewBody').innerHTML=h;
+ $('#pcView').classList.add('on');$('#pcView').scrollTop=0;$('#pcBar').classList.add('on');document.body.classList.add('nos');
+ $('#pcAmen').textContent=done?'✓ Prayed today':'🙏 Amen';
+ $('#pcViewX').onclick=closeView;
+ $('#pcAnsBtn').onclick=()=>markAnswered(p);
+ $('#pcEdit').onclick=()=>{spStop();closeView();openAdd(p)};
+ $('#pcDel').onclick=()=>removePerson(p);
+ $('#pcShare').onclick=()=>sharePrayer(p,pr);
+}
+function closeView(){spStop();$('#pcView').classList.remove('on');$('#pcBar').classList.remove('on');document.body.classList.remove('nos');viewId=null;pcRender()}
+function amen(){
+ const p=st().people.find(x=>x.id===viewId);if(!p)return;
+ if(prayedToday(p)){try{toast('You already prayed for '+(relOf(p.rel).self?'yourself':p.name)+' today 🙏')}catch(e){}return}
+ p.prayed=p.prayed||{};p.prayed[dayKey()]=1;st().total=(st().total||0)+1;saveAll();
+ celebrate('🙏');
+ try{toast((relOf(p.rel).self?'Amen. You are in God’s hands today.':'Amen. '+p.name+' is in God’s hands today.'))}catch(e){}
+ setTimeout(()=>{if(viewId===p.id)openView(p.id)},900);
+ const next=active().find(x=>!prayedToday(x)&&x.id!==p.id);
+ if(next)setTimeout(()=>{try{toast('Next: pray for '+displayName(next)+' 💛')}catch(e){}},2600);
+}
+function celebrate(ch){const w=document.createElement('div');w.className='pc-celebrate';for(let i=0;i<14;i++){const s=document.createElement('span');s.textContent=i%3?'✦':ch;s.style.left=(15+Math.random()*70)+'%';s.style.top=(55+Math.random()*25)+'%';s.style.setProperty('--dx',(Math.random()*120-60)+'px');s.style.animationDelay=(Math.random()*.5)+'s';s.style.color='#f7dc92';w.appendChild(s)}document.body.appendChild(w);setTimeout(()=>w.remove(),2600)}
+function markAnswered(p){
+ spStop();
+ const self=relOf(p.rel).self;
+ $('#pcViewBody').innerHTML='<button type="button" class="pc-x" id="pcViewX" aria-label="Close">✕</button><div class="pc-pv-top">'+avatar(p)+'<h2>Praise God! 🙌</h2></div>'
+  +'<p class="pc-qs">What did God do'+(self?'':' for '+esc(p.name))+'? Write a few words to remember it forever. (Optional)</p>'
+  +'<textarea class="pc-in" id="pcAnsTx" maxlength="200" placeholder="For example: The tests came back clear!"></textarea>'
+  +'<div class="pc-btns"><button type="button" class="pc-big" id="pcAnsSave">🙌 Save to my answered prayers</button><button type="button" class="pc-big alt" id="pcAnsNo">Not yet — keep praying</button></div>';
+ $('#pcBar').classList.remove('on');
+ $('#pcViewX').onclick=closeView;$('#pcAnsNo').onclick=()=>{$('#pcBar').classList.add('on');openView(p.id)};
+ $('#pcAnsSave').onclick=()=>{p.answered={at:Date.now(),text:($('#pcAnsTx').value||'').replace(/\s+/g,' ').trim().slice(0,200)};saveAll();celebrate('🙌');closeView();try{toast('Saved! Thank You, Lord 🙌')}catch(e){}};
+}
+function removePerson(p){
+ if(!confirmBox('Remove '+displayName(p)+' from your circle?'))return;
+ const c=st();c.people=c.people.filter(x=>x.id!==p.id);setPhoto(p.id,'');saveAll();closeView();
+}
+function confirmBox(msg){try{return window.confirm(msg)}catch(e){return true}}
+function sharePrayer(p,pr){
+ const self=relOf(p.rel).self;
+ const txt=(self?'A prayer for today':'I prayed for you today, '+p.name+' 💛')+'\n\n“'+pr.verse[0]+'” — '+pr.verse[1]+'\n\n'+pr.paras.slice(2).join('\n\n');
+ if(navigator.share){navigator.share({text:txt}).catch(()=>{})}
+ else{try{navigator.clipboard.writeText(txt);toast('Prayer copied. Paste it in a message 💌')}catch(e){}}
+}
+/* pedidos antigos: abrir respondida */
+function openAnswered(id){const p=st().people.find(x=>x.id===id);if(!p)return;
+ if(!confirmBox('Pray for '+displayName(p)+' again?\n\n(Tap Cancel to keep it in your answered prayers.)'))return;
+ if(!pcPro()&&active().length>=PC_FREE)return openPay();
+ p.answered=null;saveAll();pcRender();openView(p.id)}
+
+/* ---------- paywall ---------- */
+function openPay(){
+ const go2=()=>{try{openBuy('Pray for your whole family every day. Prayer Circle is unlimited in every monthly plan.')}catch(e){go('store')}};
+ $('#pcAddBody').innerHTML='<button type="button" class="pc-x" id="pcAddX" aria-label="Close">✕</button><div class="pc-pay"><div class="pc-ring" aria-hidden="true"><span class="pc-core">🙏</span>'
+  +active().slice(0,1).map(p=>'<span class="pc-orb" style="left:55px;top:0;width:40px;height:40px;'+(getPhoto(p.id)?'background-image:url('+getPhoto(p.id)+')':'')+'">'+(getPhoto(p.id)?'':initial(p))+'</span>').join('')
+  +'<span class="pc-orb" style="left:110px;top:55px">+</span><span class="pc-orb" style="left:55px;top:110px">+</span><span class="pc-orb" style="left:0;top:55px">+</span></div>'
+  +'<h2 class="pc-q">Pray for everyone you love</h2><p class="pc-qs">Your free circle has room for 1 person. Bring your whole family into your daily prayers.</p>'
+  +'<ul><li>Unlimited people in your Prayer Circle</li><li>A new prayer every day for each one, with their name</li><li>Read aloud, so you can pray with your eyes closed</li><li>Your wall of answered prayers, kept forever</li></ul>'
+  +'<button type="button" class="pc-big" id="pcPayGo">✨ See plans — from $4.99/month</button><p class="fine">Included in every monthly plan. Cancel anytime. Secure checkout by Digistore24 — use the same email you used to buy.</p>'
+  +'<button type="button" class="pc-link" id="pcPayNo">Not now</button></div>';
+ $('#pcAdd').classList.add('on');document.body.classList.add('nos');$('#pcAdd').scrollTop=0;
+ $('#pcAddX').onclick=closeAdd;$('#pcPayNo').onclick=closeAdd;
+ $('#pcPayGo').onclick=()=>{closeAdd();if(typeof requireAccount==='function')requireAccount('Enter the same email you used to buy, so your plan goes to your account.',go2);else go2()};
+}
+
+/* ---------- Home + badge ---------- */
+function pcBadge(){try{const d=document.querySelector('.tab[data-t=circle] .pc-dot');if(d)d.classList.toggle('on',!active().length||active().some(p=>!prayedToday(p)))}catch(e){}}
+function pcHome(){
+ const el=$('#pcHomeCard');if(!el)return;
+ const act=active(),next=act.find(p=>!prayedToday(p));
+ if(next){el.innerHTML=avatar(next)+'<span><b>Today, pray for '+esc(relOf(next.rel).self?'yourself':next.name)+'</b><span>A new prayer is ready'+(act.length>1?' · '+act.filter(p=>!prayedToday(p)).length+' waiting in your circle':'')+'</span></span><i>›</i>';el.onclick=()=>{go('circle');openView(next.id)}}
+ else if(act.length){el.innerHTML='<span class="pc-av">🙏</span><span><b>Your Prayer Circle is covered today</b><span>Everyone has been prayed for. Tap to add someone else.</span></span><i>›</i>';el.onclick=()=>go('circle')}
+ else{el.innerHTML='<span class="pc-av">📷</span><span><b>NEW · Pray for someone you love</b><span>Take their photo and receive a new prayer for them every day.</span></span><i>›</i>';el.onclick=()=>{go('circle');openAdd()}}
+}
+window.pcHome=pcHome;
+
+/* ---------- ligações ---------- */
+$('#pcCam').onchange=onFile;$('#pcLib').onchange=onFile;
+$('#pcRead').onclick=()=>spToggle(viewParas);
+$('#pcAmen').onclick=amen;
+document.addEventListener('click',e=>{
+ const a=e.target.closest&&e.target.closest('#pcAddBtn');if(a){openAdd();return}
+ const o=e.target.closest&&e.target.closest('[data-pc-open]');if(o){openView(o.dataset.pcOpen);return}
+ const r=e.target.closest&&e.target.closest('[data-pc-ans]');if(r){openAnswered(r.dataset.pcAns);return}
+});
+try{if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+function mmOpen(){$('#mmOv').classList.add('on');document.body.classList.add('mm-open')}
+function mmClose(){$('#mmOv').classList.remove('on');document.body.classList.remove('mm-open')}
+$('#tabMenu').onclick=e=>{e.stopPropagation();mmOpen()};
+$('#mmClose').onclick=mmClose;
+$('#mmOv').addEventListener('click',e=>{if(e.target===$('#mmOv'))mmClose()});
+document.querySelectorAll('[data-mm]').forEach(el=>el.onclick=()=>{mmClose();try{access(el.dataset.mm)}catch(x){go(el.dataset.mm)}});
+const __goOrig=go;
+go=function(t){__goOrig(t);try{const m=$('#tabMenu');if(m)m.classList.toggle('on',t==='store'||t==='me')}catch(e){}try{mmClose()}catch(e){}if(t==='circle'){try{pcRender()}catch(e){}}if(t==='home'){try{pcHome()}catch(e){}}if(t!=='circle'){try{if($('#pcView').classList.contains('on'))closeView()}catch(e){}}};
+window.addEventListener('popstate',()=>{try{if($('#pcView').classList.contains('on'))closeView();else if($('#pcAdd').classList.contains('on'))closeAdd()}catch(e){}});
+try{pcHome();pcBadge()}catch(e){}
+setInterval(()=>{try{pcBadge();pcHome()}catch(e){}},60000);
+})();
+</script>
 
 </body>
 </html>
