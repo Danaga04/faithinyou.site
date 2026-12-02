@@ -277,6 +277,15 @@ body.auth-lock .auth-skip{display:none!important}
 #supportHead small{display:block;margin-top:4px;color:#d0d1d6;font-size:12px}
 #supportClose{border:0;background:transparent;color:#fff;font-size:25px;line-height:1;cursor:pointer;padding:4px 7px}
 #supportForm{padding:18px;display:grid;gap:12px}
+#supMark{border:1px solid #e9cf8f;background:#fff9ea;border-radius:14px;padding:13px 14px;animation:supIn .25s ease-out}
+@keyframes supIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#supMark .sm-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#8a5d00;letter-spacing:.02em;margin-bottom:7px}
+#supMark .sm-h i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#f7dc92,#e0ad3e);color:#3b2a06;font-size:12px}
+#supMark .sm-t{font-size:14.5px;line-height:1.5;color:#2a2f3a;white-space:pre-line;margin:0 0 10px}
+#supMark .sm-acts{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+#supMark .sm-acts button{border:1px solid #d9b765;background:#fff;color:#6b4a00;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#supMark .sm-ok{display:block;width:100%;border:0;border-radius:12px;padding:12px;background:linear-gradient(135deg,#f7dc92,#e0ad3e);color:#2b1e04;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+#supMark .sm-no{display:block;width:100%;margin-top:6px;border:0;background:none;color:#6b7280;font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer;padding:6px}
 #supportForm label{display:grid;gap:6px;font-size:13px;font-weight:600;color:#353b48}
 #supportForm input,#supportForm textarea{width:100%;box-sizing:border-box;border:1px solid #d9dce3;border-radius:10px;padding:12px;font:inherit;font-size:14px;color:#202532;background:#fff;outline:none}
 #supportForm input:focus,#supportForm textarea:focus{border-color:#b8944c;box-shadow:0 0 0 3px #c9a45c25}
@@ -3961,6 +3970,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (rw) rw.hidden = true;
       if (ri) ri.value = '';
       if (status) { status.classList.remove('error'); status.textContent = 'We’ll use your email to reply to your request.'; }
+      try { if (window.__supReset) window.__supReset(); } catch (e) {}
       renderSupportHours();
       setTimeout(() => document.getElementById('supportName').focus(), 60);
     }
@@ -3994,9 +4004,66 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const refundRe = /refund|reembols|chargeback|estorn|\bcancel|cancell|cancela|unsubscrib|desinscre|money\s*back/i;
 
+  /* ===== Mark responde ANTES de ir pro suporte =====
+     Enquanto a pessoa escreve, o Mark procura a resposta. Se ele sabe, mostra ali mesmo.
+     Nunca bloqueia: "No, I still need help" envia a mensagem normalmente. */
+  const msgEl = document.getElementById('supportMessage');
+  const markBox = document.getElementById('supMark');
+  const SKIP = /^(fallback|foreign|greet|howareyou|bye|thanks|no|name|personal|verses)$/;
+  let shownFor = '', sendAnyway = false, tmr = null;
+  const norm = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  function markAnswer(text) {
+    try {
+      if (!window.__markThink || norm(text).split(' ').length < 3) return null;
+      const o = window.__markThink(text);
+      if (!o || !o.text || !o.id || SKIP.test(o.id)) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function hideMark() { if (markBox) { markBox.hidden = true; markBox.innerHTML = ''; } shownFor = ''; }
+  window.__supReset = () => { hideMark(); sendAnyway = false; clearTimeout(tmr); };
+  function showMark(o, text) {
+    if (!markBox) return;
+    const urgent = /^(crisis|abuse)$/.test(o.id);
+    markBox.innerHTML = '<div class="sm-h"><i>✦</i>' + (urgent ? 'Please read this first' : 'Mark may already have your answer') + '</div>';
+    const t = document.createElement('p'); t.className = 'sm-t'; t.textContent = o.text; markBox.appendChild(t);
+    const acts = (o.a || []).filter(k => k !== 'support' && window.__markActs && window.__markActs[k]).slice(0, 2);
+    if (acts.length) {
+      const box = document.createElement('div'); box.className = 'sm-acts';
+      acts.forEach(k => { const b = document.createElement('button'); b.type = 'button';
+        b.textContent = (k.startsWith('s_') && window.__markStoreLabel) ? window.__markStoreLabel(k.slice(2)) : window.__markActs[k][0];
+        b.addEventListener('click', () => { setOpen(false); setTimeout(() => { try { window.__markActs[k][1]() } catch (e) {} }, 120); });
+        box.appendChild(b); });
+      markBox.appendChild(box);
+    }
+    if (!urgent) {
+      const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'sm-ok'; ok.textContent = '✓ Yes, that answered my question';
+      ok.addEventListener('click', () => {
+        try { const n = Number(localStorage.getItem('sc-sup-deflect') || 0) + 1; localStorage.setItem('sc-sup-deflect', String(n)); } catch (e) {}
+        msgEl.value = ''; hideMark(); setOpen(false);
+        try { toast('Glad Mark could help! We\u2019re always here if you need us.'); } catch (e) {}
+      });
+      markBox.appendChild(ok);
+    }
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'sm-no'; no.textContent = urgent ? 'Send my message to the team' : 'No, I still need help \u2014 send my message';
+    no.addEventListener('click', () => { sendAnyway = true; markBox.hidden = true; form.requestSubmit(); });
+    markBox.appendChild(no);
+    markBox.hidden = false; shownFor = norm(text);
+  }
+  if (msgEl) msgEl.addEventListener('input', () => {
+    clearTimeout(tmr); sendAnyway = false;
+    tmr = setTimeout(() => { const v = msgEl.value; const o = markAnswer(v); if (o) { const was = shownFor; showMark(o, v); if (!was) setTimeout(() => { try { markBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) } catch (e) {} }, 60); } else hideMark(); }, 900);
+  });
+
   form.addEventListener('submit', e => {
     e.preventDefault();
     if (!form.reportValidity()) return;
+    /* 1ª vez que tenta enviar: se o Mark sabe a resposta e a pessoa ainda não viu, mostra antes. */
+    if (!sendAnyway) {
+      const v = document.getElementById('supportMessage').value;
+      if (norm(v) !== shownFor) { const o = markAnswer(v); if (o) { showMark(o, v); markBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } }
+      else if (markBox && !markBox.hidden) { markBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    }
 
     const name = document.getElementById('supportName').value.trim();
     const email = document.getElementById('supportEmail').value.trim();
@@ -4571,7 +4638,7 @@ setInterval(tickOffer, 1000);
  };
 
  /* ---------- main brain ---------- */
- setTimeout(() => { try { window.__markThink = think } catch (e) {} }, 0);
+ setTimeout(() => { try { window.__markThink = think; window.__markActs = ACT; window.__markStoreLabel = (typeof storeLabel === 'function') ? storeLabel : null } catch (e) {} }, 0);
  function think(raw) {
   const n = expand(norm(raw));
   if (!n) return null;
@@ -4744,6 +4811,7 @@ setInterval(tickOffer, 1000);
     <label for="supportMessage">How can we help?
       <textarea id="supportMessage" name="message" maxlength="5000" placeholder="Describe your question or problem..." required></textarea>
     </label>
+    <div id="supMark" hidden aria-live="polite"></div>
     <div id="refundReason" hidden>
       <label for="refundReasonInput" style="color:#8a5d00;font-weight:650">We're sorry to see you thinking of leaving. Before we continue, please tell us the reason — it genuinely helps us improve the app for everyone. <b>(required)</b>
         <textarea id="refundReasonInput" maxlength="2000" placeholder="Please tell us what went wrong, or why you'd like to cancel..."></textarea>
