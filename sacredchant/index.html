@@ -615,8 +615,8 @@ html[data-fs="x"]{zoom:1.38}
 .fs-opt.on .ex{color:var(--acc)}
 .fs-close{width:100%;margin-top:14px;padding:16px;border:0;border-radius:99px;background:var(--acc);color:#fff;font-weight:800;font-size:18px;cursor:pointer}
 /* ===== Botão de ajuda sempre visível ===== */
-.help-fab{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:115;display:flex;align-items:center;gap:7px;padding:12px 17px;border:0;border-radius:99px;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;font-weight:800;font-size:15.5px;box-shadow:0 8px 22px rgba(67,120,222,.45);cursor:pointer}
-.help-fab .hf-ic{font-size:18px}
+.help-fab{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:115;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;font-weight:800;font-size:15.5px;box-shadow:0 8px 22px rgba(67,120,222,.45);cursor:pointer}
+.help-fab svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* ===== Tutorial de primeira vez ===== */
 .tut{position:fixed;inset:0;background:rgba(8,10,18,.75);display:none;align-items:center;justify-content:center;z-index:200;padding:18px}
 .tut.on{display:flex}
@@ -1264,7 +1264,7 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
  <p class="buy__note">Secure checkout by Digistore24. Light Tokens are added to your account after your payment is confirmed.</p>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
-<button type="button" class="help-fab" data-open-support aria-label="Need help? Contact support"><span class="hf-ic" aria-hidden="true">💬</span><span>Help</span></button>
+<button type="button" class="help-fab" data-open-support aria-label="Need help? Contact support" title="Help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.5" width="4" height="6" rx="1.6"/><rect x="17" y="13.5" width="4" height="6" rx="1.6"/><path d="M19 19.5c0 1.6-1.6 2.5-4 2.5h-2"/></svg></button>
 <div class="tut" id="tut" role="dialog" aria-label="Welcome tour">
  <div class="tutbox">
   <div id="tutBody"></div>
