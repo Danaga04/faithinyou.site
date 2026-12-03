@@ -5463,7 +5463,6 @@ function openPremium(src,person){
   +'<button type="button" class="pc-big" id="premGo">'+(lapsed?'Renew':'Get Sacred Premium')+' — '+PREMIUM_PRICE+'</button>'
   +'<p class="fine"><b>'+PREMIUM_PRICE+', renews every month until you cancel.</b> Cancel anytime by contacting support. Secure checkout by Digistore24 — use the same email you use in this app.</p>'
   +'<p class="pc-qs" id="premMsg" style="margin:14px auto 0;font-size:15px"></p>'
-  +((premSrc==='circle'&&dw1Ready())?'<div class="pc-or">or pay just once</div><div class="pc-dw"><b class="t">Prayer Circle for 6 months</b><p>'+(S.prem&&S.prem.hadCircle&&!circleUntil()?'Your 6 months have ended. Renew with one payment and keep praying for everyone you love.':'Only the Prayer Circle, for up to 5 loved ones, with a new prayer every day, for 6 full months. That\u2019s 6 months for the price of one.')+' <b>'+DW1_PRICE+' one time. No monthly charges.</b></p><button type="button" class="pc-big alt" id="dw1Go">Get 6 months — '+DW1_PRICE+' once</button></div>':'')
   +'<button type="button" class="pc-big alt" id="premCheck"'+(lapsed?'':' hidden')+' style="margin-top:10px">I already paid — check again</button>'
   +'<button type="button" class="pc-link" id="premNo">Not now</button></div>';
  $('#pcAdd').classList.add('on');document.body.classList.add('nos');$('#pcAdd').scrollTop=0;
