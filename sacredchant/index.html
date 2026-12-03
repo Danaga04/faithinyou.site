@@ -3269,7 +3269,10 @@ function basicDesc(title){
 }
 function showYT(id,title,back){vBackTo=back||'home';$('#vT').textContent=title;$('#vTop').innerHTML='';$('#vTx').innerHTML=basicDesc(title);
  $('#vBox').innerHTML='<div class="ytw"><iframe allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation" title="'+String(title).replace(/"/g,'&quot;')+'"></iframe><div class="ytb" aria-hidden="true"></div></div>';
- $('#vBox iframe').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&controls=0&disablekb=1&fs=0';go('vid')}
+ $('#vBox iframe').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&controls=0&disablekb=1&fs=0';ytFallback(id);go('vid')}
+/* Se o YouTube pedir "Sign in to confirm you're not a bot", o botão dele não funciona dentro do app.
+   Este link abre o mesmo vídeo no YouTube (app ou Safari), onde a pessoa já está logada. */
+function ytFallback(id){try{const a=document.createElement('a');a.className='yt-fb';a.href='https://www.youtube.com/watch?v='+encodeURIComponent(id);a.target='_blank';a.rel='noopener';a.innerHTML='<b>Video not playing?</b> Tap here to watch it on YouTube';$('#vBox').appendChild(a)}catch(e){}}
 /* ===== Módulos recém-adicionados ===== */
 const NEWMODS=[
  {id:'plenitude',img:'https://i.postimg.cc/j51VdFRX/A-Oracao-do-Senhor-em-Plenitude.png',t:'The Lord’s Prayer in Fullness',yt:'zKBALDmEUBI'},
@@ -3378,7 +3381,7 @@ function renderAram(){const t=$('#vTx');if(t)t.innerHTML=aramHTML()}
 function setAramLang(l){aramLang=l;renderAram()}
 function openAramaic(m){vBackTo='home';$('#vT').textContent=m.t;$('#vTop').innerHTML='';
  $('#vBox').innerHTML='<div class="ytw"><iframe allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation" title="'+_E(m.t)+'"></iframe><div class="ytb" aria-hidden="true"></div></div>';
- $('#vBox iframe').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(m.yt)+'?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&controls=0&disablekb=1&fs=0';
+ $('#vBox iframe').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(m.yt)+'?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&controls=0&disablekb=1&fs=0';ytFallback(m.yt);
  renderAram();go('vid')}
 /* pagina aberta dentro do app */
 function openWeb(url,title){$('#wT').textContent=title;$('#wBox').innerHTML='<iframe allow="autoplay; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-presentation" title="'+String(title).replace(/"/g,'&quot;')+'"></iframe>';$('#wBox iframe').src=url;go('web')}
@@ -4823,6 +4826,8 @@ setInterval(tickOffer, 1000);
 </section>
 
 <style>
+.yt-fb{display:block;margin:12px auto 0;max-width:520px;text-align:center;padding:11px 14px;border-radius:12px;border:1px solid rgba(160,185,245,.35);background:rgba(255,255,255,.06);color:#cfdaf7;font-size:15px;line-height:1.4;text-decoration:none}
+.yt-fb b{color:#fff}
 /* ===== PRAYER CIRCLE ===== */
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap');
 .pc-ic{width:1.15em;height:1.15em;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.18em}
