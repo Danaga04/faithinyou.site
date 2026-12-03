@@ -4291,6 +4291,9 @@ setInterval(tickOffer, 1000);
   { id: 'sup_circle', k: ['prayer circle', 'my circle', 'circle', 'add someone', 'add a person', 'add my family', 'photo of', 'take a photo', 'camera', 'answered prayers', 'god answered'],
    r: ["In the Prayer Circle you add the people you love: a photo (optional, it stays only on your phone), who they are and what to pray for. Every day you get a new prayer with their name, from Scripture. When God answers, tap \"God answered this prayer\" to keep it on your wall of answered prayers. Open it with Circle at the bottom, or the camera at the top."],
    a: ['circle'] },
+  { id: 'sup_tree', k: ['my tree', 'the tree', 'tree', 'leaves', 'new leaves', 'flowers on my tree', 'dew drop', 'dew drops', 'days in a row', 'streak', 'tree grow'],
+   r: ["Your tree in the Prayer Circle grows with your prayers. Every day you pray for someone, new leaves grow. Every 5 days a flower opens, and after 21 days golden leaves appear. If you miss a day, don't worry: you have 2 dew drops each month that keep your days-in-a-row safe."],
+   a: ['circle'] },
   { id: 'sup_charges', k: ['charged twice', 'two charges', 'extra charge', 'extra charges', 'additional charge', 'more charges', 'new charges', 'why was i charged', 'charge i did not expect', 'did not expect', 'several charges', 'different amounts', 'bank statement', 'digistore on my statement', 'charged more', 'how much did i pay', 'won t be charged', 'not be charged again', 'will i be charged', 'be charged any more', 'charged any more', 'charged anymore', 'any more charges'],
    r: ["The Sacred Chant app itself is a one-time purchase. Right after checkout, a few extra programs are offered, and each one you chose is its own separate charge. They show on your statement as DIGISTORE24. Only the plans marked monthly (like Sacred Premium and the Light Token plans) renew each month until you cancel. If something was added by mistake, just tell our team with your purchase email and they'll help you."],
    a: ['support'], f: ['How do I cancel?', 'Can I get a refund?'] },
@@ -4872,6 +4875,29 @@ body.mm-open #supportFab,body.mm-open .help-fab{display:none!important}
 .pc-ring .pc-orb .pc-ic{width:16px;height:16px;opacity:.8}
 @keyframes pcGlow{0%,100%{box-shadow:0 0 22px rgba(247,220,146,.55)}50%{box-shadow:0 0 40px rgba(247,220,146,.95)}}
 .pc-tree{position:relative;width:100%;max-width:340px;aspect-ratio:3/2;margin:-4px auto 6px;cursor:pointer}
+.pc-tree{max-width:380px}
+.pc-foliage{pointer-events:none}
+.pc-leaf{transform-box:view-box;transform-origin:0 0;animation:grSway var(--d) ease-in-out var(--dl) infinite alternate;filter:drop-shadow(0 .6px .6px rgba(0,0,0,.35))}
+@keyframes grSway{from{transform:rotate(calc(var(--a) * -1))}to{transform:rotate(var(--a))}}
+.pc-leaf.pc-new{animation:grSprout 1.3s cubic-bezier(.2,1.5,.45,1) var(--nd) both,grSway var(--d) ease-in-out calc(var(--nd) + 1.3s) infinite alternate;filter:drop-shadow(0 0 2.5px rgba(255,236,160,.95))}
+@keyframes grSprout{0%{transform:scale(0) rotate(-25deg)}100%{transform:scale(1) rotate(0)}}
+.pc-bloom{transform-box:view-box;transform-origin:0 0;animation:grBloom var(--d) ease-in-out var(--dl) infinite alternate;filter:drop-shadow(0 0 2px rgba(255,220,235,.6))}
+@keyframes grBloom{from{transform:rotate(-6deg) scale(.96)}to{transform:rotate(6deg) scale(1.04)}}
+.pc-growth{margin:-2px auto 10px;max-width:420px}
+.pc-growth .gr-level{font-family:'Cormorant Garamond',Georgia,serif;font-size:21px;font-weight:700;color:#bfe8a6;letter-spacing:.02em}
+.pc-growth .gr-row{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:6px 0 4px;font-size:14px;color:var(--mute)}
+.pc-growth .gr-row span{display:inline-flex;align-items:center;gap:5px}
+.pc-growth .gr-row b{color:#fff;font-size:15px}
+.gr-i{width:16px;height:16px;flex:0 0 auto}
+.gr-row .gr-i:first-child{width:9px;height:18px}
+.gr-flame{fill:#f2a33a}
+.pc-growth .gr-msg{font-size:14.5px;color:#dfe9d6;margin:6px auto 2px;line-height:1.45}
+.pc-growth .gr-dew{display:flex;align-items:flex-start;justify-content:center;gap:7px;font-size:13.5px;color:#a9c8f0;margin:8px auto 0;line-height:1.4;text-align:left;max-width:330px}
+.pc-growth .gr-dew b{color:#d6e8ff}
+.pc-growth .gr-dew small{display:block;font-size:12.5px}
+.pc-growth .gr-dew .gr-i{fill:#8fc3ff;margin-top:1px}
+.pc-growth .gr-dew small{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.pc-leaf,.pc-bloom{animation:none!important}}
 .pc-tree-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .pc-trunk{fill:none;stroke:url(#pcBr);stroke-width:6;stroke-linecap:round}
 .pc-trunk.thin{stroke-width:2;opacity:.6}
@@ -5139,7 +5165,7 @@ function answered(){return st().people.filter(p=>p.answered)}
 function pcPro(){return premiumOK()||!!circleUntil()||!premGated()||(typeof prayerSub==='function'&&prayerSub())} /* contas criadas ANTES do corte têm o Circle grátis, pra sempre */
 function pcLocked(p){return !pcPro()&&!!p&&dayKey(new Date(p.created||Date.now()))!==dayKey()}
 function saveAll(){try{save()}catch(e){}pcSync();pcBadge();try{pcHome()}catch(e){}}
-function pcSync(){try{if(!(typeof loggedIn==='function'&&loggedIn())||!sbClient)return;const c=st();const slim={slots:Number(c.slots)||0,people:c.people.map(p=>({id:p.id,name:p.name,rel:p.rel,need:p.need,note:p.note,created:p.created,prayed:p.prayed,answered:p.answered})),total:c.total||0};sbClient.auth.updateUser({data:{sc_circle:slim}}).catch(()=>{})}catch(e){}}
+function pcSync(){try{if(!(typeof loggedIn==='function'&&loggedIn())||!sbClient)return;const c=st();const slim={slots:Number(c.slots)||0,days:c.days||{},grewAt:c.grewAt||'',people:c.people.map(p=>({id:p.id,name:p.name,rel:p.rel,need:p.need,note:p.note,created:p.created,prayed:p.prayed,answered:p.answered})),total:c.total||0};sbClient.auth.updateUser({data:{sc_circle:slim}}).catch(()=>{})}catch(e){}}
 window.pcSync=pcSync;
 
 /* ---------- a oração do dia ---------- */
@@ -5203,7 +5229,7 @@ function pcRender(){
    +(p?'<small>'+esc(relOf(p.rel).self?'Me':(p.name||'').split(' ')[0])+'</small>':'')+'</span>'});
  for(let i=0;i<9;i++)ring+='<i class="pc-spark" style="left:'+(8+i*10.5)+'%;animation-delay:'+(i*.9)+'s;animation-duration:'+(6+i%4)+'s">✦</i>';
  ring+='</div>';
- let h='<div class="pc-hero">'+ring+'<h2 class="pc-gold">My Prayer Circle</h2><div class="pc-orn"><span></span>✦<span></span></div><p>Add the people you love. Every day you get a <b>new prayer for each one</b>, with their name, from the Word of God.</p>'
+ let h='<div class="pc-hero">'+ring+'<div class="pc-growth" id="pcGrowth"></div><h2 class="pc-gold">My Prayer Circle</h2><div class="pc-orn"><span></span>✦<span></span></div><p>Add the people you love. Every day you get a <b>new prayer for each one</b>, with their name, from the Word of God.</p>'
   +(circleUntil()&&!premiumOK()?'<span class="pc-until">Prayer Circle active until '+new Date(circleUntil()).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})+'</span>':'')
   +'<div class="pc-stats"><div><b>'+act.length+'</b><small>in my circle</small></div><div><b>'+(c.total||0)+'</b><small>prayers said</small></div><div><b>'+ans.length+'</b><small>answered</small></div></div></div>';
  h+='<p class="pc-sh">'+(act.length?'Today’s prayers':'Start your circle')+(act.length?'<small>'+(todo?todo+' waiting':'All prayed')+'</small>':'')+'</p><div class="pc-list">';
@@ -5214,6 +5240,7 @@ function pcRender(){
  if(ans.length){h+='<p class="pc-sh">Prayers God answered</p><div class="pc-list">';ans.slice().sort((a,b)=>(b.answered.at||0)-(a.answered.at||0)).forEach(p=>{const dt=new Date(p.answered.at||Date.now());h+='<button type="button" class="pc-ans" data-pc-ans="'+esc(p.id)+'">'+avatar(p)+'<span class="pc-pi"><b>'+esc(displayName(p))+'</b><span>'+esc(needOf(p.need).l)+' · '+dt.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+'</span>'+(p.answered.text?'<p>“'+esc(p.answered.text)+'”</p>':'')+'</span></button>'});h+='</div>'}
  h+='<p class="pc-foot">Each prayer is written from Scripture for the person and the need you choose, and changes every day. Photos stay only on this phone.</p>';
  box.innerHTML=h;
+ try{const c=st(),t=dayKey(),vis=!$('#pcView').classList.contains('on');const anim=vis&&c.grewAt===t&&c.grewShown!==t;if(anim){c.grewShown=t;try{save()}catch(e){}}growTree(box,anim)}catch(e){console.error('tree',e)}
  pcBadge();
 }
 window.pcRender=pcRender;
@@ -5305,6 +5332,140 @@ function finishAdd(){
  setTimeout(()=>{closeAdd();pcRender();openView(p.id)},1700);
 }
 
+/* =====================================================================
+   ÁRVORE QUE CRESCE — cada dia de oração faz nascer folhas novas;
+   a cada 5 dias abre uma flor; depois de 21 dias surgem folhas douradas.
+   Sequência de dias com 2 "gotas de orvalho" por mês: se a pessoa falhar
+   um dia, a gota protege a sequência (ninguém é punido por um dia ruim).
+   Folhas = vetor desenhado em código (nervuras, degradê, brilho), balançam
+   devagar com o vento. Posições fixas por pessoa (mesma árvore todo dia).
+   ===================================================================== */
+const GR_DEW=2, GR_MAX_LEAVES=150;
+const GR_LEVELS=[[0,'A seed of faith'],[1,'A little sprout'],[3,'A young tree'],[7,'A blossoming tree'],[21,'A flourishing tree'],[40,'A Tree of Life']];
+function grDays(){
+ const c=st(),m=Object.assign({},c.days||{});
+ (c.people||[]).forEach(p=>Object.keys(p.prayed||{}).forEach(k=>{m[k]=(m[k]||0)||1}));
+ return m;
+}
+function grKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function grStats(){
+ const m=grDays(),days=Object.keys(m).length,today=grKey(new Date());
+ let streak=0,used={},d=new Date();
+ if(!m[today])d.setDate(d.getDate()-1);
+ for(let i=0;i<420;i++){
+  const k=grKey(d),mo=k.slice(0,7);
+  if(m[k])streak++;
+  else if(streak>0&&(used[mo]||0)<GR_DEW)used[mo]=(used[mo]||0)+1;
+  else break;
+  d.setDate(d.getDate()-1);
+ }
+ const mo=today.slice(0,7),dewLeft=Math.max(0,GR_DEW-(used[mo]||0));
+ let level=GR_LEVELS[0][1];GR_LEVELS.forEach(l=>{if(days>=l[0])level=l[1]});
+ const leaves=Math.min(GR_MAX_LEAVES,4+days*4),blossoms=Math.min(28,Math.floor(days/5)),golden=days>=21;
+ return {days,streak,dewLeft,level,leaves,blossoms,golden,prayedToday:!!m[today],today};
+}
+function grMark(){const c=st();c.days=c.days||{};const k=grKey(new Date());const first=!c.days[k];c.days[k]=(c.days[k]||0)+1;if(first){c.grewAt=k}}
+/* gerador estável (mesma árvore sempre) */
+function grRng(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}}
+const GR_DEFS='<linearGradient id="lfA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f5e2c"/><stop offset=".5" stop-color="#3f9a45"/><stop offset="1" stop-color="#8fd06e"/></linearGradient>'
+ +'<linearGradient id="lfB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b6e1c"/><stop offset=".5" stop-color="#6aa834"/><stop offset="1" stop-color="#c3e27a"/></linearGradient>'
+ +'<linearGradient id="lfC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#16503a"/><stop offset=".5" stop-color="#2d8a5c"/><stop offset="1" stop-color="#7fd0a0"/></linearGradient>'
+ +'<linearGradient id="lfG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a12"/><stop offset=".5" stop-color="#e0ad3e"/><stop offset="1" stop-color="#fff0b8"/></linearGradient>'
+ +'<radialGradient id="flP" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#ffe3ee"/><stop offset="1" stop-color="#f6a9c6"/></radialGradient>'
+ +'<radialGradient id="flC" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#d99a1c"/></radialGradient>'
+ /* folha oval (tipo louro) — base em (10,40), ponta em (10,0) */
+ +'<symbol id="lf1" viewBox="0 0 20 40" overflow="visible"><path d="M10 40 L10 34 C3.2 30.5 0.2 21.5 2.4 13 C4.3 6.2 7.6 2.4 10 0 C12.4 2.4 15.7 6.2 17.6 13 C19.8 21.5 16.8 30.5 10 34 Z" style="fill:var(--lf)"/>'
+ +'<path d="M10 39.5 L10 3" stroke="rgba(235,255,215,.55)" stroke-width=".7" fill="none" stroke-linecap="round"/>'
+ +'<path d="M10 29 Q7.5 26.8 4.8 23.6M10 29 Q12.5 26.8 15.2 23.6M10 23 Q7.2 20.6 4.1 16.6M10 23 Q12.8 20.6 15.9 16.6M10 17 Q7.9 14.6 5.6 10.4M10 17 Q12.1 14.6 14.4 10.4M10 11 Q8.6 9.2 7.4 6.4M10 11 Q11.4 9.2 12.6 6.4" stroke="rgba(235,255,215,.32)" stroke-width=".45" fill="none" stroke-linecap="round"/>'
+ +'<path d="M12.3 6 C15.4 10 16.6 15.5 15.6 21" stroke="rgba(255,255,255,.28)" stroke-width="1.1" fill="none" stroke-linecap="round"/></symbol>'
+ /* folha estreita (tipo oliveira) */
+ +'<symbol id="lf2" viewBox="0 0 20 40" overflow="visible"><path d="M10 40 L10 35 C5.6 31 4.2 21 5.4 13 C6.4 6.6 8.4 2.6 10 0 C11.6 2.6 13.6 6.6 14.6 13 C15.8 21 14.4 31 10 35 Z" style="fill:var(--lf)"/>'
+ +'<path d="M10 39.5 L10 3" stroke="rgba(235,255,215,.5)" stroke-width=".6" fill="none" stroke-linecap="round"/>'
+ +'<path d="M10 28 Q8.4 26 6.6 23M10 28 Q11.6 26 13.4 23M10 21 Q8.3 19 6.4 15.6M10 21 Q11.7 19 13.6 15.6M10 14 Q8.8 12 7.6 8.8M10 14 Q11.2 12 12.4 8.8" stroke="rgba(235,255,215,.3)" stroke-width=".4" fill="none" stroke-linecap="round"/>'
+ +'<path d="M11.6 6 C13.2 10 13.8 15 13.3 20" stroke="rgba(255,255,255,.25)" stroke-width=".9" fill="none" stroke-linecap="round"/></symbol>'
+ /* flor de 5 pétalas */
+ +'<symbol id="flw" viewBox="-12 -12 24 24" overflow="visible"><g>'
+ +[0,72,144,216,288].map(a=>'<ellipse cx="0" cy="-6" rx="4.4" ry="6.2" fill="url(#flP)" stroke="rgba(214,120,160,.35)" stroke-width=".4" transform="rotate('+a+')"/>').join('')
+ +'<circle r="3.1" fill="url(#flC)"/>'+[0,60,120,180,240,300].map(a=>'<circle cx="0" cy="-2" r=".55" fill="#8a5a06" transform="rotate('+a+')"/>').join('')+'</g></symbol>';
+function grSlots(svg,seed){
+ /* lugares possíveis pras folhas: ao longo dos galhos (alternando os lados) e em volta da copa */
+ const r=grRng(seed),slots=[];
+ const paths=[...svg.querySelectorAll('.pc-branch')];
+ paths.forEach((p,bi)=>{
+  let L=0;try{L=p.getTotalLength()}catch(e){}
+  if(!L)return;
+  const n=22;
+  for(let i=0;i<n;i++){
+   const t=.22+.76*(i/(n-1))+(r()-.5)*.02;
+   const a=p.getPointAtLength(Math.min(L,t*L)),b=p.getPointAtLength(Math.min(L,t*L+1.5));
+   const ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+90;
+   const side=i%2?1:-1;
+   slots.push({x:a.x,y:a.y,rot:ang+side*(38+r()*34),s:.42+r()*.3+t*.12,k:t,branch:bi});
+  }
+ });
+ /* copa: folhas em volta de cada ponta de galho */
+ paths.forEach((p,bi)=>{
+  let L=0;try{L=p.getTotalLength()}catch(e){}
+  if(!L)return;
+  const e=p.getPointAtLength(L);
+  for(let j=0;j<9;j++){
+   const a=(j/9)*360+r()*30,d=10+r()*12;
+   slots.push({x:e.x+Math.cos(a*Math.PI/180)*d,y:e.y+Math.sin(a*Math.PI/180)*d*.8,rot:a+90+(r()-.5)*30,s:.45+r()*.3,k:1.1,branch:bi});
+  }
+ });
+ /* ordem de crescimento: de baixo pra cima, misturando um pouco (parece natural) */
+ slots.forEach(s=>s.o=s.k+r()*.55);
+ slots.sort((a,b)=>a.o-b.o);
+ return slots;
+}
+function growTree(box,anim){
+ const tree=box&&box.querySelector('.pc-tree');if(!tree)return;
+ const svg=tree.querySelector('svg');if(!svg)return;
+ const defs=svg.querySelector('defs');if(defs&&!defs.querySelector('#lf1'))defs.insertAdjacentHTML('beforeend',GR_DEFS);
+ const g=grStats();
+ const seed=(()=>{let h=2166136261;const s=String(S.email||'sacred');for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0})();
+ const slots=grSlots(svg,seed);
+ const NS='http://www.w3.org/2000/svg';
+ const fol=document.createElementNS(NS,'g');fol.setAttribute('class','pc-foliage');
+ const root=svg.querySelector('.pc-root');svg.insertBefore(fol,root);
+ const n=Math.min(g.leaves,slots.length),fresh=anim?Math.min(4,n):0;
+ const r=grRng(seed^0x9e3779b9);
+ const fills=['url(#lfA)','url(#lfB)','url(#lfC)','url(#lfA)'];
+ let html='';
+ for(let i=0;i<n;i++){
+  const s=slots[i],isNew=i>=n-fresh;
+  const gold=g.golden&&(i%6===5);
+  const fill=gold?'url(#lfG)':fills[Math.floor(r()*fills.length)];
+  const sym=r()<.35?'lf2':'lf1';
+  const dur=(3.8+r()*2.6).toFixed(2),del=(-r()*5).toFixed(2),amp=(2.5+r()*3.5).toFixed(1);
+  html+='<g transform="translate('+s.x.toFixed(1)+' '+s.y.toFixed(1)+') rotate('+s.rot.toFixed(1)+') scale('+s.s.toFixed(2)+')">'
+   +'<g class="pc-leaf'+(isNew?' pc-new':'')+'" style="--d:'+dur+'s;--dl:'+del+'s;--a:'+amp+'deg'+(isNew?';--nd:'+((i-(n-fresh))*.18).toFixed(2)+'s':'')+'">'
+   +'<use href="#'+sym+'" x="-5" y="-20" width="10" height="20" style="--lf:'+fill+'"/></g></g>';
+ }
+ /* flores sobre as folhas */
+ const fb=Math.min(g.blossoms,Math.floor(n/5));
+ for(let i=0;i<fb;i++){
+  const s=slots[Math.floor((i*7+3)%Math.max(1,n))];
+  const sc=(.32+r()*.16).toFixed(2);
+  html+='<g transform="translate('+(s.x+(r()-.5)*6).toFixed(1)+' '+(s.y-4).toFixed(1)+') scale('+sc+')"><g class="pc-bloom" style="--d:'+(5+r()*3).toFixed(2)+'s;--dl:'+(-r()*5).toFixed(2)+'s"><use href="#flw" x="-12" y="-12" width="24" height="24"/></g></g>';
+ }
+ fol.innerHTML=html;
+ try{const tw=Math.min(13,5+g.days*.22);svg.querySelectorAll('.pc-trunk:not(.thin)').forEach(t=>t.style.strokeWidth=tw.toFixed(1));const rt=svg.querySelector('.pc-root');if(rt)rt.setAttribute('r',(4+Math.min(4,g.days*.08)).toFixed(1))}catch(e){}
+ /* painel de crescimento */
+ const gp=box.querySelector('#pcGrowth');
+ if(gp){
+  const leafIc='<svg viewBox="0 0 20 40" class="gr-i"><use href="#lf1" style="--lf:url(#lfA)"/></svg>';
+  gp.innerHTML='<div class="gr-level">'+g.level+'</div>'
+   +'<div class="gr-row"><span>'+leafIc+'<b>'+n+'</b> leaves</span>'
+   +'<span><svg viewBox="-12 -12 24 24" class="gr-i"><use href="#flw" x="-12" y="-12" width="24" height="24"/></svg><b>'+fb+'</b> '+(fb===1?'flower':'flowers')+'</span>'
+   +'<span><svg viewBox="0 0 24 24" class="gr-i gr-flame"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.4-2.2-5.6-3.6-7.4-.3 1.9-1.3 3.2-2.6 3.6.4-3.5-1.2-6.9-4.3-9.4.3 3-1.4 5.3-3 7.5C4.1 11.6 5 13.6 5 15.2 5 19.2 8 22 12 22z"/></svg><b>'+g.streak+'</b> '+(g.streak===1?'day':'days')+' in a row</span></div>'
+   +'<p class="gr-msg">'+(g.prayedToday?'Your tree grew today. Come back tomorrow to see new leaves.':(g.days?'Pray for someone today and your tree will grow new leaves.':'Pray for someone you love, and watch your tree begin to grow.'))+'</p>'
+   +'<p class="gr-dew"><svg viewBox="0 0 24 24" class="gr-i"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></svg><span><b>'+g.dewLeft+' dew '+(g.dewLeft===1?'drop':'drops')+'</b> left this month<small>If you miss a day, a dew drop keeps your streak safe.</small></span></p>';
+ }
+ if(fresh){try{setTimeout(()=>tree.scrollIntoView({behavior:'smooth',block:'center'}),80)}catch(e){}}
+ if(fresh){try{setTimeout(()=>toast('Your prayer made your tree grow '+fresh+' new '+(fresh===1?'leaf':'leaves')+'.'),700)}catch(e){}}
+}
+
 /* ---------- ver / rezar ---------- */
 let viewId=null,viewParas=[];
 function openView(id){
@@ -5332,7 +5493,7 @@ function closeView(){spStop();$('#pcView').classList.remove('on');$('#pcBar').cl
 function amen(){
  const p=st().people.find(x=>x.id===viewId);if(!p)return;
  if(prayedToday(p)){try{toast('You already prayed for '+(relOf(p.rel).self?'yourself':p.name)+' today.')}catch(e){}return}
- p.prayed=p.prayed||{};p.prayed[dayKey()]=1;st().total=(st().total||0)+1;saveAll();
+ p.prayed=p.prayed||{};p.prayed[dayKey()]=1;st().total=(st().total||0)+1;grMark();saveAll();
  celebrate('✦');
  try{toast((relOf(p.rel).self?'Amen. You are in God’s hands today.':'Amen. '+p.name+' is in God’s hands today.'))}catch(e){}
  setTimeout(()=>{if(viewId===p.id)openView(p.id)},900);
