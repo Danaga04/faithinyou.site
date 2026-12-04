@@ -1098,6 +1098,7 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
  <section class="screen" id="s-quiz"><button class="back" data-back>← Back</button><h2 class="h">Bible Quiz</h2><div id="qzWrap"></div></section>
  <section class="screen" id="s-flourish"><button class="back" data-back>← Back</button><iframe id="flourishFrame" title="Divine Manifestation Script" style="width:100%;height:calc(100vh - 150px);min-height:520px;border:0;border-radius:14px;background:#0a0805"></iframe></section>
  <section class="screen" id="s-jes"><button class="back" data-back>← Back</button><h2 class="h">7 Prayers of Jesus</h2><p class="intro">Guided by Mark. All seven prayers are open — tap any day to begin. You can take one a day, or go at your own pace.</p><div class="tiles" id="jDays"></div></section>
+ <section class="screen" id="s-ps91"><button class="back" data-back>← Back</button><h2 class="h">7 Prayers of Psalm 91</h2><p class="intro">Seven days under His wings — all open for you. Tap a day to watch and pray along. The words of Psalm 91 are written below each video.</p><div class="tiles" id="ps91Days"></div></section>
  <section class="screen" id="s-amen"><button class="back" data-back>← Back</button><h2 class="h">7 “Amen”s Before Dawn</h2><p class="intro">Seven mornings, seven prayers — all open for you. Tap a day to watch and pray along. The prayer in English is written below each video.</p><div class="tiles" id="amenDays"></div></section>
  <section class="screen" id="s-store"><h2 class="h">Store</h2><p class="intro">Exclusive prayers and programs you can unlock with your Light Tokens.</p><div class="storeHead"><span class="e" aria-hidden="true">✦</span><div><b>Each product costs 120 ✦</b><span>Unlock it once and it stays yours forever, here and on your Home screen.</span></div></div><div class="tiles" id="tStore"></div></section>
  <section class="screen" id="s-ser"><button class="back" id="serBack">← Back</button><h2 class="h" id="serT"></h2><p class="intro" id="serI"></p><div class="tiles" id="serDays"></div></section>
@@ -2998,7 +2999,7 @@ function novDay(i){
 function novSync(){try{if(sbClient)sbClient.auth.updateUser({data:{sc_novena:S.novena}}).catch(()=>{})}catch(e){}}
 function homeTiles(){
  if(!S.firstSeen){S.firstSeen=Date.now();try{save()}catch(e){}} // marca o PRIMEIRO acesso (base do contador do sorteio)
- {const tn=$('#tNew');if(tn)tn.innerHTML=tile('data-new="'+AMEN_MOD.id+'"',AMEN_MOD.img,AMEN_MOD.t,0,'<span class="new-badge">NEW</span>');}
+ {const tn=$('#tNew');if(tn)tn.innerHTML=tile('data-new="'+PS91_MOD.id+'"',PS91_MOD.img,PS91_MOD.t,0,'<span class="new-badge">NEW</span>')+tile('data-new="'+AMEN_MOD.id+'"',AMEN_MOD.img,AMEN_MOD.t,0,'<span class="new-badge">NEW</span>');}
  $('#tSup').innerHTML=tile('data-mod="start"',IMG.start,'Start here',0)+tile('data-bonus="install"',(BONUS.find(x=>x.id==='install')||{}).img,'How to install the app on your phone',0)+tile('data-mod="support"',IMG.support,'Support',0);
  $('#tPrd').innerHTML=tile('data-mod="solomon"',IMG.solomon,'7 Prayers of Solomon',0)+tile('data-mod="jesus"',JES_IMG,'7 Prayers of Jesus, guided by Mark',0)+PRODS.map(p=>tile('data-prod="'+p.id+'"',p.img,p.t,0)).join('');
  $('#tBon').innerHTML=NEWMODS.map(m=>tile('data-new="'+m.id+'"',m.img,m.t,0)).join('')+BONUS.filter(b=>b.id!=='install').map(b=>tile('data-bonus="'+b.id+'"',b.img,b.t,0)).join('');if(typeof renderDmsHome==='function')renderDmsHome();if(typeof renderNovCard==='function')renderNovCard();if(typeof renderRewardCard==='function')renderRewardCard()}
@@ -3279,8 +3280,49 @@ const NEWMODS=[
  {id:'aramaic',img:'https://i.postimg.cc/HxDZZ1sG/Oracao-do-Senhor-em-Aramaico.png',t:'The Lord’s Prayer in Aramaic',yt:'2mWCVok38QQ'}
 ];
 /* Módulo recém-adicionado: 7 "Amen"s Before Dawn (7 dias em vídeo + oração em inglês) */
+/* ===== 7 ORAÇÕES DO SALMO 91 — texto: Salmo 91, King James Version (domínio público) ===== */
+const PS91_MOD={id:'ps91',img:'https://i.postimg.cc/1Rq8tVTN/7-Oracoes-do-Salmo-91.png',t:'7 Prayers of Psalm 91'};
+const PS91=[
+ {sub:'Day of Shelter',ttl:'Under His Shadow',v:'6b131b4819b00dcdd2722275',ref:'Psalm 91:1–2',p:['He that dwelleth in the secret place of the most High shall abide under the shadow of the Almighty.','I will say of the LORD, He is my refuge and my fortress: my God; in him will I trust.']},
+ {sub:'Day of Deliverance',ttl:'Under His Wings',v:'6b131aad004fc92b19203269',ref:'Psalm 91:3–4',p:['Surely he shall deliver thee from the snare of the fowler, and from the noisome pestilence.','He shall cover thee with his feathers, and under his wings shalt thou trust: his truth shall be thy shield and buckler.']},
+ {sub:'Day of Courage',ttl:'No Fear by Night',v:'6b131aefbe6f09bfb0520571',ref:'Psalm 91:5–6',p:['Thou shalt not be afraid for the terror by night; nor for the arrow that flieth by day;','Nor for the pestilence that walketh in darkness; nor for the destruction that wasteth at noonday.']},
+ {sub:'Day of Protection',ttl:'It Shall Not Come Near',v:'6b131ad97ba8d10b87d8a8fa',ref:'Psalm 91:7–8',p:['A thousand shall fall at thy side, and ten thousand at thy right hand; but it shall not come nigh thee.','Only with thine eyes shalt thou behold and see the reward of the wicked.']},
+ {sub:'Day of the Home',ttl:'A Dwelling Kept Safe',v:'6b131ac199bc50f7779399de',ref:'Psalm 91:9–10',p:['Because thou hast made the LORD, which is my refuge, even the most High, thy habitation;','There shall no evil befall thee, neither shall any plague come nigh thy dwelling.']},
+ {sub:'Day of the Angels',ttl:'His Angels Over You',v:'6b131b09748427e7709bffe9',ref:'Psalm 91:11–13',p:['For he shall give his angels charge over thee, to keep thee in all thy ways.','They shall bear thee up in their hands, lest thou dash thy foot against a stone.','Thou shalt tread upon the lion and adder: the young lion and the dragon shalt thou trample under feet.']},
+ {sub:'Day of the Promise',ttl:'I Will Answer Him',v:'6b131b326eee23a21da2840b',ref:'Psalm 91:14–16',p:['Because he hath set his love upon me, therefore will I deliver him: I will set him on high, because he hath known my name.','He shall call upon me, and I will answer him: I will be with him in trouble; I will deliver him, and honour him.','With long life will I satisfy him, and shew him my salvation.','Amen.']}
+];
+const PS91_IC=[
+ '<path d="M200 128c-40 0-70 26-80 62h160c-10-36-40-62-80-62z" fill="#f7dc92" opacity=".95"/><path d="M118 190h164" stroke="#fff3cf" stroke-width="4" stroke-linecap="round"/>',
+ '<path d="M200 210c-30-10-62-40-84-86 34 10 60 26 84 52 24-26 50-42 84-52-22 46-54 76-84 86z" fill="#f7dc92"/><path d="M200 176v34" stroke="#fff3cf" stroke-width="4" stroke-linecap="round"/>',
+ '<path d="M226 120a56 56 0 1 0 0 96 46 46 0 1 1 0-96z" fill="#f7dc92"/><circle cx="252" cy="134" r="4" fill="#fff3cf"/><circle cx="270" cy="168" r="3" fill="#fff3cf"/>',
+ '<path d="M200 112l62 24v44c0 38-26 66-62 80-36-14-62-42-62-80v-44z" fill="#f7dc92"/><path d="M176 180l18 18 34-38" stroke="#5a3d07" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ '<path d="M140 176l60-50 60 50v66h-120z" fill="#f7dc92"/><path d="M186 242v-36h28v36" fill="#5a3d07" opacity=".55"/><path d="M128 182l72-60 72 60" stroke="#fff3cf" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ '<circle cx="200" cy="142" r="16" fill="#f7dc92"/><path d="M200 162c-18 0-28 16-28 40h56c0-24-10-40-28-40z" fill="#f7dc92"/><path d="M172 176c-30-6-52-26-60-52 26 2 46 14 60 32M228 176c30-6 52-26 60-52-26 2-46 14-60 32" fill="#fff3cf" opacity=".9"/><ellipse cx="200" cy="120" rx="18" ry="5" fill="none" stroke="#fff3cf" stroke-width="3"/>',
+ '<path d="M200 112v124M156 150h88" stroke="#f7dc92" stroke-width="14" stroke-linecap="round"/><circle cx="200" cy="150" r="70" fill="none" stroke="#fff3cf" stroke-width="2" opacity=".5"/>'
+];
+function ps91Art(n){
+ const i=n-1;
+ return '<svg viewBox="0 0 400 400" width="400" height="400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>'
+  +'<linearGradient id="p91s'+n+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a3e"/><stop offset=".55" stop-color="#1d3470"/><stop offset="1" stop-color="#2c4f8f"/></linearGradient>'
+  +'<radialGradient id="p91g'+n+'" cx="50%" cy="42%" r="45%"><stop offset="0" stop-color="#fff3cf" stop-opacity=".55"/><stop offset=".5" stop-color="#e0ad3e" stop-opacity=".18"/><stop offset="1" stop-color="#e0ad3e" stop-opacity="0"/></radialGradient></defs>'
+  +'<rect width="400" height="400" fill="url(#p91s'+n+')"/>'
+  +[[40,50,1.6],[330,70,1.2],[90,110,1],[300,30,1.4],[360,140,1],[60,170,1.2],[250,90,.9]].map(s=>'<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+s[2]+'" fill="#fff" opacity=".7"/>').join('')
+  +'<circle cx="200" cy="170" r="150" fill="url(#p91g'+n+')"/>'
+  +'<path d="M0 330 C80 300 140 318 200 304 C260 318 320 300 400 330 V400 H0Z" fill="#0a1430" opacity=".85"/>'
+  +PS91_IC[i]
+  +'<text x="200" y="296" text-anchor="middle" font-family="Georgia,serif" font-size="30" font-weight="700" fill="#fff3cf" letter-spacing="3">DAY '+n+'</text>'
+  +'<text x="200" y="334" text-anchor="middle" font-family="Georgia,serif" font-size="19" font-style="italic" fill="#f7dc92" '+(PS91[i].ttl.length>18?'textLength="300" ':'')+'lengthAdjust="spacingAndGlyphs">'+_E(PS91[i].ttl)+'</text>'
+  +'<text x="200" y="364" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#a9bde6" letter-spacing="1.5">'+_E(PS91[i].ref.toUpperCase())+'</text></svg>';
+}
+function ps91Tiles(){$('#ps91Days').innerHTML=PS91.map((d,i)=>'<button type="button" class="tile ld amen-tile" data-ps91="'+i+'" aria-label="Day '+(i+1)+' — '+_E(d.ttl)+'"><span class="amen-art">'+ps91Art(i+1)+'</span><span class="hl-play"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></button>').join('')}
+function ps91Page(){ps91Tiles();go('ps91');try{$('#s-ps91').scrollTop=0;scrollTo(0,0)}catch(e){}}
+function ps91Body(i){const d=PS91[i];if(!d)return '';
+ const paras=d.p.map(x=>'<p class="amen-p'+(/^amen\.?$/i.test(x.trim())?' amen-amen':'')+'">'+_E(x)+'</p>').join('');
+ return '<div class="amen-read"><p class="amen-eyebrow">Day '+(i+1)+' · '+_E(d.sub)+'</p><h2 class="amen-h">'+_E(d.ttl)+'</h2><div class="amen-rule"><span></span></div>'+paras+'<p class="amen-eyebrow" style="margin-top:14px">'+_E(d.ref)+' (KJV)</p></div>';
+}
+function ps91Day(i){const d=PS91[i];if(!d)return;showVid(d.v,'Day '+(i+1)+' · 7 Prayers of Psalm 91','',ps91Body(i),'ps91')}
 const AMEN_MOD={id:'amen',img:'https://i.postimg.cc/yYT6ft5x/7-Amins-Antes-do-Amanhecer.png',t:'7 “Amen”s Before Dawn'};
-function openNewMod(id){if(id==='amen')return amenPage();const m=NEWMODS.find(x=>x.id===id);if(!m)return;if(id==='aramaic')return openAramaic(m);return showYT(m.yt,m.t,'home')}
+function openNewMod(id){if(id==='amen')return amenPage();if(id==='ps91')return ps91Page();const m=NEWMODS.find(x=>x.id===id);if(!m)return;if(id==='aramaic')return openAramaic(m);return showYT(m.yt,m.t,'home')}
 const AMEN=[
  {sub:'The Opening Prayer',ttl:'The Complete Our Father',v:'6b04b8ba8d205e1128e9e574',p:[
   'Our Father, who art in heaven, hallowed be Thy name. Thy kingdom come, Thy will be done, on earth as it is in heaven. Give us this day our daily bread. Forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from evil.',
@@ -3519,7 +3561,7 @@ function hebBlock(i){const p=HEB_TX[i];if(!p)return '';
 function dayClick(i){if(solOpen(i)){hebStop();return showVid(DAYS[i][1],'Day '+(i+1)+' · 7 Prayers of Solomon','',hebBlock(i)+solTxHTML(SOL_TX[i]||''),'sol')}lkDay=i;lkCost=10;lkAct=()=>{(S.solPaid=S.solPaid||[]).push(lkDay);save();solPage()};$('#lkU').textContent='Unlock now · 10 ✦';$('#lkX').textContent='Wait for it';$('#lkH').textContent='Day '+(i+1)+' is resting';$('#lkT').textContent='It opens 24 hours after you began, or you can open it now for 10 ✦.';$('#lk').classList.add('on')}
 $('#lkX').onclick=()=>{$('#lk').classList.remove('on');$('#lkU').hidden=false;lkAct=null;lkCost=0};
 $('#lkU').onclick=()=>{const f=lkAct,c=lkCost||0;$('#lk').classList.remove('on');$('#lkU').hidden=false;if(!f)return;if(c>=1)spend(c,f);else f()};
-document.addEventListener('click',e=>{const am=e.target.closest('[data-amen]');if(am)return amenDay(+am.dataset.amen);const nw=e.target.closest('[data-new]');if(nw)return openNewMod(nw.dataset.new);const m=e.target.closest('[data-mod]');if(m)return mod(m.dataset.mod);const d=e.target.closest('[data-day]');if(d)return dayClick(+d.dataset.day);const st=e.target.closest('[data-store]');if(st)return openStoreItem(st.dataset.store,st.dataset.from);const ml=e.target.closest('[data-mile]');if(ml)return mileClick(+ml.dataset.mile);const sr=e.target.closest('[data-ser]');if(sr)return serClick(+sr.dataset.ser);const bn=e.target.closest('[data-bonus]');if(bn)return openBonus(bn.dataset.bonus);const pr=e.target.closest('[data-prod]');if(pr)return openProd(pr.dataset.prod);const jd=e.target.closest('[data-jday]');if(jd)jesClick(+jd.dataset.jday)});
+document.addEventListener('click',e=>{const am=e.target.closest('[data-amen]');if(am)return amenDay(+am.dataset.amen);const p9=e.target.closest('[data-ps91]');if(p9)return ps91Day(+p9.dataset.ps91);const nw=e.target.closest('[data-new]');if(nw)return openNewMod(nw.dataset.new);const m=e.target.closest('[data-mod]');if(m)return mod(m.dataset.mod);const d=e.target.closest('[data-day]');if(d)return dayClick(+d.dataset.day);const st=e.target.closest('[data-store]');if(st)return openStoreItem(st.dataset.store,st.dataset.from);const ml=e.target.closest('[data-mile]');if(ml)return mileClick(+ml.dataset.mile);const sr=e.target.closest('[data-ser]');if(sr)return serClick(+sr.dataset.ser);const bn=e.target.closest('[data-bonus]');if(bn)return openBonus(bn.dataset.bonus);const pr=e.target.closest('[data-prod]');if(pr)return openProd(pr.dataset.prod);const jd=e.target.closest('[data-jday]');if(jd)jesClick(+jd.dataset.jday)});
 $('#vBack').onclick=()=>{try{hebStop()}catch(e){}go(vBackTo)};$$('[data-back]').forEach(b=>b.onclick=()=>{try{hebStop()}catch(e){}go('home')});
 
 /* First-time welcome quiz for newly created accounts only */
