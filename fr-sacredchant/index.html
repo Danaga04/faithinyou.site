@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chant Sacré</title>
+<meta name="theme-color" content="#0c1533">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chant Sacré">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--b1:#0c1533;--b2:#1b1f45;--ink:#eaf1ff;--mute:#bccbe9;--card:rgba(255,255,255,.07);--line:rgba(160,185,245,.25);--acc:#8db2ff;--acc2:#5a86e6;--gold:#e0ad3e;--gold2:#f7dc92;--k:1;--serif:'Cormorant Garamond',Georgia,serif}
+html.fs-l{--k:1.15}html.fs-x{--k:1.32}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--b1);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#1d2a66 0%,var(--b1) 55%) fixed;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body.nos{overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+/* header */
+.top{position:sticky;top:0;z-index:50;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;background:linear-gradient(180deg,rgba(12,21,51,.96),rgba(12,21,51,.82));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.top .in{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.top-r{display:flex;gap:10px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:16px}
+.call{width:44px;padding:0;justify-content:center;border:0;color:#fff;background:linear-gradient(180deg,#43d17f,#1f9a53);box-shadow:0 4px 14px rgba(34,163,90,.45)}
+.call svg{width:20px;height:20px}
+/* screens */
+.screen{display:none;padding-top:8px;animation:fade .25s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.back{background:none;border:0;color:var(--acc);font-weight:800;font-size:18px;padding:8px 0;margin-bottom:4px}
+.h{font-family:var(--serif);font-size:calc(34px*var(--k));line-height:1.1;margin:6px 0 6px;color:#fff3cf}
+.intro{color:var(--mute);font-size:calc(17px*var(--k));line-height:1.5;margin:0 0 16px}
+.sh{font-weight:800;font-size:calc(19px*var(--k));margin:26px 0 4px}
+.sh+p{margin:0 0 12px;color:var(--mute);font-size:calc(15px*var(--k))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:12px 0}
+.lab{margin:0;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 22px;border-radius:99px;border:0;font-weight:800;font-size:calc(17px*var(--k));background:linear-gradient(135deg,var(--gold2),var(--gold));color:#3b2a05;box-shadow:0 10px 26px rgba(224,173,62,.3)}
+.btn.blue{background:linear-gradient(135deg,#8db2ff,#5a86e6);color:#fff;box-shadow:0 10px 26px rgba(90,134,230,.3)}
+.btn.ghost{background:rgba(255,255,255,.07);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.w{width:100%}
+.btn svg{width:20px;height:20px}
+/* home */
+.hello{text-align:center;padding:10px 0 2px}
+.hello .halo{width:96px;height:96px;margin:0 auto 6px;display:block}
+.hello h1{font-family:var(--serif);font-size:calc(32px*var(--k));margin:0;color:#fff3cf}
+.streak{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:99px;background:rgba(224,173,62,.12);border:1px solid rgba(224,173,62,.4);font-weight:700;font-size:calc(15px*var(--k))}
+.streak svg{width:18px;height:18px;color:#ffb648}
+.verse{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(247,220,146,.14),rgba(90,134,230,.12));border-color:rgba(224,173,62,.45)}
+.verse p.t{font-family:var(--serif);font-size:calc(25px*var(--k));line-height:1.35;margin:10px 0 8px;color:#fff6dc}
+.verse p.r{margin:0;color:var(--gold2);font-weight:700;font-size:calc(15px*var(--k))}
+.today{display:flex;gap:14px;align-items:center}
+.today .ta{width:86px;height:86px;flex:none;border-radius:18px;overflow:hidden}
+.today .ta svg{width:100%;height:100%;display:block}
+.today b{display:block;font-size:calc(18px*var(--k));margin:4px 0 2px}
+.today span{display:block;color:var(--mute);font-size:calc(15px*var(--k))}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;aspect-ratio:1/1;border-radius:22px;overflow:hidden;border:1px solid var(--line);padding:0;background:#13204a;box-shadow:0 10px 24px rgba(0,0,0,.25);text-align:left}
+.tile svg{width:100%;height:100%;display:block}
+.tile .ok{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#22a35a;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.tile .ok svg{width:18px;height:18px}
+.tile .bar{position:absolute;left:10px;right:10px;bottom:10px;height:6px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+.tile .bar i{display:block;height:100%;background:linear-gradient(90deg,#43d17f,var(--gold2))}
+.howto ol{margin:10px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}
+.howto li{counter-increment:s;display:flex;gap:10px;align-items:center;font-size:calc(16px*var(--k));line-height:1.4}
+.howto li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#3b2a05;background:linear-gradient(135deg,var(--gold2),var(--gold))}
+/* reading */
+.eyebrow{margin:6px 0 0;font-size:13.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.rd-h{font-family:var(--serif);font-size:calc(34px*var(--k));line-height:1.12;margin:6px 0 4px;color:#fff3cf}
+.rd-sub{margin:0 0 14px;color:var(--mute);font-size:calc(16px*var(--k))}
+.rule{display:flex;align-items:center;gap:10px;margin:8px 0 16px}.rule::before,.rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(224,173,62,.6),transparent)}.rule span{width:8px;height:8px;transform:rotate(45deg);background:var(--gold)}
+.rd-v{margin:0 0 18px;padding:14px 16px;border-left:3px solid var(--gold);border-radius:0 14px 14px 0;background:rgba(224,173,62,.08);font-family:var(--serif);font-style:italic;font-size:calc(22px*var(--k));line-height:1.4;color:#fff6dc}
+.rd-v small{display:block;margin-top:6px;font-family:'Plus Jakarta Sans',sans-serif;font-style:normal;font-size:calc(14px*var(--k));font-weight:700;color:var(--gold2)}
+.rd p{font-size:calc(19px*var(--k));line-height:1.65;margin:0 0 14px;color:#e7eeff}
+.rd p.amen{font-family:var(--serif);font-size:calc(30px*var(--k));text-align:center;color:var(--gold2);font-weight:700;margin-top:10px}
+.pr{margin:18px 0;padding:18px;border-radius:20px;background:linear-gradient(160deg,rgba(247,220,146,.16),rgba(224,173,62,.06));border:1px solid rgba(224,173,62,.55)}
+.pr .lab{margin-bottom:8px}
+.pr p{font-family:var(--serif);font-size:calc(24px*var(--k));line-height:1.45;color:#fff6dc;margin:0 0 10px}
+.heb{margin:18px 0;padding:16px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.heb-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.heb-hd b{font-size:calc(17px*var(--k))}.heb-hd span{display:block;color:var(--gold2);font-size:20px}
+.heb-play{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid rgba(224,173,62,.55);background:rgba(224,173,62,.12);font-weight:800;font-size:14.5px;color:var(--gold2)}
+.heb-play svg{width:16px;height:16px}
+.heb-l{padding:10px 0;border-top:1px solid rgba(160,185,245,.14)}
+.heb-l .he{margin:0;font-size:calc(22px*var(--k));text-align:right;line-height:1.5;color:#fff}
+.heb-l .fr{margin:4px 0 0;font-size:calc(16px*var(--k));color:var(--mute);line-height:1.45}
+.done-bar{display:grid;gap:10px;margin:22px 0 10px}
+.btn.done{background:linear-gradient(180deg,#43d17f,#1f9a53);color:#fff;box-shadow:0 10px 26px rgba(34,163,90,.35)}
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(16,22,56,.96);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--mute);font-size:12.5px;font-weight:700;padding:4px 0}
+.tab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--gold2)}
+/* vidéos */
+.yt{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line);margin:6px 0 8px}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt-alt{margin:0 0 6px;text-align:center;font-size:calc(15px*var(--k));color:var(--mute)}.yt-alt a{color:var(--gold2);font-weight:700}
+.tile.vt img{width:100%;height:100%;object-fit:cover;display:block}
+.tile.vt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.8))}
+.vt-play{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:2;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(224,173,62,.92);color:#3b2a05;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.vt-play svg{width:24px;height:24px;margin-left:3px}
+.vt-t{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;font-weight:800;font-size:calc(15px*var(--k));line-height:1.25;color:#fff}
+.tile .ok{z-index:3}
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);opacity:0;z-index:99999;max-width:90vw;padding:12px 18px;border-radius:14px;background:#1f2a5c;border:1px solid var(--line);font-weight:700;transition:.3s;pointer-events:none;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+/* cercle */
+.pp{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+.av{width:64px;height:64px;flex:none;border-radius:50%;background:linear-gradient(135deg,#5a86e6,#e0ad3e);display:grid;place-items:center;font-weight:800;font-size:26px;color:#fff;background-size:cover;background-position:center;border:2px solid rgba(247,220,146,.6)}
+.pp .tx b{display:block;font-size:calc(18px*var(--k))}
+.pp .tx>span{display:block;color:var(--mute);font-size:calc(14.5px*var(--k));margin-top:2px}
+.pp i{margin-left:auto;font-style:normal;color:var(--gold2);font-size:24px}
+.pp .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#43d17f;margin-right:6px}
+.sheet{position:fixed;inset:0;z-index:9000;display:none;overflow-y:auto;background:radial-gradient(120% 70% at 50% 0%,#26306a 0%,#111841 50%,#070b1d 100%)}
+.sheet.on{display:block}
+.sheet .in{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 20px calc(env(safe-area-inset-bottom,0px) + 30px);position:relative}
+.x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font-size:18px}
+.step{margin:26px 0 4px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.q{font-family:var(--serif);font-size:calc(30px*var(--k));margin:4px 0 6px;color:#fff3cf;line-height:1.15}
+.qs{color:var(--mute);margin:0 0 16px;font-size:calc(16px*var(--k));line-height:1.5}
+.photo{width:150px;height:150px;margin:8px auto 14px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06) center/cover;border:2px dashed rgba(247,220,146,.5);color:var(--gold2)}
+.photo svg{width:44px;height:44px}
+.photo.has{border-style:solid}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(67,209,127,.08);border:1px solid rgba(120,214,166,.35);font-size:14.5px;line-height:1.45;color:#d7f5e4;margin:10px 0 14px}
+.note svg{flex:none;width:20px;height:20px}
+.inp{width:100%;min-height:56px;padding:0 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font:inherit;font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{min-height:46px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:700;font-size:15.5px}
+.chip.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#3b2a05;border-color:transparent}
+.gap{height:10px}
+.pv-top{text-align:center}
+.pv-top .av{width:110px;height:110px;margin:24px auto 10px;font-size:42px}
+.lnk{background:none;border:0;color:#ff9c90;font-weight:700;font-size:15px;margin-top:18px;text-decoration:underline}
+/* rosaire */
+.rs-ov{position:fixed;inset:0;z-index:9990;display:none;overflow-y:auto;background:radial-gradient(120% 70% at 50% 0%,#28326e 0%,#111841 46%,#070b1d 100%);color:var(--ink)}
+.rs-ov.on{display:block}
+.rs-wrap{position:relative;max-width:520px;margin:0 auto;min-height:100%;padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(env(safe-area-inset-bottom,0px) + 28px);display:flex;flex-direction:column;text-align:center}
+.rs-av{position:relative;margin:26px auto 14px;width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff7d6,#e0ad3e 72%);color:#4a3205;box-shadow:0 0 44px rgba(247,220,146,.45)}
+.rs-av svg{width:62px;height:62px}
+.rs-av.ring::before,.rs-av.ring::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(247,220,146,.55);animation:rsPulse 2s ease-out infinite}
+.rs-av.ring::after{animation-delay:1s}
+@keyframes rsPulse{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+.rs-av.done{background:radial-gradient(circle at 35% 30%,#e9fff1,#43d17f 75%);color:#0d4426}
+.rs-kick{margin:0;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--gold)}
+.rs-h{font-family:var(--serif);font-size:34px;line-height:1.1;font-weight:700;margin:6px 0 8px;color:#fff3cf}
+.rs-p{margin:0 auto 14px;max-width:420px;font-size:17.5px;line-height:1.5;color:var(--mute)}
+.rs-today{display:flex;flex-direction:column;gap:2px;margin:4px auto 14px;padding:12px 18px;border-radius:16px;background:rgba(224,173,62,.1);border:1px solid rgba(224,173,62,.4)}
+.rs-today span{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);font-weight:800}
+.rs-today b{font-size:19px;color:#fff3cf}
+.rs-how{list-style:none;counter-reset:h;margin:0 0 14px;padding:0;text-align:left;display:grid;gap:8px}
+.rs-how li{counter-increment:h;display:flex;gap:12px;align-items:center;font-size:17px;line-height:1.4;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.rs-how li::before{content:counter(h);flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#3b2a05;background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.rs-call{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:62px;border:0;border-radius:99px;font-size:20px;font-weight:800;color:#fff;background:linear-gradient(180deg,#43d17f,#1f9a53);box-shadow:0 12px 30px rgba(34,163,90,.45)}
+.rs-call svg{width:24px;height:24px}
+.rs-call.gold{color:#3b2a05;background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.rs-alt{margin-top:10px;width:100%;min-height:52px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:17px;font-weight:700}
+.rs-small{margin:10px 0 0;font-size:14.5px;color:var(--mute)}
+.rs-name{margin:0;font-size:26px;font-weight:800}
+.rs-stat{margin:6px 0 0;font-size:17px;color:var(--mute)}
+.rs-hang{margin:auto auto 0;width:74px;height:74px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#ff6b5e,#d93a2f)}
+.rs-hang svg{width:32px;height:32px;transform:rotate(135deg)}
+.rs-spacer{flex:1;min-height:40px}
+.rs-top{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:4px}
+.rs-top .rs-av{width:46px;height:46px;margin:0}
+.rs-top .rs-av svg{width:26px;height:26px}
+.rs-top div:last-child{text-align:left}
+.rs-top b{display:block;font-size:17px}
+.rs-top span{display:flex;align-items:center;gap:6px;font-size:14.5px;color:#8fe5b4;font-variant-numeric:tabular-nums}
+.rs-top span::before{content:"";width:8px;height:8px;border-radius:50%;background:#43d17f}
+.rs-beads{margin:0 auto;width:min(36vw,138px)}
+.rs-beads svg{width:100%;height:auto;display:block;overflow:visible}
+.rs-beads .bd{fill:rgba(205,218,255,.38);stroke:rgba(230,238,255,.35);stroke-width:.8;transition:fill .4s}
+.rs-beads .bd.dn{fill:#b8862a;stroke:#e0ad3e}
+.rs-beads .bd.cur{fill:#fff3cf;stroke:#e0ad3e;stroke-width:1.6;filter:url(#rsGlow)}
+.rs-beads .bd.pop{transform-box:fill-box;transform-origin:center;animation:rsPop .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rsPop{0%{transform:scale(2.4);fill:#fff}100%{transform:scale(1)}}
+.rs-beads .ch{fill:none;stroke:rgba(220,230,255,.22);stroke-width:1.4}
+.rs-beads .cx{fill:rgba(200,215,255,.3)}.rs-beads .cx.cur,.rs-beads .cx.dn{fill:#e0ad3e}
+.rs-sec{margin:8px 0 0;font-size:13.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--gold)}
+.rs-mys{margin:2px 0 0;font-family:var(--serif);font-size:25px;font-weight:700;color:#fff3cf;line-height:1.15}
+.rs-lab{margin:3px 0 10px;font-size:15px;color:var(--mute)}
+.rs-cnt{display:none;align-items:baseline;justify-content:center;gap:8px;margin:-4px 0 10px}
+.rs-cnt.on{display:flex}
+.rs-cnt b{font-size:54px;line-height:1;font-weight:800;color:#fff3cf;text-shadow:0 0 22px rgba(247,220,146,.55);display:inline-block}
+.rs-cnt span{font-size:24px;font-weight:700;color:var(--mute)}
+.rs-cnt.bump b{animation:rsBump .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rsBump{0%{transform:scale(.4);opacity:.2;color:#43d17f}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
+.rs-spark{position:fixed;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;pointer-events:none;z-index:10000;background:radial-gradient(circle,#fff 0%,#fff3cf 30%,rgba(247,220,146,.85) 55%,rgba(224,173,62,0) 72%);box-shadow:0 0 26px 10px rgba(247,220,146,.75)}
+.rs-trail{position:fixed;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;pointer-events:none;z-index:9999;background:#f7dc92;box-shadow:0 0 12px 4px rgba(247,220,146,.6)}
+.rs-box{text-align:left;border-radius:18px;padding:12px 15px;margin-bottom:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);transition:opacity .3s,border-color .3s,background .3s}
+.rs-who{display:flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--mute);margin-bottom:5px}
+.rs-box p{margin:0}
+.rs-lead p{font-size:17px;line-height:1.5;color:#dfe8ff}.rs-lead p+p{margin-top:6px}
+.rs-you p{font-size:21px;line-height:1.45;font-weight:600;color:#fff}
+.rs-wave{display:inline-flex;gap:2px;align-items:center;height:14px}.rs-wave b{width:3px;height:5px;border-radius:2px;background:var(--gold)}
+.rs-ov[data-ph=lead] .rs-wave b{animation:rsW .9s ease-in-out infinite}.rs-wave b:nth-child(2){animation-delay:.15s!important}.rs-wave b:nth-child(3){animation-delay:.3s!important}
+@keyframes rsW{0%,100%{height:4px}50%{height:14px}}
+.rs-ov[data-ph=lead] .rs-lead{border-color:rgba(224,173,62,.55);background:rgba(224,173,62,.08)}
+.rs-ov[data-ph=lead] .rs-you{opacity:.55}
+.rs-ov[data-ph=you] .rs-lead{opacity:.6}
+.rs-ov[data-ph=you] .rs-you{border-color:#43d17f;background:rgba(67,209,127,.1);box-shadow:0 0 0 3px rgba(67,209,127,.18)}
+.rs-you .rs-who{color:#8fe5b4}
+.rs-mic{display:none;align-items:center;gap:10px;margin-top:10px;font-size:15px;color:#bff0d3}
+.rs-ov[data-ph=you] .rs-mic{display:flex}
+.rs-mic em{font-style:normal}
+.rs-lv{display:inline-flex;gap:3px;align-items:flex-end;height:20px}.rs-lv b{width:4px;height:4px;border-radius:2px;background:#43d17f;transition:height .08s}
+.rs-mic.auto .rs-lv{display:none}
+.rs-pace{height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:10px;display:none}
+.rs-mic.auto+.rs-pace{display:block}
+.rs-pace i{display:block;height:100%;width:0;background:#43d17f}
+.rs-ctl{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:12px;align-items:end;margin:auto -20px calc(-28px - env(safe-area-inset-bottom,0px));padding:14px 20px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(7,11,29,0),rgba(7,11,29,.92) 30%,#070b1d)}
+.rs-ctl button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--mute);font-size:14px;font-weight:700;padding:0}
+.rs-ctl button span{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid var(--line);color:#fff}
+.rs-ctl button svg{width:26px;height:26px}
+.rs-ctl .nx span{width:72px;height:72px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#3b2a05;border:0}
+.rs-ctl .nx{color:var(--gold2)}
+.rs-ctl .nx.pulse span{animation:rsNx 1.4s ease-in-out infinite}
+@keyframes rsNx{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.rs-ctl .end span{background:linear-gradient(180deg,#ff6b5e,#d93a2f);border:0}
+.rs-ctl .end svg{transform:rotate(135deg)}
+.rs-hint{margin:8px 0 0;font-size:15px;color:#ffd28a;min-height:20px}
+@media (max-height:700px){.rs-beads{width:min(30vw,110px)}.rs-you p{font-size:19px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <svg width="38" height="38" viewBox="0 0 40 40" aria-label="Chant Sacré"><ellipse cx="20" cy="8" rx="9" ry="3.2" fill="none" stroke="#e0ad3e" stroke-width="2"/><circle cx="20" cy="19" r="6" fill="#4378de"/><path d="M6 36c1-9 7-12 14-12s13 3 14 12z" fill="#7aa6f5"/></svg>
+ <div class="top-r">
+  <button type="button" class="pill call" id="topCall" aria-label="Prier le chapelet avec nous"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.12.37 2.33.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></button>
+  <button type="button" class="pill" id="fsBtn" aria-label="Taille du texte"><span style="font-size:14px">A</span><span style="font-size:20px">A</span></button>
+ </div>
+</div></header>
+
+<main class="wrap">
+ <section class="screen on" id="s-home"></section>
+ <section class="screen" id="s-prieres"></section>
+ <section class="screen" id="s-mod"></section>
+ <section class="screen" id="s-day"></section>
+ <section class="screen" id="s-cercle"></section>
+ <section class="screen" id="s-vid"></section>
+</main>
+
+<nav class="tabs">
+ <button class="tab on" data-tab="home"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9z"/></svg>Accueil</button>
+ <button class="tab" data-tab="prieres"><svg viewBox="0 0 24 24"><path d="M4 5.5c2.5-1 5.5-1 8 .8 2.5-1.8 5.5-1.8 8-.8v13c-2.5-1-5.5-1-8 .8-2.5-1.8-5.5-1.8-8-.8z"/><path d="M12 6.3v13"/></svg>Prières</button>
+ <button class="tab" data-tab="chapelet"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="5.6" stroke-dasharray="0.01 2.9" stroke-width="2.6"/><path d="M12 15.2v6.6M9.4 18.4h5.2"/></svg>Chapelet</button>
+ <button class="tab" data-tab="cercle"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Cercle</button>
+</nav>
+
+<div class="sheet" id="pcSheet"><div class="in" id="pcBody"></div></div>
+<section class="rs-ov" id="rsOv" role="dialog" aria-modal="true" aria-label="Prier le chapelet"><div class="rs-wrap" id="rsBody"></div></section>
+<input type="file" id="pcCam" accept="image/*" capture="user" hidden>
+<input type="file" id="pcLib" accept="image/*" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 7 Prières de Salomon ===== */
+const SOL=[
+ {ttl:'La Sagesse',sub:'Prière de sagesse et de discernement',
+  med:["Avant de commencer cette première prière, comprenez une chose : ce n’est pas une prière pour demander simplement que tout s’arrange.","C’est une prière pour demander la sagesse de voir quel est le bon chemin. Car souvent nous demandons une réponse à Dieu, mais quand elle arrive, nous ne la reconnaissons pas.","Nous ne demandons pas seulement à Dieu de changer ce qui nous entoure. Nous lui demandons de changer notre regard.","Peut-être êtes-vous face à une décision importante. Peut-être traversez-vous une situation qui semble sans issue. Avant de demander une porte ouverte, cette prière demande la sagesse de savoir quelle porte franchir.","Remarquez la différence : ce n’est pas « Seigneur, ouvre-moi n’importe quelle porte ». C’est « Ouvre-moi la bonne porte ». Car toute occasion n’est pas une bénédiction.","Lisez la prière lentement. Comprenez chaque phrase avant de passer à la suivante. Demandez la clarté, le discernement, la sagesse de voir ce que vous ne voyez peut-être pas encore."],
+  pr:"Dieu de Salomon, donne-moi la sagesse de connaître mon chemin, et conduis-moi sur la bonne voie. Ouvre devant moi la bonne porte, et mets dans mon cœur l’intelligence pour reconnaître tes bénédictions. Amen."},
+ {ttl:'La Prospérité',sub:'Prière de provision et d’abondance',
+  med:["Cette deuxième prière ne consiste pas simplement à demander plus d’argent. Elle demande la provision, l’abondance, et la capacité de reconnaître et de créer des occasions, dans la dignité.","Nous voulons tous travailler dur et voir enfin le fruit de notre travail. Pouvoir subvenir à nos besoins, prendre soin de ceux que nous aimons, payer nos factures sans peur et vivre en paix.","Cette prière ne demande pas que quelque chose tombe du ciel. Elle commence par demander à Dieu de bénir l’œuvre de nos mains : votre travail, vos idées, vos efforts, vos décisions.","Puis elle demande : « Éloigne de moi le manque et la peur. » Car parfois, le plus grand obstacle n’est pas l’absence d’occasion, mais la peur qui nous empêche de la voir et de la saisir.","Enfin elle demande des chemins — pas un seul chemin, mais des chemins : de nouvelles possibilités, de nouvelles portes.","Quand vous la priez, pensez à toute votre vie : votre travail, vos occasions, vos décisions, et votre liberté face à la peur."],
+  pr:"Mon Dieu, bénis l’œuvre de mes mains, et donne-moi la provision avec abondance et dignité. Éloigne de moi le manque et la peur, et ouvre devant moi des chemins de bénédiction, de travail et d’abondance. Amen."},
+ {ttl:'La Guérison',sub:'Prière de guérison, de force et d’espérance',
+  med:["Cette troisième prière ne demande pas seulement que le corps aille mieux. C’est une prière de guérison, de force, de paix, d’espérance et de foi renouvelée.","Ce que nous portons n’est pas toujours seulement physique. Il y a des moments où le corps est fatigué, mais le cœur l’est aussi.","Vous traversez peut-être une saison difficile : une douleur, une incertitude, une inquiétude qui pèse depuis longtemps. Et parfois, ce dont nous avons le plus besoin, c’est la force de continuer.","Remarquez qu’elle ne demande pas seulement la guérison. Elle demande la force, la paix, l’espérance. Car guérir, c’est aussi trouver le courage d’affronter un nouveau jour, garder la paix au milieu de l’incertitude, garder la foi quand la réponse n’est pas encore là.","Pensez à la partie de votre vie qui a le plus besoin de guérison : votre corps, votre esprit, votre cœur, ou une situation qui vous fait souffrir. Et confiez-la dans cette prière."],
+  pr:"Maître de l’univers, envoie la guérison à mon corps et à mon âme. Fortifie mes forces, rends-moi la paix, et remplis-moi d’espérance, de foi et de vie. Amen."},
+ {ttl:'La Famille',sub:'Prière pour la famille et le foyer',
+  med:["Cette quatrième prière concerne l’un des trésors les plus précieux de notre vie : notre famille.","Car parfois, ceux que nous aimons le plus sont aussi ceux avec qui nous vivons les moments les plus difficiles : disputes, malentendus, colère, distance.","Elle commence ainsi : « Dieu d’Abraham, d’Isaac et de Jacob, veille sur ma famille. » Avant de demander quoi que ce soit, vous demandez la protection de ceux que vous aimez.","Puis elle demande que l’amour revienne, que la colère laisse place à la compréhension, que le conflit laisse place à la paix, et que ceux qui vivent sous votre toit soient à nouveau unis.","Pensez à votre famille. Si vous êtes inquiet pour quelqu’un, gardez cette personne dans vos pensées. Si vous vous êtes éloigné de quelqu’un, demandez la paix entre vous. Et si votre famille est déjà unie, priez pour que cette unité demeure forte."],
+  pr:"Dieu d’Abraham, d’Isaac et de Jacob, veille sur ma famille. Mets l’amour entre nous, éloigne le conflit et la colère, et donne à mon foyer la paix, l’unité et la bénédiction. Amen."},
+ {ttl:'La Protection',sub:'Prière de protection et de paix',
+  med:["Cette cinquième prière est une prière de protection. Pas seulement contre ce qui peut arriver autour de vous, mais aussi contre la peur qui peut parfois diriger vos pensées et vos décisions.","« Seigneur, sois ma forteresse et mon bouclier. » Une forteresse est un lieu de sécurité. Un bouclier se place entre vous et ce qui pourrait vous blesser.","« Protège-moi sur la route et dans ma maison. » Que vous sortiez, voyagiez, travailliez ou simplement vous reposiez chez vous, vous demandez que la protection de Dieu soit avec vous.","« Délivre-moi du mal et éloigne de moi la peur. » Car la peur peut être aussi lourde que la situation elle-même.","Quand vous priez, ne vous concentrez pas sur tout ce que vous craignez. Concentrez-vous sur le sentiment d’être protégé. Imaginez votre journée plus paisible, sachant que vous avez remis vos soucis entre les mains de Dieu."],
+  pr:"Seigneur, sois ma forteresse et mon bouclier. Protège-moi sur la route et dans ma maison. Délivre-moi du mal et éloigne de moi la peur. Permets-moi de marcher en paix sous ta grâce. Amen."},
+ {ttl:'La Libération',sub:'Prière pour avancer librement',
+  med:["Cette sixième prière consiste à lâcher ce qui vous empêche d’avancer.","Parfois, ce qui nous retient ne se voit pas : la peur, l’inquiétude, le découragement, un souvenir douloureux, une situation difficile, ou simplement le sentiment que, malgré tous nos efforts, nous n’avançons pas.","« Mon Dieu, défais les liens qui m’empêchent d’avancer. » Parfois, nous n’avons pas besoin de plus de force pour porter le même poids. Nous avons besoin d’apprendre à le déposer.","« Apaise mon cœur. » Combien de fois votre esprit continue-t-il de tourner alors que tout est calme autour de vous ? Vous vous couchez, mais les pensées ne s’arrêtent pas.","Cette prière demande d’abord un cœur apaisé. Non pas parce que tous les problèmes vont disparaître d’un coup, mais parce que vous pourrez les affronter avec plus de paix. La paix au lieu de l’inquiétude. L’espérance au lieu du désespoir. La liberté au lieu de l’enfermement."],
+  pr:"Mon Dieu, défais les liens qui m’empêchent d’avancer. Apaise mon cœur, éloigne de moi l’inquiétude et le désespoir, et conduis-moi sur un chemin de paix, d’espérance et de liberté. Amen."},
+ {ttl:'La Gratitude',sub:'Prière de reconnaissance et de bénédiction',
+  med:["Cette septième et dernière prière est différente des autres. Au lieu de commencer par demander ce que vous n’avez pas, elle commence par remercier pour ce que vous avez déjà.","Nous sommes souvent si concentrés sur ce qui manque que nous ne voyons plus ce qui est là : notre famille, notre santé, les personnes qui nous aiment, les occasions reçues, les choses simples de chaque jour.","Elle demande « des yeux pour voir tes bénédictions ». Car on peut avoir de bonnes choses autour de soi et ne pas les remarquer.","Puis elle va plus loin : « des mains pour faire le bien ». La gratitude n’est pas seulement un sentiment, elle devient un geste : aider, encourager, pardonner, être généreux, être présent pour quelqu’un.","Prenez votre temps. Pensez à ce pour quoi vous êtes vraiment reconnaissant, aux personnes qui ont fait partie de votre chemin, et à la direction que vous voulez donner à votre vie."],
+  pr:"Je te rends grâce pour tout le bien que tu me donnes. Donne-moi un cœur sage pour te remercier, des yeux pour voir tes bénédictions, et des mains pour faire le bien. Bénis mon chemin et guide-moi tous les jours de ma vie. Amen."}
+];
+/* Prière en hébreu (même audio que la version anglaise, hébergé sur Supabase) */
+const HEB=[
+ {name:'Notre Père',he:'אבינו שבשמים',l:[['אבינו שבשמים, יתקדש שמך.','Notre Père qui es aux cieux, que ton nom soit sanctifié.'],['תבוא מלכותך.','Que ton règne vienne.'],['ייעשה רצונך כמו בשמים כן בארץ.','Que ta volonté soit faite sur la terre comme au ciel.'],['את לחם חוקנו תן לנו היום.','Donne-nous aujourd’hui notre pain de ce jour.'],['וסלח לנו על חטאינו, כאשר סולחים גם אנחנו לחוטאים לנו.','Pardonne-nous nos offenses, comme nous pardonnons aussi à ceux qui nous ont offensés.'],['ואל תביאנו לידי ניסיון, כי אם הצילנו מן הרע.','Et ne nous laisse pas entrer en tentation, mais délivre-nous du mal.'],['כי לך המלכות והגבורה והתפארת לעולמי עולמים. אמן.','Car c’est à toi qu’appartiennent le règne, la puissance et la gloire, pour les siècles des siècles. Amen.']]},
+ {name:'Le Shema',he:'שמע ישראל',l:[['שמע ישראל, יהוה אלהינו, יהוה אחד.','Écoute, Israël ! L’Éternel, notre Dieu, est le seul Éternel.']]},
+ {name:'Prière du matin',he:'מודה אני',l:[['מודה אני לפניך, מלך חי וקיים, שהחזרת בי נשמתי בחמלה, רבה אמונתך.','Je te rends grâce, Roi vivant et éternel, de m’avoir rendu mon âme avec miséricorde ; grande est ta fidélité.']]},
+ {name:'La bénédiction des prêtres',he:'ברכת הכוהנים',l:[['יברכך יהוה וישמרך.','Que l’Éternel te bénisse, et qu’il te garde !'],['יאר יהוה פניו אליך ויחנך.','Que l’Éternel fasse luire sa face sur toi, et qu’il t’accorde sa grâce !'],['ישא יהוה פניו אליך וישם לך שלום.','Que l’Éternel tourne sa face vers toi, et qu’il te donne la paix !']]},
+ {name:'Psaume 23',he:'מזמור כ״ג',l:[['יהוה רעי, לא אחסר.','L’Éternel est mon berger : je ne manquerai de rien.'],['בנאות דשא ירביצני, על מי מנוחות ינהלני.','Il me fait reposer dans de verts pâturages, il me dirige près des eaux paisibles.'],['נפשי ישובב, ינחני במעגלי צדק למען שמו.','Il restaure mon âme, il me conduit dans les sentiers de la justice, à cause de son nom.']]},
+ {name:'Prière de protection',he:'תפילה להגנה',l:[['אלוהים, שמור עלינו מכל רע, הגן על ביתנו, מלא את לבנו באמונה, באהבה ובשלום. אמן.','Ô Dieu, garde-nous de tout mal, protège notre maison, et remplis nos cœurs de foi, d’amour et de paix. Amen.']]},
+ {name:'Prière de bénédiction',he:'תפילה לברכה',l:[['יהי רצון מלפניך, אלוהים, שתברך אותנו בבריאות, בשמחה, בפרנסה טובה,','Qu’il te plaise, ô Dieu, de nous bénir de santé, de joie et d’une bonne subsistance,'],['בשלום ובחסד בכל יום. אמן.','de paix et de grâce chaque jour. Amen.']]}
+];
+const HEB_AUDIO='https://yspbhzwpcvjaeolvrptk.supabase.co/storage/v1/object/public/prayers/heb';
+
+/* ===== 7 Prières du Psaume 91 ===== */
+const PS91=[
+ {sub:'Jour du refuge',ttl:'À l’ombre du Très-Haut',ref:'Psaume 91.1-2',v:"Celui qui demeure sous l’abri du Très-Haut repose à l’ombre du Tout-Puissant. Je dis à l’Éternel : Mon refuge et ma forteresse, mon Dieu en qui je me confie !",ptl:'La prière du refuge',p:["Père céleste, Dieu tout-puissant,","Je viens devant toi en ce moment, non avec des mots parfaits, mais avec un cœur ouvert.","Je déclare de ma propre bouche que tu es mon refuge. Tu es ma forteresse. Tu es mon Dieu, et je place en toi toute ma confiance.","En cet instant même, j’entre dans ton abri. Je laisse derrière moi le bruit du monde, le poids de mes soucis, la peur qui pesait sur ma poitrine comme une pierre.","J’entre dans ton ombre. Et dans ton ombre, je suis caché.","Aucune facture ne peut m’atteindre ici. Aucun diagnostic ne peut me trouver ici. Aucune trahison, aucune solitude, aucune nuit sans sommeil ne peut me suivre en ce lieu.","Car c’est une terre sainte. C’est là que tu demeures. Et tu m’as invité à entrer.","Seigneur, j’ai essayé d’être ma propre forteresse. J’ai essayé de tout tenir avec mes deux mains. Et mes mains sont fatiguées.","Aujourd’hui, je m’arrête. Je m’abandonne. Je te laisse être ce que tu as promis d’être : mon abri, ma protection, mon repos.","Couvre-moi, Seigneur. Cache-moi à l’ombre de tes ailes. Donne-moi une paix que le monde ne m’a pas donnée et que le monde ne peut pas m’enlever.","Je suis à toi. Tu es à moi. Et rien ne peut changer cela.","Au nom puissant de Jésus-Christ, je prie.","Amen."]},
+ {sub:'Jour de la délivrance',ttl:'Sous ses ailes',ref:'Psaume 91.3-4',v:"Car c’est lui qui te délivre du filet de l’oiseleur, de la peste et de ses ravages. Il te couvrira de ses plumes, et tu trouveras un refuge sous ses ailes ; sa fidélité est un bouclier et une cuirasse.",ptl:'La prière de délivrance',p:["Dieu notre Père, mon Libérateur,","Ta Parole dit que tu me délivres du filet de l’oiseleur, de chaque piège tendu en secret pour me détruire.","Alors je viens à toi aujourd’hui et je te demande : brise chaque piège.","Chaque piège financier — les dettes qui grandissent, les factures qui arrivent sans cesse, l’argent qui disparaît avant d’arriver dans mes mains — brise le filet. Rends-moi libre.","Chaque piège dans mes relations — les personnes qui me volent ma paix, les paroles qui me blessent, les blessures qui se répètent de génération en génération — brise le filet. Rends-moi libre.","Chaque piège dans ma santé — la douleur installée dans mon corps, le diagnostic qui m’a volé le sommeil, la peur du prochain examen — brise le filet. Rends-moi libre.","Chaque piège spirituel — le doute qui murmure dans la nuit, la culpabilité qui me dit que je ne mérite pas ton amour, la honte qui m’empêche de lever les mains pour prier — brise le filet. Rends-moi libre.","Seigneur, couvre-moi de tes plumes. Cache-moi sous tes ailes. Que ta fidélité soit mon bouclier — non pas mes efforts, ni ma force, ni mes plans, mais TA fidélité.","J’ai combattu seul trop longtemps. Aujourd’hui, j’arrête de me battre. Je te laisse combattre pour moi.","Tu es mon bouclier. Tu es ma cuirasse. Et chaque piège tendu contre moi est brisé maintenant, au nom de Jésus.","Amen."]},
+ {sub:'Jour du courage',ttl:'Sans crainte la nuit',ref:'Psaume 91.5-6',v:"Tu ne craindras ni les terreurs de la nuit, ni la flèche qui vole de jour, ni la peste qui marche dans les ténèbres, ni la contagion qui frappe en plein midi.",ptl:'La prière des nuits sans peur',p:["Seigneur Jésus, Prince de la paix,","Je n’aurai pas peur.","Je le dis avec ma bouche, même quand mon cœur tremble : je n’aurai pas peur.","Les terreurs de la nuit — les pensées qui tournent dans ma tête à deux heures du matin, les soucis qui m’empêchent de dormir, mes peurs pour mes enfants, ma santé, mon avenir — je refuse de leur donner du pouvoir sur moi.","Car tu es là. Ici même. Dans cette chambre. Dans cette obscurité. Et là où tu es, la terreur ne peut pas rester.","La flèche qui vole de jour — l’appel inattendu, la facture imprévue, la nouvelle qui me coupe le souffle — je refuse de vivre dans la peur de ce que demain pourrait apporter.","Car demain est déjà entre tes mains. Et tes mains n’ont jamais rien laissé tomber.","La maladie qui marche dans les ténèbres — celle qui arrive sans prévenir, celle qui touche ma famille depuis des générations — je refuse que la peur de la maladie dirige ma vie.","Car tu es celui qui guérit. Et aucune maladie n’a le dernier mot quand tu es là.","Seigneur, remplace ma peur par la foi. Remplace mon angoisse par la paix. Remplace mes nuits blanches par un repos si profond que je me réveille comme une nouvelle personne.","À partir de ce soir, je dors sous ta protection. Aucun cauchemar ne peut m’atteindre. Aucune peur ne peut s’asseoir sur ma poitrine. Aucun souci ne peut voler mon repos.","Car le Dieu qui ne dort jamais veille sur moi.","Je n’aurai pas peur.","Au nom de Jésus, je prie.","Amen."]},
+ {sub:'Jour de la protection',ttl:'Tu ne seras pas atteint',ref:'Psaume 91.7-8',v:"Que mille tombent à ton côté, et dix mille à ta droite, tu ne seras pas atteint ; de tes yeux seulement tu regarderas.",ptl:'La prière de protection divine',p:["Dieu tout-puissant, mon Bouclier et mon Protecteur,","Ta Parole fait une promesse qui fait trembler les cieux : que mille tombent à mon côté, et dix mille à ma droite, je ne serai pas atteint.","Seigneur, je reçois cette promesse maintenant. Non comme une poésie. Non comme un souhait. Mais comme une garantie sortie de la bouche du Dieu vivant.","Je sais ce que je vois autour de moi. Des amis qui perdent leur travail. Des proches qui tombent malades. Des couples qui se brisent. Des gens bons écrasés par les dettes et l’inquiétude, qui perdent l’espoir.","Et l’ennemi murmure : « Tu es le prochain. »","Mais aujourd’hui, je me tiens sur ta Parole et je dis : je ne serai pas atteint.","Non parce que je suis meilleur que les autres. Non parce que je mérite davantage. Mais parce que je demeure dans ton abri. Parce que je me tiens sous ton bouclier.","Seigneur, je ne veux pas seulement survivre. Je veux rester debout. Je veux que mes enfants me regardent et disent : « Dieu a protégé notre famille. »","Dresse un mur de feu autour de ma maison. Autour de ma santé. Autour de mes finances. Autour de mon foyer. Autour de mes enfants et de mes petits-enfants.","Que mille tombent. Que dix mille tombent. Mais par ta grâce, par ta puissance, par ta promesse, le mal n’atteindra ni moi ni ma maison.","Au nom puissant de Jésus-Christ, je le déclare.","Amen."]},
+ {sub:'Jour du foyer',ttl:'Une demeure gardée',ref:'Psaume 91.9-10',v:"Car tu es mon refuge, ô Éternel ! Tu fais du Très-Haut ta retraite. Aucun malheur ne t’arrivera, aucun fléau n’approchera de ta tente.",ptl:'La prière pour le foyer',p:["Dieu notre Père, Protecteur de ma maison,","Je déclare maintenant, avec l’autorité que tu m’as donnée par ton Fils Jésus-Christ : ma maison est une terre sacrée.","Chaque pièce, chaque mur, chaque porte, chaque fenêtre — ce n’est pas seulement une maison. C’est ta demeure. Et là où tu demeures, aucun mal ne peut entrer.","Seigneur, je prie pour chaque personne qui dort sous ce toit.","Je prie pour la personne qui partage ma vie — protège son esprit, son corps, son cœur. Garde-la sur la route. Garde-la forte dans la foi.","Je prie pour mes enfants — où qu’ils soient en ce moment, si loin qu’ils se soient éloignés. Ta main est plus longue que toute distance. Rejoins-les. Protège-les. Ramène-les à toi.","Je prie pour mes petits-enfants — ces petits qui portent mon sang et mes prières. Dresse autour d’eux une haie de protection qu’aucune arme de l’ennemi ne peut traverser.","Je prie pour moi-même — donne-moi la force d’être la personne de foi dont cette famille a besoin. Quand je suis faible, sois ma force. Quand j’ai peur, sois mon courage. Quand je ne sais pas quoi prier, prie à travers moi.","Seigneur, aucun malheur n’atteindra cette maison. Aucun fléau n’approchera de cette tente.","Je scelle chaque porte, chaque fenêtre, chaque coin, chaque cœur de cette maison par le sang de Jésus.","Cette maison appartient à Dieu. Et tout ce qui appartient à Dieu est intouchable.","Au nom de Jésus-Christ, je prie et je crois.","Amen."]},
+ {sub:'Jour des anges',ttl:'Ses anges veillent sur toi',ref:'Psaume 91.11-13',v:"Car il ordonnera à ses anges de te garder dans toutes tes voies ; ils te porteront sur les mains, de peur que ton pied ne heurte contre une pierre. Tu marcheras sur le lion et sur l’aspic.",ptl:'La prière de l’autorité des anges',p:["Dieu des armées célestes, Commandant du ciel,","Ta Parole dit que tu ordonneras — non pas demander, non pas suggérer, mais ORDONNER — à tes anges de me garder dans TOUTES mes voies. Pas quelques-unes. TOUTES.","Seigneur, je reçois cet ordre aujourd’hui.","Envoie tes anges devant moi. Qu’ils me précèdent dans chaque pièce où j’entre, sur chaque route, dans chaque conversation, dans chaque décision.","Qu’ils me gardent quand j’entre à l’hôpital pour ce rendez-vous. Qu’ils me gardent quand j’ouvre la boîte aux lettres et vois les factures. Qu’ils me gardent quand je me couche le soir et que la peur essaie de revenir.","Qu’ils me portent sur leurs mains, pour que je ne trébuche pas. Pour que je ne retombe pas dans mes anciennes chaînes.","Et Seigneur, je reçois aussi la seconde partie de ta promesse : je marcherai sur le lion et sur l’aspic.","Ce qui me terrorisait — la dépendance dans ma famille, la pauvreté qui se transmet, l’esprit de peur qui suit ma lignée depuis des années — je ne fais pas que survivre. Je marche dessus.","C’est sous mes pieds. Pas au-dessus de ma tête.","Je ne suis plus la victime. Je ne suis plus celui qui fuit. Je ne suis plus celui qui se cache.","Je marche avec l’autorité divine, car le Dieu des armées célestes est mon Père.","Envoie tes anges, Seigneur. Je suis prêt.","Au nom puissant et incomparable de Jésus, je prie.","Amen."]},
+ {sub:'Jour de la promesse',ttl:'Je lui répondrai',ref:'Psaume 91.14-16',v:"Puisqu’il m’aime, je le délivrerai ; je le protégerai, puisqu’il connaît mon nom. Il m’invoquera, et je lui répondrai ; je serai avec lui dans la détresse, je le délivrerai et je le glorifierai. Je le rassasierai de longs jours, et je lui ferai voir mon salut.",ptl:'La prière de l’alliance et de la bénédiction',p:["Mon Dieu, mon Père, mon Tout,","J’ai marché six jours dans la prière. Six jours d’abandon. Six jours à laisser ta Parole faire ce que mes paroles ne pourraient jamais faire.","Et maintenant, en ce septième jour, je viens recevoir ton alliance.","Tu as dit : « Puisqu’il m’aime, je le délivrerai. »","Seigneur, je t’aime. Pas parfaitement. Pas comme je le devrais. Mais avec tout ce que j’ai. Alors délivre-moi. Délivre-moi des dettes qui étouffent ma famille. Délivre-moi de la maladie. Délivre-moi de la solitude qui me ronge dans les heures silencieuses.","Tu as dit : « Je le protégerai, puisqu’il connaît mon nom. »","Je reconnais ton nom maintenant. Tu es Celui qui pourvoit. Tu es Celui qui guérit. Tu es ma Paix. Tu es ma Victoire. Je prononce ton nom, et je reçois ta protection.","Tu as dit : « Il m’invoquera, et je lui répondrai. »","Seigneur, je t’appelle. Maintenant. M’entends-tu ? Je t’appelle avec des larmes dans les yeux et l’espérance dans le cœur. Réponds-moi, comme toi seul sais le faire.","Tu as dit : « Je serai avec lui dans la détresse. »","J’ai connu la détresse, Seigneur. Et parfois je me suis senti seul. Mais je sais maintenant que tu étais là. Dans la chambre d’hôpital. Quand le téléphone a sonné avec une mauvaise nouvelle. Quand j’ai pleuré seul au milieu de la nuit. Tu ne m’as jamais quitté. Et tu ne me quitteras jamais.","Tu as dit : « Je le délivrerai et je le glorifierai. »","Délivre-moi de toute chaîne. Et que mes enfants voient que je sers un Dieu qui tient ses promesses. Que mes petits-enfants racontent comment Dieu a tout changé pour notre famille.","Tu as dit : « Je le rassasierai de longs jours. »","Donne-moi des années, Seigneur. De bonnes années. Des années en bonne santé, pleines de rires, de petits-enfants, de prières exaucées et d’une paix qui ne s’en va pas.","Tu as dit : « Et je lui ferai voir mon salut. »","Montre-moi, Seigneur. Montre-moi ce que tu prépares en secret. Montre-moi la porte qui va s’ouvrir. Montre-moi la guérison qui a déjà commencé.","Voici l’alliance. Ce sont tes paroles, pas les miennes. Et je les reçois toutes.","Les 7 prières sont accomplies. Le bouclier est scellé. Et ma vie ne sera plus jamais la même.","Au nom glorieux et éternel de Jésus-Christ, mon Seigneur et mon Sauveur, je prie.","Amen. Amen. Amen."]}
+];
+
+/* ===== 7 « Amen » avant l’aube ===== */
+const AMEN=[
+ {sub:'La prière d’ouverture',ttl:'Le Notre Père complet',p:["Notre Père, qui es aux cieux, que ton nom soit sanctifié, que ton règne vienne, que ta volonté soit faite sur la terre comme au ciel. Donne-nous aujourd’hui notre pain de ce jour. Pardonne-nous nos offenses, comme nous pardonnons aussi à ceux qui nous ont offensés. Et ne nous laisse pas entrer en tentation, mais délivre-nous du mal.","Car c’est à toi qu’appartiennent le règne qui n’a pas de fin, la puissance qui fait tout mouvoir, et la gloire qui existait avant le monde et qui demeurera après que le dernier homme aura fermé les yeux. Amen.","Répétez-la avec moi maintenant, à voix haute, lentement. Chaque mot qui sort de votre bouche ouvre le chemin entre vous et Dieu. À partir de ce moment, tout ce que vous demanderez pendant les six prochains jours sera entendu — non parce que vous le méritez, mais parce qu’il l’a promis. Et il ne manque jamais à ses promesses.","Amen."]},
+ {sub:'La prière qui libère',ttl:'La prière du pardon',p:["Seigneur, je porte en moi des choses que je n’ai jamais dites à personne. Des paroles qui ont blessé. Des silences qui ont fait plus mal que les mots. Des personnes que j’ai blessées sans jamais demander pardon. Et des personnes qui m’ont blessé et que je n’ai toujours pas réussi à pardonner.","Aujourd’hui, je dépose tout cela devant toi. Non parce que je suis assez fort, mais parce que je ne peux plus porter ce poids.","Je pardonne à celui qui m’a trahi. Je pardonne à celui qui a menti sur moi. Je pardonne à celui qui m’a abandonné quand j’en avais le plus besoin. Et je me pardonne pour tout ce que j’ai fait et qui me fait encore honte aujourd’hui.","Seigneur, arrache de moi l’orgueil qui m’empêche de téléphoner. Arrache de moi la rancune qui me fait mal dormir. Arrache de moi l’amertume qui me vieillit de l’intérieur.","Car tant que je ne lâche pas, rien de nouveau n’entre. Et je veux que le nouveau entre.","Amen."]},
+ {sub:'Corps, esprit et âme',ttl:'La prière de guérison',p:["Seigneur, tu connais mon corps mieux que n’importe quel médecin. Tu sais où j’ai mal, même quand je ne le dis à personne. Tu vois le résultat d’examen que j’ai peur d’ouvrir. Tu connais le diagnostic que je n’ai pas encore eu le courage d’accepter.","Je place maintenant devant toi chaque cellule de mon corps — chaque organe, chaque os, chaque nerf, chaque goutte de sang.","S’il y a en moi quelque chose qui ne devrait pas y être, qu’il soit retiré. S’il y a une inflammation, qu’elle soit apaisée. S’il y a ce que les médicaments ne peuvent atteindre, que ta main l’atteigne.","Et je prononce maintenant le nom de la personne qui a besoin de guérison. Dites son nom, à voix haute. Dieu écoute.","Seigneur, guéris son corps. Guéris l’esprit qui ne s’arrête jamais. Guéris la tristesse sans explication. Guéris la fatigue que le sommeil ne soigne pas. Guéris la peur qui vient au milieu de la nuit.","Tu es le même Dieu qui a guéri l’aveugle, le lépreux et la femme qui perdait du sang depuis douze ans. Aucun d’eux n’était parfait. Aucun d’eux ne le méritait. Mais tous l’ont demandé. Et moi, je le demande maintenant.","Amen."]},
+ {sub:'La prière qui brise les chaînes',ttl:'La prière de délivrance',p:["Seigneur, il y a dans ma vie des choses que j’ai déjà essayé de laisser et que je n’y arrive pas. Il y a des schémas qui se répètent dans ma famille de génération en génération. Ce qui est arrivé à mon grand-père est arrivé à mon père, et maintenant je le vois arriver chez moi.","La dépendance que personne ne connaît. Le secret que je cache à tous. La colère qui surgit sans prévenir. La peur qui paralyse. L’insomnie, l’angoisse, ce poids dans la poitrine qui n’a pas de nom.","Je n’ai pas la force de me libérer seul. J’ai essayé. Je me suis fait des promesses. J’ai juré d’arrêter. J’ai pleuré de honte.","Mais aujourd’hui, je ne demande pas avec ma propre force. Je demande avec les paroles que Jésus nous a enseignées.","Brise cette chaîne, Seigneur. Brise ce qui me lie. Brise ce qui lie mon enfant. Brise ce qui lie ma famille. Brise le cycle. Maintenant. À cette heure. Ce matin.","Là où il y a des ténèbres dans ma maison, que la lumière entre. Là où il y a un poids, qu’il y ait le soulagement.","Je suis libre. Ma famille est libre. Ma maison est purifiée.","Amen."]},
+ {sub:'La prière qui débloque',ttl:'La prière de prospérité',p:["Seigneur, je n’ai pas honte de demander. Car tu as dit : demandez, et l’on vous donnera. Et je demande.","L’argent qui entre et disparaît avant la fin du mois. La dette qui ne fait que grandir. Le travail qui ne vient pas. L’affaire qui ne marche pas. Le crédit refusé. L’héritage bloqué. L’argent qui m’appartient et qui est entre les mains d’un autre.","Je ne demande pas le luxe. Je demande de payer mes factures à temps. Je demande de ne pas avoir à choisir entre les médicaments et la nourriture. Je demande de donner à mes enfants ce que je n’ai jamais eu. Je demande de dormir une nuit sans penser à l’argent.","Seigneur, ouvre les chemins qui sont fermés. Libère ce qui est bloqué. Envoie de là où je n’attends rien. Fais apparaître ce que je ne vois pas.","À partir d’aujourd’hui, l’argent ne disparaît plus. À partir d’aujourd’hui, les portes s’ouvrent. À partir d’aujourd’hui, le manque quitte ma maison et n’y revient plus.","Tu as fait que l’huile de la veuve ne s’épuise jamais. Tu as multiplié les pains et les poissons pour cinq mille personnes. Fais de même pour moi.","Amen."]},
+ {sub:'La prière du silence',ttl:'La prière de paix',p:["Seigneur, je suis fatigué. Ce n’est pas la fatigue du corps. C’est la fatigue de l’âme.","Je dors et je ne me repose pas. Je me réveille et je suis déjà inquiet. Mon esprit ne s’arrête pas — il tourne autour du même problème, de la même peur, de la même scène.","Je prends des médicaments contre l’angoisse. Je prends des médicaments pour dormir. Je prends des médicaments pour tenir la journée. Et pourtant, quand la maison devient silencieuse, le bruit en moi est assourdissant.","Seigneur, je ne te demande pas que mes problèmes disparaissent. Je te demande que la peur de ces problèmes disparaisse.","Donne-moi la paix que le monde ne peut pas donner. La paix qui ne dépend pas du compte en banque. La paix qui ne dépend pas d’un résultat d’examen. La paix qui demeure même quand tout s’écroule autour de moi.","Apaise mon esprit. Apaise mon cœur. Apaise ma respiration.","Laisse-moi poser ma tête sur l’oreiller ce soir et dormir comme un enfant qui sait que son père prend soin de tout.","Amen."]},
+ {sub:'Le sceau final',ttl:'La prière de l’alliance',p:["Seigneur, je suis arrivé jusqu’ici. Sept jours. Sept prières. Sept matins devant toi.","Je ne demande plus rien. Aujourd’hui, je m’abandonne.","Prends ma vie et fais-en ce que tu veux. Prends ma maison et protège ceux qui y vivent. Prends mes enfants et garde chacun de leurs pas. Prends mes petits-enfants et couvre chacun d’eux de ton manteau.","Je scelle cette alliance maintenant. Ce qui a été guéri ne retombe plus malade. Ce qui a été libéré n’est plus lié. Ce qui a été ouvert ne se referme plus. Ce qui a été restauré ne se brise plus.","Toute arme forgée contre ma maison sera sans effet. Toute langue qui s’élève contre ma famille ne l’emportera pas. Aucun mal qui frappe à ma porte n’entrera.","Je ferme cette porte maintenant — avec les paroles que Jésus nous a laissées, avec l’autorité qui a calmé la mer et relevé les morts.","Ma maison est scellée. Ma famille est couverte. Ma vie est entre tes mains.","C’est le septième Amen. L’Amen qui scelle tout. L’Amen qui ne revient pas en arrière.","Amen."]}
+];
+
+/* ===== 7 Prières de Jésus (écrites pour la version française) =====
+   Chaque jour part d’une prière que Jésus a lui-même priée dans l’Évangile. */
+const JES=[
+ {ttl:'Le Notre Père',ref:'Matthieu 6.9-13',v:"Voici donc comment vous devez prier : Notre Père qui es aux cieux ! Que ton nom soit sanctifié.",
+  med:["Quand ses disciples lui ont demandé : « Seigneur, apprends-nous à prier », Jésus ne leur a pas donné une longue formule. Il leur a donné une prière simple, qu’un enfant peut retenir et qu’un vieillard peut dire jusqu’à son dernier souffle.","Il commence par un mot : « Père ». Avant de demander quoi que ce soit, Jésus nous rappelle à qui nous parlons. Pas à un juge lointain, mais à un Père qui nous attend.","Aujourd’hui, dites cette prière lentement, en vous arrêtant après chaque phrase."],
+  pr:["Notre Père, qui es aux cieux, que ton nom soit sanctifié, que ton règne vienne, que ta volonté soit faite sur la terre comme au ciel.","Donne-nous aujourd’hui notre pain de ce jour. Pardonne-nous nos offenses, comme nous pardonnons aussi à ceux qui nous ont offensés. Et ne nous laisse pas entrer en tentation, mais délivre-nous du mal.","Père, je viens à toi comme ton enfant. Tu connais mes besoins avant même que je les dise. Je te confie ma journée, ma maison et ceux que j’aime. Amen."]},
+ {ttl:'Ta volonté, pas la mienne',ref:'Luc 22.42',v:"Père, si tu voulais éloigner de moi cette coupe ! Toutefois, que ma volonté ne se fasse pas, mais la tienne.",
+  med:["Au jardin des Oliviers, la nuit avant sa mort, Jésus a eu peur. L’Évangile dit que sa sueur devint comme des gouttes de sang. Il n’a pas caché son angoisse à son Père.","Il a dit ce qu’il ressentait : « Éloigne de moi cette coupe. » Puis il a remis sa vie entre les mains de Dieu : « Que ta volonté soit faite. »","Vous aussi, vous pouvez dire à Dieu ce qui vous fait peur. Il n’attend pas de vous une prière parfaite, mais une prière vraie."],
+  pr:["Père, tu sais ce qui m’inquiète aujourd’hui. Tu connais cette situation qui m’empêche de dormir. Je ne te la cache pas : j’ai peur.","Si c’est possible, éloigne de moi cette épreuve. Mais je ne veux pas marcher sans toi. Que ta volonté soit faite, car tu vois plus loin que moi.","Donne-moi la force que tu as donnée à ton Fils au jardin. Envoie-moi ton ange pour me fortifier, comme tu l’as envoyé à Jésus. Amen."]},
+ {ttl:'Merci, Père',ref:'Jean 11.41-42',v:"Père, je te rends grâces de ce que tu m’as exaucé. Pour moi, je savais que tu m’exauces toujours.",
+  med:["Devant le tombeau de son ami Lazare, avant même que la pierre soit roulée, Jésus a levé les yeux et il a dit merci. Il a remercié son Père avant de voir le miracle.","C’est la prière de la confiance : dire merci pour une réponse qui n’est pas encore arrivée, parce qu’on connaît le cœur de Celui qui écoute.","Aujourd’hui, pensez à la prière que vous portez depuis longtemps, et remerciez Dieu à l’avance."],
+  pr:["Père, je te rends grâce, car tu m’entends. Je te remercie pour tout ce que tu as déjà fait dans ma vie : les dangers évités, les portes ouvertes, les personnes que tu as mises sur mon chemin.","Je te remercie aussi pour ce que je ne vois pas encore. Pour cette prière que je te confie depuis si longtemps. Je crois que tu es déjà à l’œuvre.","Comme Lazare est sorti du tombeau, fais sortir la vie de ce qui semblait mort dans ma famille. Amen."]},
+ {ttl:'Qu’ils soient un',ref:'Jean 17.21',v:"Afin que tous soient un, comme toi, Père, tu es en moi, et comme je suis en toi.",
+  med:["Juste avant sa Passion, Jésus a prié pour ses disciples… et pour nous. Sa grande demande était l’unité : « Qu’ils soient un. »","Il savait que les divisions font plus de mal que les ennemis du dehors. Dans nos familles aussi, il y a des silences, des disputes, des personnes qui ne se parlent plus.","Aujourd’hui, priez pour l’unité de votre famille, en nommant ceux qui sont loin."],
+  pr:["Père, je te présente ma famille. Tu connais les blessures entre nous, les paroles dures, les années de silence.","Comme ton Fils t’a prié pour que ses disciples soient un, je te prie pour que nous soyons unis. Rapproche ceux qui se sont éloignés. Adoucis les cœurs fermés. Donne-nous le courage de faire le premier pas.","Garde-nous du mal, garde-nous dans ton amour, et fais de notre maison un lieu de paix. Amen."]},
+ {ttl:'Père, pardonne-leur',ref:'Luc 23.34',v:"Jésus dit : Père, pardonne-leur, car ils ne savent ce qu’ils font.",
+  med:["Sur la croix, alors qu’on se moquait de lui, Jésus n’a pas maudit ses bourreaux. Il a prié pour eux.","Pardonner ne veut pas dire que le mal n’était pas grave. Cela veut dire qu’on ne laisse plus ce mal nous enchaîner. Le pardon libère d’abord celui qui pardonne.","Aujourd’hui, pensez à une personne qui vous a blessé. Vous n’avez pas besoin de ressentir le pardon pour le décider."],
+  pr:["Père, tu sais ce que cette personne m’a fait. Tu as vu mes larmes. Je ne veux plus porter cette blessure comme une pierre dans mon cœur.","Avec l’aide de ton Fils, qui a pardonné sur la croix, je choisis de pardonner. Bénis cette personne, et guéris en moi ce qui a été blessé.","Et pardonne-moi aussi, Seigneur, pour le mal que j’ai fait, parfois sans le savoir. Lave mon cœur et rends-moi la paix. Amen."]},
+ {ttl:'Entre tes mains',ref:'Luc 23.46',v:"Jésus s’écria d’une voix forte : Père, je remets mon esprit entre tes mains.",
+  med:["Les dernières paroles de Jésus sur la croix sont une prière d’abandon total : « Père, entre tes mains. »","C’est une prière que l’on peut dire chaque soir avant de dormir, ou dans les moments où l’on ne sait plus quoi faire. Remettre sa vie entre les mains de Dieu, ce n’est pas abandonner : c’est se reposer.","Aujourd’hui, déposez entre les mains de Dieu ce qui est trop lourd pour vous."],
+  pr:["Père, entre tes mains je remets ma vie. Mes soucis, ma santé, mes finances, mon avenir : tout cela est trop lourd pour moi, mais rien n’est trop lourd pour toi.","Entre tes mains je remets ceux que j’aime. Garde-les quand je ne suis pas là. Protège-les là où je ne peux pas aller.","Ce soir, je dormirai en paix, car mes mains sont vides et les tiennes sont pleines. Amen."]},
+ {ttl:'Ma paix je vous donne',ref:'Jean 14.27',v:"Je vous laisse la paix, je vous donne ma paix. Je ne vous donne pas comme le monde donne. Que votre cœur ne se trouble point, et ne s’alarme point.",
+  med:["Avant de quitter ses disciples, Jésus leur a fait un cadeau : sa paix. Pas la paix du monde, qui dépend de tout ce qui va bien, mais une paix qui demeure même dans la tempête.","Après le désert, la croix et la résurrection, voici le dernier jour de ce chemin : recevoir sa paix et la porter aux autres.","Aujourd’hui, recevez cette paix, et pensez à une personne à qui vous pourriez la transmettre."],
+  pr:["Seigneur Jésus, je reçois ta paix. Que mon cœur ne se trouble plus et ne s’alarme plus. Tu es avec moi tous les jours, jusqu’à la fin du monde.","Merci pour ces sept jours de prière. Merci pour ce que tu as commencé en moi. Achève ton œuvre dans ma vie et dans ma famille.","Fais de moi un messager de ta paix. Là où il y a la tristesse, que j’apporte la joie. Là où il y a la peur, que j’apporte la confiance. Amen."]}
+];
+
+/* ===== Verset du jour (Louis Segond 1910) ===== */
+const VERSES=[
+ ["Car Dieu a tant aimé le monde qu’il a donné son Fils unique, afin que quiconque croit en lui ne périsse point, mais qu’il ait la vie éternelle.","Jean 3.16"],
+ ["L’Éternel est mon berger : je ne manquerai de rien.","Psaume 23.1"],
+ ["Je puis tout par celui qui me fortifie.","Philippiens 4.13"],
+ ["Dieu est pour nous un refuge et un appui, un secours qui ne manque jamais dans la détresse.","Psaume 46.2"],
+ ["Ne crains rien, car je suis avec toi ; ne promène pas des regards inquiets, car je suis ton Dieu ; je te fortifie, je viens à ton secours.","Ésaïe 41.10"],
+ ["Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos.","Matthieu 11.28"],
+ ["Confie-toi en l’Éternel de tout ton cœur, et ne t’appuie pas sur ta sagesse.","Proverbes 3.5"],
+ ["Nous savons, du reste, que toutes choses concourent au bien de ceux qui aiment Dieu.","Romains 8.28"],
+ ["Le secours me vient de l’Éternel, qui a fait les cieux et la terre.","Psaume 121.2"],
+ ["Je vous laisse la paix, je vous donne ma paix. Que votre cœur ne se trouble point, et ne s’alarme point.","Jean 14.27"],
+ ["Les bontés de l’Éternel ne sont pas épuisées, ses compassions ne sont pas à leur terme ; elles se renouvellent chaque matin.","Lamentations 3.22-23"],
+ ["L’Éternel est près de ceux qui ont le cœur brisé.","Psaume 34.19"],
+ ["Déchargez-vous sur lui de tous vos soucis, car lui-même prend soin de vous.","1 Pierre 5.7"],
+ ["C’est ici la journée que l’Éternel a faite : qu’elle soit pour nous un sujet d’allégresse et de joie !","Psaume 118.24"],
+ ["Ne vous inquiétez donc pas du lendemain ; car le lendemain aura soin de lui-même.","Matthieu 6.34"],
+ ["Ceux qui se confient en l’Éternel renouvellent leur force. Ils prennent le vol comme les aigles.","Ésaïe 40.31"],
+ ["Et mon Dieu pourvoira à tous vos besoins selon sa richesse, avec gloire, en Jésus-Christ.","Philippiens 4.19"],
+ ["L’Éternel est ma lumière et mon salut : de qui aurais-je crainte ?","Psaume 27.1"],
+ ["Car je connais les projets que j’ai formés sur vous, dit l’Éternel, projets de paix et non de malheur, afin de vous donner un avenir et de l’espérance.","Jérémie 29.11"],
+ ["Que l’Éternel te bénisse, et qu’il te garde !","Nombres 6.24"],
+ ["Recommande ton sort à l’Éternel, mets en lui ta confiance, et il agira.","Psaume 37.5"],
+ ["Je suis la lumière du monde ; celui qui me suit ne marchera pas dans les ténèbres, mais il aura la lumière de la vie.","Jean 8.12"],
+ ["Car il ordonnera à ses anges de te garder dans toutes tes voies.","Psaume 91.11"],
+ ["Ma grâce te suffit, car ma puissance s’accomplit dans la faiblesse.","2 Corinthiens 12.9"],
+ ["Remets ton sort à l’Éternel, et il te soutiendra.","Psaume 55.23"],
+ ["Je ne te délaisserai point, et je ne t’abandonnerai point.","Hébreux 13.5"],
+ ["Mon âme, bénis l’Éternel, et n’oublie aucun de ses bienfaits !","Psaume 103.2"],
+ ["Demandez, et l’on vous donnera ; cherchez, et vous trouverez ; frappez, et l’on vous ouvrira.","Matthieu 7.7"],
+ ["Que le Dieu de l’espérance vous remplisse de toute joie et de toute paix dans la foi.","Romains 15.13"],
+ ["Je me couche et je m’endors en paix, car toi seul, ô Éternel ! tu me donnes la sécurité dans ma demeure.","Psaume 4.9"],
+ ["L’Éternel combattra pour vous ; et vous, gardez le silence.","Exode 14.14"]
+];
+
+/* ===== Cercle de prière : modèles ===== */
+const NEEDS=[
+ {id:'sante',t:'Santé',ic:'heart'},{id:'famille',t:'Famille',ic:'home'},{id:'argent',t:'Travail et finances',ic:'coin'},
+ {id:'paix',t:'Paix et anxiété',ic:'dove'},{id:'protection',t:'Protection',ic:'shield'},{id:'foi',t:'Foi',ic:'cross'}
+];
+const RELS=[['moi','Moi-même'],['enfant','Mon enfant'],['petit','Mon petit-enfant'],['conjoint','Mon conjoint'],['parent','Mon père / ma mère'],['frere','Mon frère / ma sœur'],['ami','Un ami / une amie'],['autre','Une autre personne']];
+const PC_OPEN=[
+ "Seigneur, je te présente {N}. Tu connais son nom et son cœur, et tu l’aimes plus que je ne pourrai jamais l’aimer.",
+ "Père céleste, ce matin je pense à {N}. Je dépose devant toi tout ce que cette personne porte aujourd’hui.",
+ "Dieu d’amour, je viens à toi pour {N}. Tu vois ce que mes yeux ne voient pas.",
+ "Seigneur Jésus, je place {N} sous ton regard plein de bonté. Prends soin de cette personne que j’aime."
+];
+const PC_OPEN_ME=[
+ "Seigneur, je viens à toi tel que je suis. Tu me connais par mon nom, et tu m’aimes.",
+ "Père céleste, ce matin je dépose devant toi tout ce que je porte aujourd’hui.",
+ "Dieu d’amour, me voici devant toi. Tu vois ce que personne d’autre ne voit.",
+ "Seigneur Jésus, je me place sous ton regard plein de bonté."
+];
+const PC_NEED={
+ sante:["Touche son corps de ta main qui guérit. Apaise la douleur, donne la force, et guide les mains des médecins.","Renouvelle ses forces jour après jour. Que chaque cellule de son corps reçoive ta vie.","Là où la médecine s’arrête, que ta main continue. Donne-lui un sommeil paisible et un corps fortifié."],
+ famille:["Garde sa famille dans l’unité. Que l’amour remplace la colère, et que la paix habite sa maison.","Rapproche ceux qui se sont éloignés. Guéris les blessures anciennes et rends la joie au foyer.","Bénis chaque personne sous son toit. Que sa maison soit un lieu de paix et de prière."],
+ argent:["Bénis le travail de ses mains. Ouvre des portes que personne ne peut fermer, et pourvois à tous ses besoins.","Éloigne le manque et la peur du lendemain. Donne-lui la sagesse dans chaque décision.","Envoie la provision de là où on ne l’attend pas. Que les dettes diminuent et que la paix revienne."],
+ paix:["Calme son cœur et son esprit. Ôte l’angoisse et donne-lui la paix que le monde ne peut pas donner.","Quand les pensées tournent dans la nuit, sois son repos. Que sa respiration s’apaise sous ton regard.","Remplace la peur par la confiance, et l’inquiétude par l’espérance."],
+ protection:["Envoie tes anges pour l’entourer et l’accompagner dans toutes ses voies, sur la route et dans sa maison.","Sois son bouclier et sa forteresse. Qu’aucun mal ne l’atteigne.","Couvre cette vie de ton manteau. Garde ses entrées et ses sorties, maintenant et toujours."],
+ foi:["Fortifie sa foi. Fais-lui découvrir combien tu l’aimes, et que ta lumière éclaire son chemin.","Ravive la flamme de la prière dans son cœur. Attire son cœur vers toi, doucement.","Que ta Parole soit une lampe à ses pieds, et que ta présence lui soit proche chaque jour."]
+};
+const PC_NEED_ME={
+ sante:["Touche mon corps de ta main qui guérit. Apaise ma douleur, donne-moi la force, et guide les mains des médecins.","Renouvelle mes forces jour après jour.","Là où la médecine s’arrête, que ta main continue. Donne-moi un sommeil paisible."],
+ famille:["Garde ma famille dans l’unité. Que l’amour remplace la colère, et que la paix habite ma maison.","Rapproche ceux qui se sont éloignés de moi. Guéris les blessures anciennes.","Bénis chaque personne sous mon toit."],
+ argent:["Bénis le travail de mes mains. Ouvre des portes que personne ne peut fermer, et pourvois à tous mes besoins.","Éloigne de moi le manque et la peur du lendemain. Donne-moi la sagesse.","Envoie la provision de là où je ne l’attends pas."],
+ paix:["Calme mon cœur et mon esprit. Ôte l’angoisse et donne-moi ta paix.","Quand les pensées tournent dans la nuit, sois mon repos.","Remplace ma peur par la confiance, et mon inquiétude par l’espérance."],
+ protection:["Envoie tes anges pour me garder dans toutes mes voies.","Sois mon bouclier et ma forteresse.","Couvre ma vie de ton manteau, maintenant et toujours."],
+ foi:["Fortifie ma foi. Fais-moi découvrir combien tu m’aimes.","Ravive la flamme de la prière dans mon cœur.","Que ta Parole soit une lampe à mes pieds."]
+};
+const PC_CLOSE=["Je te le confie, et je crois que tu agis déjà. Amen.","Je te rends grâce d’avance pour ta réponse. Amen.","Que ta volonté soit faite, et que ta paix demeure. Amen.","Au nom de Jésus, je prie. Amen."];
+
+/* ===== Chapelet (une dizaine) ===== */
+const RS_SETS={
+ joy:{name:'joyeux',N:'Mystère joyeux',m:[['L’Annonciation','L’ange Gabriel salue Marie, et elle dit oui à Dieu. Demandons l’humilité.'],['La Visitation','Marie se hâte d’aller aider sa cousine Élisabeth. Demandons l’amour du prochain.'],['La Nativité','Jésus naît pauvre dans une étable à Bethléem. Demandons un cœur humble et reconnaissant.'],['La Présentation au Temple','Marie et Joseph offrent l’Enfant Jésus à Dieu. Demandons l’obéissance à la volonté de Dieu.'],['Le Recouvrement de Jésus au Temple','Après trois jours de recherche, Marie retrouve Jésus dans la maison de son Père. Demandons la joie de trouver Jésus.']]},
+ sor:{name:'douloureux',N:'Mystère douloureux',m:[['L’Agonie au jardin des Oliviers','Jésus prie : que ta volonté soit faite, et non la mienne. Demandons le regret de nos péchés.'],['La Flagellation','Jésus souffre en silence, par amour pour nous. Demandons la pureté du cœur.'],['Le Couronnement d’épines','Jésus est moqué et couronné d’épines. Demandons le courage.'],['Le Portement de la Croix','Jésus porte sa croix avec amour. Demandons la patience dans nos épreuves.'],['La Crucifixion','Jésus donne sa vie pour nous sur la croix. Demandons la confiance et la persévérance.']]},
+ glo:{name:'glorieux',N:'Mystère glorieux',m:[['La Résurrection','Jésus ressuscite d’entre les morts. Demandons une foi solide.'],['L’Ascension','Jésus retourne vers le Père et promet d’être avec nous tous les jours. Demandons l’espérance.'],['La Pentecôte','L’Esprit Saint descend sur Marie et les apôtres. Demandons les dons de l’Esprit Saint.'],['L’Assomption','Marie est élevée au ciel avec son corps et son âme. Demandons une vraie dévotion à Marie.'],['Le Couronnement de Marie','Marie est couronnée Reine du ciel et de la terre. Demandons la confiance en sa protection.']]},
+ lum:{name:'lumineux',N:'Mystère lumineux',m:[['Le Baptême de Jésus','Le Père dit : Celui-ci est mon Fils bien-aimé. Demandons de vivre en enfants de Dieu.'],['Les Noces de Cana','À la demande de Marie, Jésus change l’eau en vin. Demandons d’aller à Jésus par Marie.'],['L’Annonce du Royaume','Jésus nous appelle à nous convertir et à croire. Demandons la conversion du cœur.'],['La Transfiguration','Jésus brille de la gloire de Dieu sur la montagne. Demandons d’écouter sa parole.'],['L’Institution de l’Eucharistie','Jésus nous donne son Corps et son Sang. Demandons l’amour de l’Eucharistie.']]}
+};
+const RS_DAY=['glo','joy','sor','glo','lum','sor','joy']; // dimanche..samedi
+const RS_ORD=['Premier','Deuxième','Troisième','Quatrième','Cinquième'];
+const RS_CL={
+ intro:"Que la paix soit avec vous. Je suis heureux que vous m’appeliez. Prions ensemble une dizaine du chapelet. Je commence chaque prière, et vous la terminez, à voix haute. Commençons.",
+ back:"Que la paix soit avec vous. Bon retour. Reprenons notre chapelet là où nous nous étions arrêtés.",
+ sign:"Au nom du Père, et du Fils, et du Saint-Esprit.",
+ ourfather:"Notre Père, qui es aux cieux, que ton nom soit sanctifié, que ton règne vienne, que ta volonté soit faite sur la terre comme au ciel.",
+ hailmary:"Je vous salue, Marie, pleine de grâce ; le Seigneur est avec vous. Vous êtes bénie entre toutes les femmes, et Jésus, le fruit de vos entrailles, est béni.",
+ glory:"Gloire au Père, et au Fils, et au Saint-Esprit,",
+ fatima:"Ô mon Jésus, pardonnez-nous nos péchés, préservez-nous du feu de l’enfer,",
+ outro:"Merci d’avoir prié avec moi. Que la Vierge Marie vous garde, vous et votre famille, sous son manteau. Que Dieu vous bénisse. Au revoir."
+};
+const RS_YOU={
+ amen:"Amen.",
+ ourfather:"Donne-nous aujourd’hui notre pain de ce jour. Pardonne-nous nos offenses, comme nous pardonnons aussi à ceux qui nous ont offensés. Et ne nous laisse pas entrer en tentation, mais délivre-nous du mal. Amen.",
+ hailmary:"Sainte Marie, Mère de Dieu, priez pour nous, pauvres pécheurs, maintenant et à l’heure de notre mort. Amen.",
+ glory:"comme il était au commencement, maintenant et toujours, et pour les siècles des siècles. Amen.",
+ fatima:"conduisez au ciel toutes les âmes, surtout celles qui ont le plus besoin de votre miséricorde. Amen."
+};
+
+</script>
+<script>
+/* =====================================================================
+   CHANT SACRÉ — version française de test (sans login, sans vidéos)
+   Tout est enregistré dans le téléphone (localStorage).
+   ===================================================================== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={};try{S=JSON.parse(localStorage.getItem('scfr')||'{}')||{}}catch(e){S={}}
+S.done=S.done||{};S.days=S.days||{};S.people=S.people||[];
+function save(){try{localStorage.setItem('scfr',JSON.stringify(S))}catch(e){toast('Mémoire du téléphone pleine : retirez une photo.')}}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)}
+function dkey(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function dayNo(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)}
+
+/* ---------- icônes ---------- */
+const IC={
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ flame:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5 5.6 5 10.5A5 5 0 0 1 7 12.5c0-2 .9-3.4 2-4.5.2 1.6 1 2.6 2 3 .2-3.2-.6-6 1-9z"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>',
+ next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
+ phone:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.12.37 2.33.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>',
+ cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>',
+ img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8 8.5"/></svg>',
+ speaker:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+ rosary:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8.90" cy="13.97" r="1.6"/><circle cx="6.48" cy="11.41" r="1.25"/><circle cx="5.83" cy="7.95" r="1.25"/><circle cx="7.18" cy="4.70" r="1.25"/><circle cx="10.08" cy="2.70" r="1.25"/><circle cx="13.60" cy="2.61" r="1.25"/><circle cx="16.61" cy="4.45" r="1.25"/><circle cx="18.12" cy="7.63" r="1.25"/><circle cx="17.66" cy="11.12" r="1.25"/><circle cx="15.38" cy="13.80" r="1.6"/><path d="M11.2 15.6h1.6v2.4h2.4v1.5h-2.4v3.6h-1.6v-3.6H8.8V18h2.4z"/></svg>'
+};
+
+/* ---------- modules ---------- */
+const MODS=[
+ {id:'sol',t:'Les 7 Prières de Salomon',s:'Sagesse, prospérité, guérison, famille…',c:['#3a1f5c','#7b3f8f'],data:SOL},
+ {id:'ps91',t:'Les 7 Prières du Psaume 91',s:'Le psaume de la protection, jour après jour',c:['#0d1a3e','#2c4f8f'],data:PS91},
+ {id:'amen',t:'7 « Amen » avant l’aube',s:'Sept prières pour le petit matin',c:['#3b1d10','#b8642a'],data:AMEN},
+ {id:'jes',t:'Les 7 Prières de Jésus',s:'Prier avec les mots mêmes de Jésus',c:['#0f2d2a','#2a7a68'],data:JES},
+ {id:'puis',t:'Les 7 Prières Puissantes',s:'Sept prières en vidéo',c:['#3d0f1e','#9c2f4a'],vid:true,data:['klkGIAXdSpM','uBLCTED8hT0','81wbuEG_6Qo','5R3dVZ0jK6Y','a9madokGSi0','H5LIjSmi8Gk','ytv1Fz-z69Q'].map((v,i)=>({ttl:'Prière puissante '+(i+1),v}))}
+];
+/* vidéos YouTube (une seule vidéo chacune) */
+const VIDS=[
+ {id:'chant',t:'Chant de Dieu',v:'gV44s3pgW5A'},
+ {id:'ange',t:'Le Voyage avec mon Ange',v:'6Qj2Bc2HxMs'},
+ {id:'famille',t:'Protection de la Famille',v:'2I5hvJCrNQg'},
+ {id:'pio',t:'Prière de Saint Padre Pio',v:'lwtIRlpceDA'}
+];
+function ytEmbed(id){return '<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1&modestbranding=1" title="Vidéo" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>'
+ +'<p class="yt-alt">La vidéo ne démarre pas ? <a href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener">Touchez ici pour la regarder sur YouTube</a></p>'}
+function vidTile(x){return '<button type="button" class="tile vt" data-vid="'+x.id+'" aria-label="'+esc(x.t)+'"><img src="https://i.ytimg.com/vi/'+x.v+'/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="vt-play">'+IC.play+'</span><span class="vt-t">'+esc(x.t)+'</span>'+((S.seen||[]).includes(x.id)?'<span class="ok">'+IC.check+'</span>':'')+'</button>'}
+function vidSection(){return '<p class="sh">Vidéos de prière</p><p>Priez et chantez avec nous, en vidéo.</p><div class="tiles">'+VIDS.map(vidTile).join('')+'</div>'}
+function openVid(id,push){const x=VIDS.find(z=>z.id===id);if(!x)return;S.seen=S.seen||[];if(!S.seen.includes(id)){S.seen.push(id);save()}
+ $('#s-vid').innerHTML='<button class="back" data-back>← Retour</button><h2 class="h">'+esc(x.t)+'</h2>'+ytEmbed(x.v)
+  +'<div class="done-bar"><button class="btn w done" id="vAmen">Amen</button></div>';
+ $('#vAmen').onclick=()=>{markToday();toast('Amen. Que Dieu vous bénisse.')};
+ vidCur=id;go('vid',push)}
+let vidCur=null;
+function bindVids(){$$('[data-vid]').forEach(b=>b.onclick=()=>openVid(b.dataset.vid))}
+const modOf=id=>MODS.find(m=>m.id===id);
+const dayTitle=(m,i)=>m.data[i].ttl;
+const dayRef=(m,i)=>m.data[i].ref||(m.id==='sol'?'Prière '+(i+1)+' · hébreu':m.id==='amen'?m.data[i].sub:'');
+const isDone=(m,i)=>(S.done[m]||[]).includes(i);
+const MOTIF={
+ puis:'<g fill="none" stroke="#f7dc92" stroke-width="5" stroke-linejoin="round"><path d="M200 96c-26 30-40 52-40 76a40 40 0 0 0 80 0c0-24-14-46-40-76z"/><path d="M200 150c-10 12-15 20-15 30a15 15 0 0 0 30 0c0-10-5-18-15-30z"/></g>',
+ sol:'<g fill="none" stroke="#f7dc92" stroke-width="5" stroke-linejoin="round"><path d="M150 210l25-40 25 25 25-25 25 40z"/><path d="M150 210h100v14H150z"/></g><circle cx="200" cy="150" r="7" fill="#f7dc92"/>',
+ ps91:'<g fill="none" stroke="#f7dc92" stroke-width="5" stroke-linejoin="round"><path d="M200 110l58 20v42c0 36-26 58-58 70-32-12-58-34-58-70v-42z"/><path d="M200 140v70M172 165h56"/></g>',
+ amen:'<circle cx="200" cy="210" r="46" fill="#f7dc92" opacity=".9"/><path d="M110 212h180" stroke="#fff3cf" stroke-width="4"/>'+[0,1,2,3,4,5,6].map(k=>{const a=(200+k*23.3)*Math.PI/180;return '<path d="M'+(200+60*Math.cos(a)).toFixed(0)+' '+(210+60*Math.sin(a)).toFixed(0)+'L'+(200+84*Math.cos(a)).toFixed(0)+' '+(210+84*Math.sin(a)).toFixed(0)+'" stroke="#f7dc92" stroke-width="4" stroke-linecap="round"/>'}).join(''),
+ jes:'<g fill="none" stroke="#f7dc92" stroke-width="5" stroke-linecap="round"><path d="M200 100v130M168 140h64"/></g><circle cx="200" cy="140" r="56" fill="none" stroke="#fff3cf" stroke-width="2" opacity=".55"/>'
+};
+let UID=0;
+function bg(id,c,n){n=n+'_'+(++UID);return '<defs><linearGradient id="g'+id+n+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient><radialGradient id="r'+id+n+'" cx="50%" cy="42%" r="45%"><stop offset="0" stop-color="#fff3cf" stop-opacity=".5"/><stop offset="1" stop-color="#e0ad3e" stop-opacity="0"/></radialGradient></defs><rect width="400" height="400" fill="url(#g'+id+n+')"/>'
+ +[[40,50,1.6],[330,70,1.2],[90,110,1],[300,30,1.4],[360,140,1],[60,170,1.2],[250,90,.9]].map(s=>'<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+s[2]+'" fill="#fff" opacity=".7"/>').join('')
+ +'<circle cx="200" cy="165" r="150" fill="url(#r'+id+n+')"/><path d="M0 300 C80 270 140 288 200 274 C260 288 320 270 400 300 V400 H0Z" fill="#000" opacity=".35"/>'}
+function wrapT(t,max){const w=t.split(' '),L=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>max){L.push(c.trim());c=x}else c+=' '+x});if(c.trim())L.push(c.trim());return L}
+function cover(m){const L=wrapT(m.t,13);return '<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+bg(m.id,m.c,'c')+MOTIF[m.id]
+ +L.map((l,k)=>'<text x="200" y="'+(318+k*42-(L.length-1)*18)+'" text-anchor="middle" font-family="Georgia,serif" font-size="38" font-weight="700" fill="#fff3cf">'+esc(l)+'</text>').join('')+'</svg>'}
+function dayArt(m,i){const t=dayTitle(m,i);return '<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+bg(m.id,m.c,'d'+i)+MOTIF[m.id]
+ +'<text x="200" y="306" text-anchor="middle" font-family="Georgia,serif" font-size="40" font-weight="700" fill="#fff3cf" letter-spacing="3">JOUR '+(i+1)+'</text>'
+ +'<text x="200" y="356" text-anchor="middle" font-family="Georgia,serif" font-size="30" font-style="italic" fill="#f7dc92"'+(t.length>17?' textLength="330" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(t)+'</text></svg>'}
+
+/* ---------- navigation ---------- */
+let cur='home',modCur=null,dayCur=null;
+function go(s,push){cur=s;$$('.screen').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));
+ const t=s==='mod'||s==='day'||s==='vid'?'prieres':s;$$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+ try{scrollTo(0,0)}catch(e){}
+ if(push!==false)try{history.pushState({s,m:modCur&&modCur.id,d:dayCur,v:vidCur},'')}catch(e){}
+ if(s!=='day'&&s!=='vid')stopVideos();
+}
+window.addEventListener('popstate',e=>{
+ if($('#rsOv').classList.contains('on')){rsClose(true);return}
+ if($('#pcSheet').classList.contains('on')){pcClose();return}
+ const st=e.state||{s:'home'};if(st.m)modCur=modOf(st.m);
+ if(st.s==='vid'&&st.v){openVid(st.v,false);return}
+ if(st.s==='day'&&modCur&&st.d!=null){openDay(modCur.id,st.d,false);return}
+ if(st.s==='mod'&&modCur){openMod(modCur.id,false);return}
+ render(st.s||'home');go(st.s||'home',false);
+});
+function stopVideos(){$$('#s-day .yt,#s-vid .yt').forEach(f=>{try{f.innerHTML=''}catch(e){}})}
+function render(s){if(s==='home')renderHome();if(s==='prieres')renderPrieres();if(s==='cercle')renderCercle()}
+$$('.tab').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==='chapelet'){rsOpen();return}render(t);go(t)});
+$('#topCall').onclick=()=>rsOpen();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(b){history.back()}});
+
+/* ---------- taille du texte ---------- */
+function applyFs(){document.documentElement.classList.remove('fs-l','fs-x');if(S.fs==='l'||S.fs==='x')document.documentElement.classList.add('fs-'+S.fs)}
+$('#fsBtn').onclick=()=>{S.fs=S.fs==='l'?'x':S.fs==='x'?'n':'l';save();applyFs();toast(S.fs==='n'?'Texte normal':S.fs==='l'?'Texte plus grand':'Texte très grand')};
+applyFs();
+
+/* ---------- série de jours ---------- */
+function markToday(){S.days[dkey()]=1;save()}
+function streak(){let n=0;const d=new Date();if(!S.days[dkey(d)])d.setDate(d.getDate()-1);while(S.days[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+
+/* ---------- accueil ---------- */
+function greet(){const h=new Date().getHours();return h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir'}
+function nextPrayer(){
+ const order=S.last?[S.last.m].concat(MODS.map(m=>m.id).filter(x=>x!==S.last.m)):MODS.map(m=>m.id);
+ for(const id of order){const m=modOf(id);for(let i=0;i<7;i++)if(!isDone(id,i))return {m,i}}
+ return {m:MODS[0],i:dayNo()%7};
+}
+function renderHome(){
+ const v=VERSES[dayNo()%VERSES.length],n=streak(),np=nextPrayer();
+ $('#s-home').innerHTML='<div class="hello"><svg class="halo" viewBox="0 0 40 40"><ellipse cx="20" cy="8" rx="9" ry="3.2" fill="none" stroke="#e0ad3e" stroke-width="2"/><circle cx="20" cy="19" r="6" fill="#4378de"/><path d="M6 36c1-9 7-12 14-12s13 3 14 12z" fill="#7aa6f5"/></svg><h1>'+greet()+'</h1>'
+  +'<span class="streak">'+IC.flame+(n?n+(n>1?' jours de prière d’affilée':' jour de prière'):'Commencez votre série aujourd’hui')+'</span></div>'
+  +'<div class="card verse"><p class="lab">Verset du jour</p><p class="t">« '+esc(v[0])+' »</p><p class="r">'+esc(v[1])+'</p></div>'
+  +'<div class="card"><p class="lab">Votre prière du jour</p><div class="today" style="margin-top:10px"><div class="ta">'+dayArt(np.m,np.i)+'</div><div><b>'+esc(np.m.t)+'</b><span>Jour '+(np.i+1)+' · '+esc(dayTitle(np.m,np.i))+'</span></div></div>'
+  +'<button class="btn w" style="margin-top:14px" id="hPray">'+IC.play+' Prier maintenant</button></div>'
+  +'<p class="sh">Vos prières</p><p>Tout est ouvert pour vous. Priez à votre rythme.</p>'
+  +'<div class="tiles">'+MODS.map(modTile).join('')+'</div>'
+  +vidSection()
+  +installCard();
+ $('#hPray').onclick=()=>openDay(np.m.id,np.i);
+ bindTiles();bindVids();bindInstall();
+}
+function modTile(m){const d=(S.done[m.id]||[]).length;return '<button type="button" class="tile" data-mod="'+m.id+'" aria-label="'+esc(m.t)+'">'+cover(m)+(d?'<span class="bar"><i style="width:'+(d/7*100)+'%"></i></span>':'')+(d===7?'<span class="ok">'+IC.check+'</span>':'')+'</button>'}
+function bindTiles(){$$('[data-mod]').forEach(b=>b.onclick=()=>openMod(b.dataset.mod))}
+function renderPrieres(){
+ $('#s-prieres').innerHTML='<h2 class="h">Mes prières</h2><p class="intro">Cinq chemins de prière de 7 jours. Choisissez celui qui touche votre cœur aujourd’hui.</p><div class="tiles">'+MODS.map(modTile).join('')+'</div>'+vidSection()
+  +'<div class="card" style="margin-top:18px"><p class="lab">Prier le chapelet</p><p style="margin:8px 0 14px;color:var(--mute);font-size:calc(16px*var(--k));line-height:1.5">Un appel de 5 minutes : nous commençons chaque prière, vous la terminez à voix haute.</p><button class="btn w" style="background:linear-gradient(180deg,#43d17f,#1f9a53);color:#fff" id="prRs">'+IC.phone+' Appeler maintenant</button></div>';
+ bindTiles();bindVids();$('#prRs').onclick=()=>rsOpen();
+}
+/* installation */
+let dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
+function standalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone}
+function installCard(){if(standalone())return '';
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ return '<div class="card howto"><p class="lab">Gardez l’application sur votre téléphone</p>'
+ +(ios?'<ol><li>Ouvrez cette page dans Safari.</li><li>Touchez le bouton Partager (le carré avec une flèche ↑).</li><li>Choisissez « Sur l’écran d’accueil », puis « Ajouter ».</li></ol>'
+      :'<p style="margin:8px 0 12px;color:var(--mute)">Ajoutez Chant Sacré à votre écran d’accueil pour l’ouvrir en un seul geste.</p><button class="btn blue w" id="instBtn">Ajouter à l’écran d’accueil</button><ol style="margin-top:12px"><li>Ou touchez le menu ⋮ du navigateur.</li><li>Choisissez « Ajouter à l’écran d’accueil ».</li></ol>')+'</div>'}
+function bindInstall(){const b=$('#instBtn');if(b)b.onclick=async()=>{if(dip){dip.prompt();try{await dip.userChoice}catch(e){}dip=null}else toast('Touchez le menu ⋮ du navigateur, puis « Ajouter à l’écran d’accueil ».')}}
+
+/* ---------- module et jour ---------- */
+const MOD_INTRO={sol:'Sept prières inspirées du roi Salomon, qui demanda à Dieu la sagesse plutôt que la richesse. Chaque jour : une méditation, la prière, et une prière en hébreu avec sa traduction.',
+ ps91:'Le psaume de la protection, verset après verset. Un jour, un passage, une prière puissante.',
+ amen:'Sept prières à dire au petit matin, avant que la journée commence. Une prière, un « Amen », chaque jour.',
+ jes:'Sept jours pour prier avec les paroles mêmes de Jésus dans l’Évangile.',
+ puis:'Sept prières puissantes en vidéo. Une par jour, à votre rythme. Mettez le son et priez avec nous.'};
+function openMod(id,push){modCur=modOf(id);const m=modCur,d=(S.done[id]||[]).length;
+ $('#s-mod').innerHTML='<button class="back" data-back>← Retour</button><h2 class="h">'+esc(m.t)+'</h2><p class="intro">'+MOD_INTRO[id]+'</p>'
+  +'<p class="lab" style="margin:0 0 12px">'+d+' / 7 prières faites</p>'
+  +'<div class="tiles">'+m.data.map((x,i)=>'<button type="button" class="tile" data-day="'+i+'" aria-label="Jour '+(i+1)+'">'+dayArt(m,i)+(isDone(id,i)?'<span class="ok">'+IC.check+'</span>':'')+'</button>').join('')+'</div>';
+ $$('[data-day]').forEach(b=>b.onclick=()=>openDay(id,+b.dataset.day));
+ go('mod',push);
+}
+function paras(a,cls){return a.map(x=>'<p'+(/^(amen\.?\s*)+$/i.test(x.trim())?' class="amen"':cls?' class="'+cls+'"':'')+'>'+esc(x)+'</p>').join('')}
+function hebHTML(i){const h=HEB[i];if(!h)return '';
+ return '<div class="heb"><div class="heb-hd"><div><b>'+esc(h.name)+'</b><span dir="rtl">'+esc(h.he)+'</span></div><button type="button" class="heb-play" id="hebPlay">'+IC.speaker+' Écouter en hébreu</button></div>'
+  +h.l.map(l=>'<div class="heb-l"><p class="he" dir="rtl">'+esc(l[0])+'</p><p class="fr">'+esc(l[1])+'</p></div>').join('')+'</div>'}
+let hebAu=null;
+function hebToggle(i){const b=$('#hebPlay');
+ if(hebAu&&!hebAu.paused){hebAu.pause();b.innerHTML=IC.speaker+' Écouter en hébreu';return}
+ hebAu=hebAu||new Audio();hebAu.src=HEB_AUDIO+(i+1)+'.mp3';b.innerHTML=IC.pause+' Pause';
+ hebAu.onended=()=>{b.innerHTML=IC.speaker+' Écouter en hébreu'};hebAu.onerror=()=>{b.innerHTML=IC.speaker+' Écouter en hébreu';toast('Audio indisponible pour le moment.')};
+ hebAu.play().catch(()=>{})}
+function openDay(id,i,push){modCur=modOf(id);dayCur=i;const m=modCur,d=m.data[i];S.last={m:id,i};save();
+ try{if(hebAu)hebAu.pause()}catch(e){}
+ let body='';
+ if(id==='sol')body='<p class="eyebrow">Jour '+(i+1)+' · '+esc(m.t)+'</p><h2 class="rd-h">'+esc(d.ttl)+'</h2><p class="rd-sub">'+esc(d.sub)+'</p><div class="rule"><span></span></div>'
+   +'<div class="rd">'+paras(d.med)+'</div><div class="pr"><p class="lab">La prière</p><p>'+esc(d.pr)+'</p></div>'+hebHTML(i);
+ if(id==='ps91')body='<p class="eyebrow">Jour '+(i+1)+' · '+esc(d.sub)+'</p><h2 class="rd-h">'+esc(d.ptl)+'</h2><div class="rule"><span></span></div>'
+   +'<div class="rd-v">« '+esc(d.v)+' »<small>'+esc(d.ref)+'</small></div><div class="rd">'+paras(d.p)+'</div>';
+ if(id==='amen')body='<p class="eyebrow">Jour '+(i+1)+' · '+esc(d.sub)+'</p><h2 class="rd-h">'+esc(d.ttl)+'</h2><div class="rule"><span></span></div><div class="rd">'+paras(d.p)+'</div>';
+ if(id==='puis')body='<p class="eyebrow">Jour '+(i+1)+' · '+esc(m.t)+'</p><h2 class="rd-h">'+esc(d.ttl)+'</h2><div class="rule"><span></span></div>'+ytEmbed(d.v);
+ if(id==='jes')body='<p class="eyebrow">Jour '+(i+1)+' · '+esc(m.t)+'</p><h2 class="rd-h">'+esc(d.ttl)+'</h2><div class="rule"><span></span></div>'
+   +'<div class="rd-v">« '+esc(d.v)+' »<small>'+esc(d.ref)+'</small></div><div class="rd">'+paras(d.med)+'</div><div class="pr"><p class="lab">Prions ensemble</p>'+d.pr.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>';
+ const done=isDone(id,i);
+ $('#s-day').innerHTML='<button class="back" data-back>← Retour</button>'+body
+  +'<div class="done-bar"><button class="btn w done" id="amenBtn">'+(done?IC.check+' Prière faite':'Amen — j’ai prié')+'</button>'
+  +(i<6?'<button class="btn ghost w" id="nextDay">Jour '+(i+2)+' : '+esc(dayTitle(m,i+1))+' →</button>':'<button class="btn ghost w" id="backMods">Voir les autres prières</button>')+'</div>';
+ const hp=$('#hebPlay');if(hp)hp.onclick=()=>hebToggle(i);
+ $('#amenBtn').onclick=()=>{const a=S.done[id]=S.done[id]||[];if(!a.includes(i))a.push(i);markToday();save();$('#amenBtn').innerHTML=IC.check+' Prière faite';toast(a.length===7?'Bravo ! Vous avez terminé les 7 prières.':'Amen. Que Dieu vous bénisse.')};
+ const nx=$('#nextDay');if(nx)nx.onclick=()=>openDay(id,i+1);
+ const bm=$('#backMods');if(bm)bm.onclick=()=>{renderPrieres();go('prieres')};
+ go('day',push);
+}
+
+/* ---------- Cercle de prière ---------- */
+function relLabel(r){const x=RELS.find(z=>z[0]===r);return x?x[1]:''}
+function needOf(id){return NEEDS.find(n=>n.id===id)||NEEDS[0]}
+function pcPrayer(p,k){const me=p.rel==='moi',seed=dayNo()+k*3;
+ const o=(me?PC_OPEN_ME:PC_OPEN)[seed%4].replace(/\{N\}/g,p.name);
+ const nd=(me?PC_NEED_ME:PC_NEED)[p.need]||PC_NEED.foi;const b=nd[seed%nd.length];
+ const v=VERSES[(seed*7)%VERSES.length];const c=PC_CLOSE[(seed+1)%PC_CLOSE.length];
+ return {o,b,v,c}}
+function avatar(p,cls){return '<span class="av'+(cls?' '+cls:'')+'"'+(p.photo?' style="background-image:url('+p.photo+')"':'')+'>'+(p.photo?'':esc((p.name||'?').trim().charAt(0).toUpperCase()))+'</span>'}
+function renderCercle(){
+ const ps=S.people;
+ $('#s-cercle').innerHTML='<h2 class="h">Cercle de prière</h2><p class="intro">Ajoutez les personnes que vous aimez. Chaque jour, une nouvelle prière est préparée pour chacune, avec son prénom.</p>'
+  +(ps.length?ps.map((p,k)=>'<button type="button" class="pp" data-pp="'+k+'">'+avatar(p)+'<span class="tx"><b>'+esc(p.name)+'</b><span>'+(p.prayed===dkey()?'<span class="dot"></span>Prié aujourd’hui':'Nouvelle prière aujourd’hui')+' · '+esc(needOf(p.need).t)+'</span></span><i>›</i></button>').join('')
+   :'<div class="card" style="text-align:center"><p style="margin:0;color:var(--mute);font-size:calc(17px*var(--k));line-height:1.5">Votre cercle est vide. Commencez par une personne qui a besoin de prière aujourd’hui — ou par vous-même.</p></div>')
+  +(ps.length<12?'<button class="btn w" style="margin-top:8px" id="pcAdd">+ Ajouter une personne</button>':'');
+ $$('[data-pp]').forEach(b=>b.onclick=()=>pcView(+b.dataset.pp));
+ const a=$('#pcAdd');if(a)a.onclick=pcAdd;
+}
+let draft=null;
+function pcOpen(){$('#pcSheet').classList.add('on');document.body.classList.add('nos');$('#pcSheet').scrollTop=0;try{history.pushState({sheet:1},'')}catch(e){}}
+function pcClose(){$('#pcSheet').classList.remove('on');document.body.classList.remove('nos');renderCercle()}
+function pcAdd(){draft={name:'',rel:'',need:'',photo:''};pcStep1();pcOpen()}
+function pcStep1(){
+ $('#pcBody').innerHTML='<button class="x" id="pcX" aria-label="Fermer">✕</button><p class="step">Étape 1 sur 3</p><h2 class="q">Une photo (facultatif)</h2><p class="qs">Une photo aide à prier avec le cœur. Vous pouvez aussi passer cette étape.</p>'
+  +'<div class="photo'+(draft.photo?' has':'')+'" style="'+(draft.photo?'background-image:url('+draft.photo+')':'')+'">'+(draft.photo?'':IC.cam)+'</div>'
+  +'<div class="note">'+IC.lock+'<span><b>Votre photo reste sur votre téléphone.</b> Nous n’y avons pas accès, elle n’est envoyée nulle part.</span></div>'
+  +'<button class="btn w" id="pcTake">'+IC.cam+' Prendre une photo</button><div class="gap"></div><button class="btn ghost w" id="pcPick">'+IC.img+' Choisir dans mes photos</button><div class="gap"></div>'
+  +'<button class="btn blue w" id="pcN1">'+(draft.photo?'Continuer':'Continuer sans photo')+' →</button>';
+ $('#pcX').onclick=()=>history.back();$('#pcTake').onclick=()=>$('#pcCam').click();$('#pcPick').onclick=()=>$('#pcLib').click();$('#pcN1').onclick=pcStep2;
+}
+function onPhoto(e){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=320,c=document.createElement('canvas'),r=Math.min(im.width,im.height);c.width=c.height=s;c.getContext('2d').drawImage(im,(im.width-r)/2,(im.height-r)/2,r,r,0,0,s,s);draft.photo=c.toDataURL('image/jpeg',.75);pcStep1()};im.src=fr.result};fr.readAsDataURL(f)}
+$('#pcCam').onchange=onPhoto;$('#pcLib').onchange=onPhoto;
+function pcStep2(){
+ $('#pcBody').innerHTML='<button class="x" id="pcX" aria-label="Fermer">✕</button><p class="step">Étape 2 sur 3</p><h2 class="q">Pour qui prions-nous ?</h2><p class="qs">Son prénom, et qui est cette personne pour vous.</p>'
+  +'<input class="inp" id="pcName" maxlength="30" placeholder="Prénom" value="'+esc(draft.name)+'" autocomplete="off"><div class="gap"></div>'
+  +'<div class="chips">'+RELS.map(r=>'<button type="button" class="chip'+(draft.rel===r[0]?' on':'')+'" data-rel="'+r[0]+'">'+r[1]+'</button>').join('')+'</div>'
+  +'<button class="btn blue w" id="pcN2">Continuer →</button>';
+ $('#pcX').onclick=()=>history.back();
+ $$('[data-rel]').forEach(b=>b.onclick=()=>{draft.rel=b.dataset.rel;$$('[data-rel]').forEach(x=>x.classList.toggle('on',x===b));if(draft.rel==='moi'&&!$('#pcName').value.trim())$('#pcName').value='Moi'});
+ $('#pcN2').onclick=()=>{draft.name=$('#pcName').value.trim();if(!draft.name){toast('Écrivez un prénom.');return}if(!draft.rel){toast('Choisissez qui est cette personne pour vous.');return}pcStep3()};
+}
+function pcStep3(){
+ $('#pcBody').innerHTML='<button class="x" id="pcX" aria-label="Fermer">✕</button><p class="step">Étape 3 sur 3</p><h2 class="q">Que confions-nous à Dieu ?</h2><p class="qs">Choisissez le besoin le plus important aujourd’hui. Vous pourrez le changer plus tard.</p>'
+  +'<div class="chips">'+NEEDS.map(n=>'<button type="button" class="chip'+(draft.need===n.id?' on':'')+'" data-need="'+n.id+'">'+n.t+'</button>').join('')+'</div>'
+  +'<button class="btn w" id="pcSave">Créer sa prière du jour</button>';
+ $('#pcX').onclick=()=>history.back();
+ $$('[data-need]').forEach(b=>b.onclick=()=>{draft.need=b.dataset.need;$$('[data-need]').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#pcSave').onclick=()=>{if(!draft.need){toast('Choisissez un besoin.');return}S.people.push(draft);save();pcView(S.people.length-1,true)};
+}
+function pcView(k,fresh){const p=S.people[k];if(!p)return;const r=pcPrayer(p,k),done=p.prayed===dkey();
+ $('#pcBody').innerHTML='<button class="x" id="pcX" aria-label="Fermer">✕</button><div class="pv-top">'+avatar(p)+'<p class="step" style="margin-top:0">Prière du jour · '+esc(needOf(p.need).t)+'</p><h2 class="q">'+(p.rel==='moi'?'Ma prière':'Pour '+esc(p.name))+'</h2></div>'
+  +'<div class="pr"><p>'+esc(r.o)+'</p><p>'+esc(r.b)+'</p><p style="font-style:italic;color:var(--gold2)">« '+esc(r.v[0])+' » — '+esc(r.v[1])+'</p><p>'+esc(r.c)+'</p></div>'
+  +'<button class="btn w done" id="pvAmen">'+(done?IC.check+' Prié aujourd’hui':'Amen')+'</button><div class="gap"></div>'
+  +'<p class="lab" style="margin:16px 0 8px">Changer le besoin</p><div class="chips">'+NEEDS.map(n=>'<button type="button" class="chip'+(p.need===n.id?' on':'')+'" data-nd="'+n.id+'">'+n.t+'</button>').join('')+'</div>'
+  +'<p style="text-align:center;color:var(--mute);font-size:14.5px">Revenez demain : une nouvelle prière sera prête.</p>'
+  +'<div style="text-align:center"><button class="lnk" id="pvDel">Retirer '+esc(p.name)+' du cercle</button></div>';
+ $('#pcX').onclick=()=>history.back();
+ $('#pvAmen').onclick=()=>{p.prayed=dkey();markToday();save();$('#pvAmen').innerHTML=IC.check+' Prié aujourd’hui';toast('Amen. Votre prière est confiée à Dieu.')};
+ $$('[data-nd]').forEach(b=>b.onclick=()=>{p.need=b.dataset.nd;save();pcView(k)});
+ $('#pvDel').onclick=()=>{if(!confirmDel(p))return;S.people.splice(k,1);save();history.back()};
+ if(!$('#pcSheet').classList.contains('on'))pcOpen();
+ $('#pcSheet').scrollTop=0;
+}
+function confirmDel(p){const b=$('#pvDel');if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Touchez encore pour confirmer';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Retirer '+p.name+' du cercle'}},4000);return false}
+
+/* ---------- démarrage ---------- */
+renderHome();
+try{history.replaceState({s:'home'},'')}catch(e){}
+
+/* =====================================================================
+   CHAPELET PAR APPEL — une dizaine (environ 5 minutes)
+   L’application dit la 1re moitié de chaque prière (voix du téléphone, en français),
+   l’utilisateur dit la 2e moitié. Le micro sert seulement à savoir quand il a fini.
+   ===================================================================== */
+(function(){
+const st={i:0,steps:[],set:'joy',dm:0,mode:'tts',tok:0,paused:false,live:false,calling:false,t0:0,tim:0,lt:0,stream:null,ctx:null,an:null,buf:null,wake:null,pre:null,noMic:false,lastBead:null,from:null};
+const SPD=()=>window.__rsSpeed||1;
+const $o=()=>document.getElementById('rsOv'),$b=()=>document.getElementById('rsBody'),q=id=>document.getElementById(id);
+function dm(){return (new Date().getDate()-1)%5}
+function words(t){return (t||'').trim().split(/\s+/).filter(Boolean).length}
+function mmss(ms){const s=Math.max(0,Math.round(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function clip(k){if(RS_CL[k])return RS_CL[k];const set=k.slice(0,3),d=+k.slice(3)-1,S2=RS_SETS[set];return S2?(RS_ORD[d]+' '+S2.N.toLowerCase()+' : '+S2.m[d][0]+'. '+S2.m[d][1]):''}
+function build(set,d){const S2=RS_SETS[set],s=[],sec=RS_ORD[d]+' '+S2.N.toLowerCase(),nm=S2.m[d][0];
+ s.push({lead:['intro'],you:null,bead:'cross',sec:'Ouverture',lab:'Bienvenue'});
+ s.push({lead:['sign'],you:RS_YOU.amen,bead:'cross',sec:'Ouverture',lab:'Le signe de croix'});
+ s.push({lead:[set+(d+1),'ourfather'],you:RS_YOU.ourfather,bead:'L'+d,sec,nm,lab:'Notre Père'});
+ for(let k=0;k<10;k++)s.push({lead:['hailmary'],you:RS_YOU.hailmary,bead:'L'+d+'_'+k,sec,nm,lab:'Je vous salue Marie',cnt:k+1});
+ s.push({lead:['glory'],you:RS_YOU.glory,bead:'L'+d+'_9',sec,nm,lab:'Gloire au Père'});
+ s.push({lead:['fatima'],you:RS_YOU.fatima,bead:'L'+d+'_9',sec,nm,lab:'Ô mon Jésus'});
+ s.push({lead:['sign'],you:RS_YOU.amen,bead:'cross',sec:'Conclusion',lab:'Le signe de croix'});
+ s.push({lead:['outro'],you:null,bead:'cross',sec:'Conclusion',lab:'Que Dieu vous bénisse'});
+ return s}
+function ORDER(d){const o=['cross','L'+d];for(let k=0;k<10;k++)o.push('L'+d+'_'+k);return o}
+function beadsSVG(d){const cx=150,cy=120,r=78;let g='<circle class="ch" cx="150" cy="120" r="78"/><path class="ch" d="M150 198V232"/>';
+ for(let t=0;t<11;t++){const a=(90+360*t/11-180)*Math.PI/180;const id=t===0?'L'+d:'L'+d+'_'+(t-1);g+='<circle class="bd" data-b="'+id+'" cx="'+(cx+r*Math.cos(a)).toFixed(1)+'" cy="'+(cy+r*Math.sin(a)).toFixed(1)+'" r="'+(t===0?11:8.5)+'"/>'}
+ g+='<path class="cx" data-b="cross" d="M145.5 226h9v17h13v9h-13v28h-9v-28h-13v-9h13z"/>';
+ return '<svg viewBox="50 20 200 270" aria-hidden="true"><defs><filter id="rsGlow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+g+'</svg>'}
+function beadsPaint(cur){const O=ORDER(st.dm),ci=O.indexOf(cur);document.querySelectorAll('#rsBeads [data-b]').forEach(el=>{const b=el.getAttribute('data-b'),i=O.indexOf(b);el.classList.toggle('cur',b===cur);el.classList.toggle('dn',i>0&&ci>0&&i<ci)})}
+function saved(){try{const o=JSON.parse(localStorage.getItem('scfrRs')||'null');if(o&&o.d===dkey()&&o.i>1&&RS_SETS[o.set])return o}catch(e){}return null}
+function setSaved(o){try{o?localStorage.setItem('scfrRs',JSON.stringify(o)):localStorage.removeItem('scfrRs')}catch(e){}}
+function ttsOK(){return 'speechSynthesis' in window}
+function voice(){try{const vs=speechSynthesis.getVoices()||[];const pref=['Amélie','Thomas','Audrey','Google français','Microsoft Denise','Microsoft Julie','Marie'];for(const n of pref){const v=vs.find(v=>v.name&&v.name.indexOf(n)>-1&&/^fr/i.test(v.lang));if(v)return v}return vs.find(v=>/^fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null}catch(e){return null}}
+function where(o){const s=build(o.set,o.dm)[o.i];return s?(s.nm?s.nm+' · '+s.lab+(s.cnt?' '+s.cnt+'/10':''):s.lab):''}
+
+function open(){
+ const set=RS_DAY[new Date().getDay()],sv=saved(),d=dm();st.set=set;st.dm=d;
+ $b().innerHTML='<button type="button" class="x" id="rsX" aria-label="Fermer">✕</button><div class="rs-av">'+IC.rosary+'</div>'
+  +'<p class="rs-kick">Chapelet · en direct</p><h2 class="rs-h">Prions le chapelet ensemble</h2>'
+  +'<p class="rs-p">Appelez maintenant. Nous commençons chaque prière, et vous la terminez à voix haute, comme avec un ami.</p>'
+  +'<div class="rs-today"><span>Aujourd’hui · '+RS_ORD[d]+' '+RS_SETS[set].N.toLowerCase()+'</span><b>'+RS_SETS[set].m[d][0]+'</b></div>'
+  +'<ol class="rs-how"><li>Touchez le bouton vert pour appeler.</li><li>Écoutez le début de chaque prière.</li><li>Dites la suite à voix haute. Nous vous attendons.</li></ol>'
+  +'<div class="note" style="text-align:left">'+IC.lock+'<span><b>Rien n’est enregistré.</b> Votre téléphone va demander l’accès au micro. Il sert seulement à savoir quand vous avez fini votre partie. Votre voix ne quitte jamais votre téléphone.</span></div>'
+  +(sv?'<button type="button" class="rs-call" id="rsResume">'+IC.phone+' Reprendre où je m’étais arrêté</button><p class="rs-small">'+where(sv)+'</p><button type="button" class="rs-alt" id="rsCall">Recommencer depuis le début</button>'
+      :'<button type="button" class="rs-call" id="rsCall">'+IC.phone+' Appeler maintenant</button>')
+  +'<p class="rs-small">Environ 5 minutes · une dizaine · montez le volume</p>';
+ q('rsX').onclick=()=>history.back();q('rsCall').onclick=()=>call(0,set,d);if(sv)q('rsResume').onclick=()=>call(sv.i,sv.set,sv.dm);
+ $o().classList.add('on');$o().removeAttribute('data-ph');document.body.classList.add('nos');$o().scrollTop=0;
+ try{history.pushState({rs:1},'')}catch(e){}
+}
+function close(){if(st.live||st.calling)finish(false,true);$o().classList.remove('on');document.body.classList.remove('nos')}
+function unlock(){
+ try{if(ttsOK()){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){if(!st.ctx||st.ctx.state==='closed')st.ctx=new AC();st.ctx.resume&&st.ctx.resume()}}catch(e){st.ctx=null}
+}
+function mic(){st.an=null;st.noMic=false;
+ try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!st.ctx){st.noMic=true;return}
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(s=>{
+   if(!st.live&&!st.calling){s.getTracks().forEach(t=>t.stop());return}
+   st.stream=s;const src=st.ctx.createMediaStreamSource(s),an=st.ctx.createAnalyser();an.fftSize=1024;src.connect(an);st.buf=new Float32Array(an.fftSize);st.an=an;
+  }).catch(()=>{st.noMic=true})}catch(e){st.noMic=true}}
+function ring(n,cb){if(!st.calling)return;const c=st.ctx;
+ if(c){try{const g=c.createGain();g.gain.value=0;g.connect(c.destination);const t=c.currentTime;[440,480].forEach(f=>{const o=c.createOscillator();o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+1.5)});g.gain.setTargetAtTime(.06,t,.03);g.gain.setTargetAtTime(0,t+1.3,.05)}catch(e){}}
+ if(n>1)setTimeout(()=>ring(n-1,cb),2600*SPD());else setTimeout(cb,1900*SPD())}
+function call(from,set,d){
+ unlock();st.set=set;st.dm=d;st.steps=build(set,d);st.i=from;st.pre=from>0?['back']:null;st.mode=ttsOK()?'tts':'text';st.paused=false;st.calling=true;st.live=false;
+ mic();try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>st.wake=w).catch(()=>{})}catch(e){}
+ $b().innerHTML='<div class="rs-av ring">'+IC.rosary+'</div><p class="rs-name">Compagnon de prière</p><p class="rs-stat" id="rsStat">Appel en cours…</p>'
+  +'<p class="rs-small" style="margin-top:4px">'+RS_SETS[set].m[d][0]+'</p><div class="rs-spacer"></div>'
+  +'<button type="button" class="rs-hang" id="rsHang" aria-label="Raccrocher">'+IC.phone+'</button><p class="rs-small">Annuler</p>';
+ q('rsHang').onclick=()=>{st.calling=false;stopAll();history.back()};
+ ring(2,()=>{if(!st.calling)return;q('rsStat').textContent='Connecté';setTimeout(()=>{if(st.calling)connect()},600*SPD())});
+}
+function connect(){st.calling=false;st.live=true;st.t0=Date.now();st.pausedMs=0;st.lastBead=null;
+ $b().innerHTML='<div class="rs-top"><div class="rs-av">'+IC.rosary+'</div><div><b>Compagnon de prière</b><span id="rsTime">00:00</span></div></div>'
+  +'<div class="rs-beads" id="rsBeads">'+beadsSVG(st.dm)+'</div>'
+  +'<p class="rs-sec" id="rsSec"></p><p class="rs-mys" id="rsMys"></p><p class="rs-lab" id="rsLab"></p><div class="rs-cnt" id="rsCnt"><b id="rsCntN"></b><span>sur 10</span></div>'
+  +'<div class="rs-box rs-lead"><span class="rs-who"><i class="rs-wave"><b></b><b></b><b></b></i>Compagnon</span><div id="rsLeadT"></div></div>'
+  +'<div class="rs-box rs-you" id="rsYou"><span class="rs-who">Votre partie · à voix haute</span><p id="rsYouT"></p><div class="rs-mic" id="rsMic"><span class="rs-lv" id="rsLv"><b></b><b></b><b></b><b></b><b></b></span><em id="rsMicT">Je vous écoute…</em></div><div class="rs-pace"><i id="rsPace"></i></div></div>'
+  +'<p class="rs-hint" id="rsHint"></p>'
+  +'<div class="rs-ctl"><button type="button" id="rsPause"><span>'+IC.pause+'</span>Pause</button><button type="button" id="rsNext" class="nx"><span>'+IC.next+'</span>Suivant</button><button type="button" id="rsEnd" class="end"><span>'+IC.phone+'</span>Raccrocher</button></div>';
+ q('rsPause').onclick=()=>st.paused?resume():pause();
+ q('rsNext').onclick=()=>{if(st.paused){resume();return}st.from='next';run(st.i+1)};
+ q('rsEnd').onclick=()=>finish(false);
+ clearInterval(st.tim);st.tim=setInterval(()=>{const t=q('rsTime');if(t&&!st.paused)t.textContent=mmss(Date.now()-st.t0-st.pausedMs)},1000);
+ run(st.i);
+ setTimeout(()=>{if(st.live&&st.noMic)hint('Nous avançons à votre rythme. Touchez « Suivant » quand vous avez fini.')},1500*SPD());
+}
+function hint(t){const h=q('rsHint');if(h)h.textContent=t||''}
+function paint(s,anim){
+ q('rsSec').textContent=s.sec;q('rsMys').textContent=s.nm||'';q('rsMys').style.display=s.nm?'':'none';q('rsLab').textContent=s.lab;
+ const c=q('rsCnt');if(s.cnt){q('rsCntN').textContent=s.cnt;c.classList.add('on');if(anim){c.classList.remove('bump');c.style.visibility='hidden'}}else c.classList.remove('on');
+ q('rsLeadT').innerHTML=s.lead.map(k=>'<p>'+esc(clip(k))+'</p>').join('');
+ const y=q('rsYou');y.style.display=s.you?'':'none';q('rsYouT').textContent=s.you||'';
+ q('rsNext').classList.remove('pulse');hint('');
+ const prev=st.lastBead;st.lastBead=s.bead;
+ const done=()=>{beadsPaint(s.bead);if(s.cnt){c.style.visibility='';if(anim){void c.offsetWidth;c.classList.add('bump')}}};
+ if(anim&&prev&&prev!==s.bead)fly(st.from==='next'?q('rsNext').querySelector('span'):q('rsYou'),s.bead,done);else done();
+ st.from=null;
+}
+function fly(src,bead,cb){const tg=document.querySelector('#rsBeads [data-b="'+bead+'"]');
+ if(!src||!tg||!document.body.animate||src.offsetParent===null){cb();return}
+ const a=src.getBoundingClientRect(),b=tg.getBoundingClientRect();
+ const x0=a.left+a.width/2,y0=a.top+(src.id==='rsYou'?16:a.height/2),x1=b.left+b.width/2,y1=b.top+b.height/2,mx=(x0+x1)/2+(x1>x0?-70:70),my=Math.min(y0,y1)-30;
+ const P=t=>{const u=1-t;return [u*u*x0+2*u*t*mx+t*t*x1,u*u*y0+2*u*t*my+t*t*y1]};
+ const kf=[];for(let i=0;i<=12;i++){const t=i/12,p=P(t);kf.push({transform:'translate('+p[0]+'px,'+p[1]+'px) scale('+(1.3-.6*t)+')'})}
+ const D=Math.max(60,Math.round(800*Math.min(1,SPD()*50)));let ok=false;const sp=document.createElement('div');sp.className='rs-spark';document.body.appendChild(sp);
+ const end=()=>{if(ok)return;ok=true;sp.remove();tg.classList.remove('pop');void tg.getBoundingClientRect();tg.classList.add('pop');cb()};
+ sp.animate(kf,{duration:D,easing:'cubic-bezier(.45,0,.3,1)',fill:'forwards'}).onfinish=end;
+ [1,2,3].forEach(n=>{const tr=document.createElement('div');tr.className='rs-trail';document.body.appendChild(tr);tr.animate(kf.map((f,i)=>({transform:f.transform,opacity:i===12?0:.75-n*.18})),{duration:D,delay:n*55,fill:'forwards'}).onfinish=()=>tr.remove()});
+ setTimeout(end,D+400)}
+function phase(p){$o().setAttribute('data-ph',p)}
+function stopAudio(){try{if(ttsOK())speechSynthesis.cancel()}catch(e){}}
+function stopListen(){clearInterval(st.lt);clearTimeout(st.lt);st.lt=0;lv(0)}
+function stopAll(){st.tok++;stopAudio();stopListen();clearInterval(st.tim);try{if(st.stream)st.stream.getTracks().forEach(t=>t.stop())}catch(e){}st.stream=null;st.an=null;try{if(st.wake)st.wake.release()}catch(e){}st.wake=null}
+function run(i){const k=++st.tok;stopAudio();stopListen();
+ if(i>=st.steps.length){finish(true);return}
+ const anim=st.live&&st.lastBead!=null;st.i=i;const s=st.steps[i];paint(s,anim);phase('lead');
+ setSaved(i>1&&i<st.steps.length-2?{d:dkey(),i,set:st.set,dm:st.dm}:null);
+ const pre=st.pre||[];st.pre=null;
+ playList(pre.concat(s.lead),k,()=>{if(k!==st.tok)return;if(s.you){phase('you');setTimeout(()=>{if(k===st.tok)listen(s,k)},250*SPD())}else setTimeout(()=>{if(k===st.tok)run(i+1)},400*SPD())})}
+function playList(keys,k,cb){let j=0;const nx=()=>{if(k!==st.tok)return;if(j>=keys.length){cb();return}playClip(keys[j++],k,nx)};nx()}
+function playClip(key,k,cb){const text=clip(key);let done=false,sf=0;const fin=()=>{if(done)return;done=true;clearTimeout(sf);if(k===st.tok)cb()};
+ if(st.mode==='tts'){try{const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';const v=voice();if(v)u.voice=v;u.rate=.9;u.onend=fin;u.onerror=fin;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){st.mode='text'}
+  sf=setTimeout(fin,(words(text)*0.55+3)*1000*SPD());return}
+ sf=setTimeout(fin,(words(text)*0.36+0.8)*1000*SPD())}
+function lv(x){document.querySelectorAll('#rsLv b').forEach((el,i)=>el.style.height=Math.round(4+Math.min(1,x)*16*[.5,.8,1,.8,.5][i])+'px')}
+function listen(s,k){const w=words(s.you),exp=Math.max(.7,w*0.42),m=q('rsMic'),mt=q('rsMicT'),y=q('rsYou');
+ const next=()=>{stopListen();if(k!==st.tok)return;setTimeout(()=>{if(k===st.tok)run(st.i+1)},300*SPD())};
+ if(!st.an){m.classList.add('auto');mt.textContent='Dites votre partie · la suite vient toute seule';
+  const dur=(exp*1.2+1.6)*1000*SPD(),t0=Date.now(),bar=q('rsPace');
+  st.lt=setInterval(()=>{if(k!==st.tok)return;const p=(Date.now()-t0)/dur;if(bar)bar.style.width=Math.min(100,p*100)+'%';if(p>=1)next()},100);return}
+ m.classList.remove('auto');mt.textContent='Je vous écoute… dites votre partie à voix haute';
+ let t=0,fl=0,nf=0,spoke=0,sil=0,started=false,startAt=0,nudged=false;
+ const minSp=Math.max(.45,exp*.25),silNeed=w>25?1.7:w>3?1.2:.9,noSp=Math.min(25,Math.max(7,exp*1.5+5)),maxT=exp*2.4+6,dt=.06;
+ st.lt=setInterval(()=>{if(k!==st.tok||st.paused||!st.an)return;
+  st.an.getFloatTimeDomainData(st.buf);let sum=0;for(let j=0;j<st.buf.length;j++)sum+=st.buf[j]*st.buf[j];const rms=Math.sqrt(sum/st.buf.length);t+=dt;
+  if(t<.35){fl+=rms;nf++;return}
+  const thr=Math.max(.012,(nf?fl/nf:0)*2.2+.004);lv(rms/(thr*2.5));
+  if(rms>thr){spoke+=dt;sil=0;if(!started&&spoke>.2){started=true;startAt=t;mt.textContent='Je prie avec vous…';hint('')}}else if(started)sil+=dt;
+  if(started&&spoke>=minSp&&sil>=silNeed)return next();
+  if(started&&t-startAt>maxT)return next();
+  if(!started&&!nudged&&w>3&&t>noSp*.55){nudged=true;q('rsNext').classList.add('pulse');hint('Prenez votre temps. Dites votre partie, ou touchez « Suivant ».')}
+  if(!started&&t>noSp)return next();
+ },60)}
+function pause(){if(!st.live)return;st.paused=true;st.pAt=Date.now();st.tok++;stopAudio();stopListen();const b=q('rsPause');if(b)b.innerHTML='<span>'+IC.play+'</span>Reprendre';hint('En pause. Touchez « Reprendre » quand vous êtes prêt.')}
+function resume(){if(!st.live)return;st.paused=false;st.pausedMs+=Date.now()-(st.pAt||Date.now());const b=q('rsPause');if(b)b.innerHTML='<span>'+IC.pause+'</span>Pause';unlock();run(st.i)}
+function finish(complete,silent){const was=st.live,dur=st.t0?Date.now()-st.t0-(st.pausedMs||0):0;
+ st.live=false;st.calling=false;stopAll();$o().removeAttribute('data-ph');
+ if(complete){setSaved(null);S.rsN=(S.rsN||0)+1;markToday();save()}
+ if(silent||!was)return;const sv=saved();
+ $b().innerHTML='<button type="button" class="x" id="rsX" aria-label="Fermer">✕</button><div class="rs-av'+(complete?' done':'')+'">'+IC.rosary+'</div><p class="rs-kick">Appel terminé · '+mmss(dur)+'</p>'
+  +(complete?'<h2 class="rs-h">Vous avez prié une dizaine du chapelet</h2><p class="rs-p">Que la Vierge Marie vous garde, vous et votre famille, sous son manteau.</p><div class="rs-today"><span>Chapelets priés avec nous</span><b>'+S.rsN+'</b></div><button type="button" class="rs-call gold" id="rsDone">Amen</button>'
+   :(sv?'<h2 class="rs-h">Nous avons gardé votre place</h2><p class="rs-p">Rappelez aujourd’hui et nous reprendrons à :<br><b style="color:#fff3cf">'+where(sv)+'</b></p><button type="button" class="rs-call" id="rsAgain">'+IC.phone+' Reprendre maintenant</button><button type="button" class="rs-alt" id="rsDone">Plus tard</button>'
+       :'<h2 class="rs-h">Rappelez quand vous voulez</h2><p class="rs-p">Le chapelet vous attend, chaque jour.</p><button type="button" class="rs-call gold" id="rsDone">Fermer</button>'));
+ q('rsX').onclick=()=>history.back();q('rsDone').onclick=()=>history.back();const a=q('rsAgain');if(a)a.onclick=()=>call(sv.i,sv.set,sv.dm);$o().scrollTop=0}
+window.rsOpen=open;window.rsClose=close;window.__rs=st;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.live&&!st.paused)pause()});
+})();
+
+</script>
+</body>
+</html>
