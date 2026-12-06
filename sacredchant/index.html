@@ -4333,7 +4333,7 @@ setInterval(tickOffer, 1000);
    r: ["In the Prayer Circle you add the people you love: a photo (optional, it stays only on your phone), who they are and what to pray for. Every day you get a new prayer with their name, from Scripture. When God answers, tap \"God answered this prayer\" to keep it on your wall of answered prayers. Open it with Circle at the bottom, or the camera at the top."],
    a: ['circle'] },
   { id: 'sup_rosary', k: ['rosary', 'pray the rosary', 'rosary call', 'call the rosary', 'rosary together', 'hail mary', 'pray rosary', 'mysteries'],
-   r: ["You can pray the whole Rosary with us, out loud! On Home, tap \"Pray the Rosary together\" and then the green Call button. We say the first half of each prayer and you say the second half. It's free and takes about 5 minutes (one decade). You can also choose the full Rosary, about 20 minutes. If you stop in the middle we save your place for the day."] },
+   r: ["You can pray the Rosary with us, out loud! Tap the green phone button at the top of the screen (or ☰ More → Pray the Rosary together), then Call now. We say the first half of each prayer and you say the second half. A 5-minute call (one decade) uses 5 ✦, and the full Rosary (about 20 minutes) uses 10 ✦. If you stop in the middle, continuing the same day is free."] },
   { id: 'sup_tree', k: ['my tree', 'the tree', 'tree', 'leaves', 'new leaves', 'flowers on my tree', 'dew drop', 'dew drops', 'days in a row', 'streak', 'tree grow'],
    r: ["Your tree in the Prayer Circle grows with your prayers. Every day you pray for someone, new leaves grow. Every 5 days a flower opens, and after 21 days golden leaves appear. If you miss a day, don't worry: you have 2 dew drops each month that keep your days-in-a-row safe."],
    a: ['circle'] },
@@ -5076,7 +5076,7 @@ textarea.pc-in{min-height:96px;resize:vertical;font-size:17px;line-height:1.45}
 
 <div class="mm-ov" id="mmOv" role="dialog" aria-modal="true" aria-label="More"><div class="mm-sheet">
  <div class="mm-grab"></div><h3>More</h3>
- <button type="button" class="mm-item" id="mmRosary"><svg viewBox="0 0 24 24"><circle cx="9.00" cy="12.80" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="6.48" cy="9.94" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="6.18" cy="6.15" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="8.22" cy="2.94" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="11.79" cy="1.60" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="15.44" cy="2.69" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="17.71" cy="5.75" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="17.67" cy="9.55" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="15.36" cy="12.57" r="1.35" fill="#f7dc92" stroke="none"/><path d="M12 14.6v8M9.2 18h5.6" stroke-width="2"/></svg><span>Pray the Rosary together<small>A 5-minute call, out loud, with us · free</small></span><i>›</i></button>
+ <button type="button" class="mm-item" id="mmRosary"><svg viewBox="0 0 24 24"><circle cx="9.00" cy="12.80" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="6.48" cy="9.94" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="6.18" cy="6.15" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="8.22" cy="2.94" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="11.79" cy="1.60" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="15.44" cy="2.69" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="17.71" cy="5.75" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="17.67" cy="9.55" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="15.36" cy="12.57" r="1.35" fill="#f7dc92" stroke="none"/><path d="M12 14.6v8M9.2 18h5.6" stroke-width="2"/></svg><span>Pray the Rosary together<small>A 5-minute call, out loud, with us</small></span><i>›</i></button>
  <button type="button" class="mm-item" data-mm="store"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 01-1.5 1.3H7.7a1.5 1.5 0 01-1.5-1.3z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg><span>Store<small>Special prayer programs</small></span><i>›</i></button>
  <button type="button" class="mm-item" data-mm="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-4.5 3.1-7 7.5-7s7.5 2.5 7.5 7"/></svg><span>Profile<small>Your account, text size and progress</small></span><i>›</i></button>
  <button type="button" class="mm-close" id="mmClose">Close</button>
@@ -5929,6 +5929,11 @@ function beadsPaint(cur){
 /* ---------- estado ---------- */
 const st={short:true,dm:0,i:0,steps:[],set:'joy',mode:'file',tok:0,paused:false,live:false,calling:false,t0:0,tim:0,lt:0,stream:null,ctx:null,an:null,buf:null,wake:null,pre:null,noMic:false};
 const SPD=()=>window.__rsSpeed||1;
+const COST_SHORT=5,COST_FULL=10; // ✦ por ligação (continuar no mesmo dia é grátis)
+function pay(n,fn){unlock();if(typeof spend!=='function'){fn();return}
+ /* esconde a tela do terço para o aviso de saldo/login aparecer por cima; volta se pagar */
+ const o=document.getElementById('rsOv');o.classList.remove('on');document.body.classList.remove('nos');
+ spend(n,()=>{o.classList.add('on');document.body.classList.add('nos');fn()})}
 const au=new Audio();au.preload='auto';
 const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 const $o=()=>document.getElementById('rsOv'),$b=()=>document.getElementById('rsBody'),q=id=>document.getElementById(id);
@@ -5948,17 +5953,17 @@ function open(){
  st.set=set;
  $b().innerHTML='<button type="button" class="rs-x" id="rsX" aria-label="Close">✕</button>'
   +'<div class="rs-av">'+IC.rosary+'</div>'
-  +'<p class="rs-kick">Holy Rosary · free</p><h2 class="rs-h">Pray the Rosary together</h2>'
+  +'<p class="rs-kick">Holy Rosary · live</p><h2 class="rs-h">Pray the Rosary together</h2>'
   +'<p class="rs-p">Call now. We begin each prayer, and you complete it out loud, just like praying with a friend.</p>'
   +'<div class="rs-today"><span>Today · '+ORD[dayMys()]+' '+SETS[set].name+' Mystery</span><b>'+SETS[set].m[dayMys()][0]+'</b></div>'
   +'<ol class="rs-how"><li>Tap the green button to call.</li><li>Listen to the first half of each prayer.</li><li>Say the second half out loud. We wait for you.</li></ol>'
   +'<div class="rs-note">'+IC.lock+'<span><b>Nothing is recorded.</b> Your phone will ask to use the microphone. We use it only to know when you finished your part. Your voice never leaves your phone.</span></div>'
-  +(sv?'<button type="button" class="rs-call" id="rsResume">'+IC.phone+' Continue where I stopped</button><p class="rs-small">'+where(sv)+'</p><button type="button" class="rs-alt" id="rsCall">Start from the beginning</button>'
-      :'<button type="button" class="rs-call" id="rsCall">'+IC.phone+' Call now</button>')
+  +(sv?'<button type="button" class="rs-call" id="rsResume">'+IC.phone+' Continue where I stopped</button><p class="rs-small">'+where(sv)+'</p><button type="button" class="rs-alt" id="rsCall">Start from the beginning · '+COST_SHORT+' ✦</button>'
+      :'<button type="button" class="rs-call" id="rsCall">'+IC.phone+' Call now · '+COST_SHORT+' ✦</button>')
   +'<p class="rs-small">About 5 minutes · one decade · turn up your volume</p>'
-  +'<button type="button" class="rs-alt" id="rsFull" style="margin-top:16px;font-size:15.5px;min-height:46px">Pray the full Rosary instead (20 min)</button>';
+  +'<button type="button" class="rs-alt" id="rsFull" style="margin-top:16px;font-size:15.5px;min-height:46px">Pray the full Rosary instead (20 min) · '+COST_FULL+' ✦</button>';
  q('rsX').onclick=close;
- q('rsCall').onclick=()=>call(0,set,true);q('rsFull').onclick=()=>call(0,set,false);
+ q('rsCall').onclick=()=>pay(COST_SHORT,()=>call(0,set,true));q('rsFull').onclick=()=>pay(COST_FULL,()=>call(0,set,false));
  if(sv)q('rsResume').onclick=()=>call(sv.i,sv.set,!!sv.sh,sv.dm);
  $o().classList.add('on');$o().removeAttribute('data-ph');$o().classList.remove('paused');document.body.classList.add('nos');$o().scrollTop=0;
  try{history.pushState({rs:1},'')}catch(e){}
