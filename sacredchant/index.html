@@ -1025,7 +1025,6 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
   <p class="sh sh-new">✦ Recently added</p><p>Brand-new prayer modules, just added for you.</p>
   <div class="tiles" id="tNew"></div>
   <button type="button" class="ba-banner" id="baBanner"><div class="ba-ban-art"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><g fill="none" stroke="#D4AF37" stroke-width="1.4"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="40"/><circle cx="60" cy="60" r="28"/></g><path d="M60 24 72 56 106 56 78 76 88 108 60 88 32 108 42 76 14 56 48 56Z" fill="#D4AF37" opacity=".5"/></svg></div><div class="ba-ban-txt"><span class="ba-kicker">Your prayer plan</span><b>Blessings Accelerator</b><span class="ba-sub">See which prayer to pray, and when</span></div><span class="ba-go">✦</span></button>
-  <button type="button" class="more-banner" id="moreBtn"><span class="more-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v7H4zM13 14h7v7h-7z"/></svg></span><span class="more-txt"><b>More in Sacred Chant</b><span>Daily reward, Bible quiz, giveaway &amp; novena</span></span><span class="more-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
   <p class="sh">Support &amp; blessings</p><p>Start here, request a prayer, or reach our team.</p>
   <div class="tiles" id="tSup"></div>
   <button type="button" class="mark-card" data-mod="mark" aria-label="Open chat with Mark"><img src="https://i.postimg.cc/8kFQyKv5/bubblen6oy3a5sh6q.avif" alt="Mark" width="88" height="88" loading="lazy"><span class="mark-copy"><strong>Talk with Mark</strong><span>Your spiritual companion for prayer, reflection, and encouragement.</span><span class="mark-free">3 CREDITS / MESSAGE</span></span></button>
@@ -1074,7 +1073,7 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
  </section>
 
  <section class="screen" id="s-more"><button class="back" data-back>← Back</button>
-  <h2 class="h" style="margin:4px 0 2px">More</h2>
+  <h2 class="h" style="margin:4px 0 2px">Daily blessings</h2>
   <p class="lab" style="font-weight:500;margin:0 0 14px">Daily reward, challenge and blessings.</p>
   <div class="streak-card" id="streakCard">
    <span class="streak-flame" aria-hidden="true">🔥</span>
@@ -5077,6 +5076,7 @@ textarea.pc-in{min-height:96px;resize:vertical;font-size:17px;line-height:1.45}
 <div class="mm-ov" id="mmOv" role="dialog" aria-modal="true" aria-label="More"><div class="mm-sheet">
  <div class="mm-grab"></div><h3>More</h3>
  <button type="button" class="mm-item" id="mmRosary"><svg viewBox="0 0 24 24"><circle cx="9.00" cy="12.80" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="6.48" cy="9.94" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="6.18" cy="6.15" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="8.22" cy="2.94" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="11.79" cy="1.60" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="15.44" cy="2.69" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="17.71" cy="5.75" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="17.67" cy="9.55" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="15.36" cy="12.57" r="1.35" fill="#f7dc92" stroke="none"/><path d="M12 14.6v8M9.2 18h5.6" stroke-width="2"/></svg><span>Pray the Rosary together<small>A 5-minute call, out loud, with us</small></span><i>›</i></button>
+ <button type="button" class="mm-item" id="mmDaily"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.6"/><path d="M3 9h18M12 9v11M12 9c-1.6-3.6-6-4.2-6-1.6 0 1.4 2.4 1.6 6 1.6zM12 9c1.6-3.6 6-4.2 6-1.6 0 1.4-2.4 1.6-6 1.6z"/></svg><span>Daily blessings<small>Daily reward, Bible quiz, giveaway &amp; novena</small></span><i>›</i></button>
  <button type="button" class="mm-item" data-mm="store"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 01-1.5 1.3H7.7a1.5 1.5 0 01-1.5-1.3z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg><span>Store<small>Special prayer programs</small></span><i>›</i></button>
  <button type="button" class="mm-item" data-mm="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-4.5 3.1-7 7.5-7s7.5 2.5 7.5 7"/></svg><span>Profile<small>Your account, text size and progress</small></span><i>›</i></button>
  <button type="button" class="mm-close" id="mmClose">Close</button>
@@ -5685,10 +5685,11 @@ function mmOpen(){$('#mmOv').classList.add('on');document.body.classList.add('mm
 function mmClose(){$('#mmOv').classList.remove('on');document.body.classList.remove('mm-open')}
 $('#tabMenu').onclick=e=>{e.stopPropagation();mmOpen()};
 $('#mmClose').onclick=mmClose;
+try{$('#mmDaily').onclick=()=>{mmClose();go('more');try{scrollTo(0,0)}catch(e){}}}catch(e){}
 $('#mmOv').addEventListener('click',e=>{if(e.target===$('#mmOv'))mmClose()});
 document.querySelectorAll('[data-mm]').forEach(el=>el.onclick=()=>{mmClose();try{access(el.dataset.mm)}catch(x){go(el.dataset.mm)}});
 const __goOrig=go;
-go=function(t){__goOrig(t);try{const m=$('#tabMenu');if(m)m.classList.toggle('on',t==='store'||t==='me')}catch(e){}try{mmClose()}catch(e){}if(t==='circle'){try{pcRender()}catch(e){}}if(t==='home'){try{pcHome()}catch(e){}}if(t!=='circle'){try{if($('#pcView').classList.contains('on'))closeView()}catch(e){}}};
+go=function(t){__goOrig(t);try{const m=$('#tabMenu');if(m)m.classList.toggle('on',t==='store'||t==='me'||t==='more')}catch(e){}try{mmClose()}catch(e){}if(t==='circle'){try{pcRender()}catch(e){}}if(t==='home'){try{pcHome()}catch(e){}}if(t!=='circle'){try{if($('#pcView').classList.contains('on'))closeView()}catch(e){}}};
 window.addEventListener('popstate',()=>{try{if($('#pcView').classList.contains('on'))closeView();else if($('#pcAdd').classList.contains('on'))closeAdd()}catch(e){}});
 try{pcHome();pcBadge()}catch(e){}
 setInterval(()=>{try{pcBadge();pcHome()}catch(e){}},60000);
