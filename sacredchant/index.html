@@ -1027,7 +1027,7 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
   <button type="button" class="ba-banner" id="baBanner"><div class="ba-ban-art"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><g fill="none" stroke="#D4AF37" stroke-width="1.4"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="40"/><circle cx="60" cy="60" r="28"/></g><path d="M60 24 72 56 106 56 78 76 88 108 60 88 32 108 42 76 14 56 48 56Z" fill="#D4AF37" opacity=".5"/></svg></div><div class="ba-ban-txt"><span class="ba-kicker">Your prayer plan</span><b>Blessings Accelerator</b><span class="ba-sub">See which prayer to pray, and when</span></div><span class="ba-go">✦</span></button>
   <p class="sh">Support &amp; blessings</p><p>Start here, request a prayer, or reach our team.</p>
   <div class="tiles" id="tSup"></div>
-  <button type="button" class="mark-card" data-mod="mark" aria-label="Open chat with Mark"><img src="img/bubblen6oy3a5sh6q.avif" data-alt="https://i.postimg.cc/8kFQyKv5/bubblen6oy3a5sh6q.avif" onerror="if(!this.dataset.tried){this.dataset.tried=1;this.src=this.dataset.alt}else{this.onerror=null;this.style.visibility='hidden'}" alt="Mark" width="88" height="88" loading="lazy"><span class="mark-copy"><strong>Talk with Mark</strong><span>Your spiritual companion for prayer, reflection, and encouragement.</span><span class="mark-free">3 CREDITS / MESSAGE</span></span></button>
+  <button type="button" class="mark-card" data-mod="mark" aria-label="Open chat with Mark"><img src="https://i.postimg.cc/8kFQyKv5/bubblen6oy3a5sh6q.avif" alt="Mark" width="88" height="88" loading="lazy"><span class="mark-copy"><strong>Talk with Mark</strong><span>Your spiritual companion for prayer, reflection, and encouragement.</span><span class="mark-free">3 CREDITS / MESSAGE</span></span></button>
   <p class="sh">My products</p><p>The programs you have purchased.</p>
   <div class="tiles" id="tPrd"></div>
   <p class="sh">Exclusive bonuses</p><p>Extra gifts for members.</p>
@@ -1106,7 +1106,7 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
   <button class="mark-x" type="button" data-mark-back aria-label="Close chat">✕</button>
   <div class="mark-chat" role="region" aria-label="Chat with Mark">
    <div class="mark-chat-head">
-    <img src="img/bubblen6oy3a5sh6q.avif" data-alt="https://i.postimg.cc/8kFQyKv5/bubblen6oy3a5sh6q.avif" onerror="if(!this.dataset.tried){this.dataset.tried=1;this.src=this.dataset.alt}else{this.onerror=null;this.style.visibility='hidden'}" alt="Mark" width="48" height="48">
+    <img src="https://i.postimg.cc/8kFQyKv5/bubblen6oy3a5sh6q.avif" alt="Mark" width="48" height="48">
     <div><strong>Mark</strong><small><span class="mark-online"></span>Spiritual companion · 3 credits (✦) per message</small></div>
    </div>
    <div class="mark-messages" id="markMessages" aria-live="polite" aria-label="Conversation with Mark"></div>
@@ -2915,17 +2915,7 @@ const FAQ=`<h2 class="h" style="font-size:20px">Good to know</h2>
 <h3>3. How do I start listening to the prayers?</h3><p>We suggest one guided prayer a day, ideally first thing in the morning. Follow each prayer at your own pace.</p>
 <h3>4. Is this a subscription?</h3><p>Using the app is <b>free</b> — you are on the free plan. You received <b>60 Light Tokens at no cost</b>, and nothing is billed automatically. The optional plans (Essential, Blessed and Sacred Premium) are <b>monthly subscriptions</b>: you are only charged if you choose one, it renews each month, and you can <b>cancel anytime</b> through the support chat.</p>
 <p style="margin:16px 0 8px">Need help? Our support team is here for you.</p><p><button type="button" class="btn" data-open-support>Contact support</button></p>`;
-/* ===== IMAGENS: 1º tenta a pasta img/ do seu site; se não existir, o postimg; se os dois falharem, desenha uma capa com o título ===== */
-const IMG_DIR='img/';
-function imgLocal(u){return (u&&/i\.postimg\.cc\//.test(u))?IMG_DIR+u.split('/').pop():u}
-function imgCover(label){let hsh=0;for(const c of String(label))hsh=(hsh*31+c.charCodeAt(0))|0;const pal=[['#1d2a66','#5a86e6'],['#3a1f5c','#7b3f8f'],['#3b1d10','#b8642a'],['#0f2d2a','#2a7a68'],['#3d0f1e','#9c2f4a'],['#0d1a3e','#2c4f8f']][Math.abs(hsh)%6];
- const w=String(label||'').split(' '),L=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>14){L.push(c.trim());c=x}else c+=' '+x});if(c.trim())L.push(c.trim());const ls=L.slice(0,4);
- const e=s=>s.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
- const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+pal[0]+'"/><stop offset="1" stop-color="'+pal[1]+'"/></linearGradient><radialGradient id="r" cx="50%" cy="34%" r="40%"><stop offset="0" stop-color="#fff3cf" stop-opacity=".55"/><stop offset="1" stop-color="#e0ad3e" stop-opacity="0"/></radialGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="130" r="140" fill="url(#r)"/><g fill="none" stroke="#f7dc92" stroke-width="5" stroke-linecap="round"><path d="M200 70v100M166 104h68"/></g>'
-  +ls.map((l,k)=>'<text x="200" y="'+(268+k*40-(ls.length-1)*16)+'" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#fff3cf">'+e(l)+'</text>').join('')+'</svg>';
- return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
-window.imgFail=function(el){if(!el)return;if(el.dataset.alt&&!el.dataset.tried){el.dataset.tried=1;el.src=el.dataset.alt;return}el.onerror=null;if(el.dataset.mark){el.style.visibility='hidden';return}el.src=imgCover(el.alt);try{el.parentNode.classList.add('ld')}catch(e){}};
-const tile=(attr,src,label,cost,lock,dim)=>`<button class="tile${dim?' dim':''}" ${attr} aria-label="${label}">${cost?'<span class="cs">'+cost+' ✦</span>':''}<img src="${imgLocal(src)}"${imgLocal(src)!==src?' data-alt="'+src+'"':''} alt="${label}" loading="lazy" decoding="async" width="400" height="400" onload="this.parentNode.classList.add('ld')" onerror="imgFail(this)">${lock||''}</button>`;
+const tile=(attr,src,label,cost,lock,dim)=>`<button class="tile${dim?' dim':''}" ${attr} aria-label="${label}">${cost?'<span class="cs">'+cost+' ✦</span>':''}<img src="${src}" alt="${label}" loading="lazy" decoding="async" width="400" height="400" onload="this.parentNode.classList.add('ld')" onerror="this.parentNode.classList.add('ld')">${lock||''}</button>`;
 const prayOK=()=>!!(S.prayUnlocked||S.prayDone);
 const prayerSub=()=>!!S.prayerSub;   /* comprou o upsell 5 (717097) — assinatura "Prayer for you" */
 function prayOpen(){
