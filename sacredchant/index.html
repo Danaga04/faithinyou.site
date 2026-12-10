@@ -1022,6 +1022,7 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
    <p class="lab"><span id="greet">Tonight</span>, <b id="uname">Guest</b></p>
    <p style="margin-top:16px"><button class="btn gold" id="offer">✦ Get 10 free credits</button></p>
   </div>
+  <div id="sjHome" class="sj-home"></div>
   <p class="sh sh-new">✦ Recently added</p><p>Brand-new prayer modules, just added for you.</p>
   <div class="tiles" id="tNew"></div>
   <button type="button" class="ba-banner" id="baBanner"><div class="ba-ban-art"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><g fill="none" stroke="#D4AF37" stroke-width="1.4"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="40"/><circle cx="60" cy="60" r="28"/></g><path d="M60 24 72 56 106 56 78 76 88 108 60 88 32 108 42 76 14 56 48 56Z" fill="#D4AF37" opacity=".5"/></svg></div><div class="ba-ban-txt"><span class="ba-kicker">Your prayer plan</span><b>Blessings Accelerator</b><span class="ba-sub">See which prayer to pray, and when</span></div><span class="ba-go">✦</span></button>
@@ -5220,7 +5221,10 @@ function prayedToday(p){return !!(p.prayed&&p.prayed[dayKey()])}
 function daysPrayed(p){return p.prayed?Object.keys(p.prayed).length:0}
 function active(){return st().people.filter(p=>!p.answered)}
 function answered(){return st().people.filter(p=>p.answered)}
-function pcPro(){return premiumOK()||!!circleUntil()||!premGated()||(typeof prayerSub==='function'&&prayerSub())} /* contas criadas ANTES do corte têm o Circle grátis, pra sempre */
+/* CIRCLE_OPEN: true = Prayer Circle liberado para TODOS (dez/2026).
+   Quando for cobrar assinatura pequena do Circle, troque para false: volta a exigir premium/circleUntil/prayerSub. */
+const CIRCLE_OPEN=true;
+function pcPro(){return CIRCLE_OPEN||premiumOK()||!!circleUntil()||!premGated()||(typeof prayerSub==='function'&&prayerSub())} /* contas criadas ANTES do corte têm o Circle grátis, pra sempre */
 function pcLocked(p){return !pcPro()&&!!p&&dayKey(new Date(p.created||Date.now()))!==dayKey()}
 function saveAll(){try{save()}catch(e){}pcSync();pcBadge();try{pcHome()}catch(e){}}
 function pcSync(){try{if(!(typeof loggedIn==='function'&&loggedIn())||!sbClient)return;const c=st();const slim={slots:Number(c.slots)||0,days:c.days||{},grewAt:c.grewAt||'',people:c.people.map(p=>({id:p.id,name:p.name,rel:p.rel,need:p.need,note:p.note,created:p.created,prayed:p.prayed,answered:p.answered})),total:c.total||0};sbClient.auth.updateUser({data:{sc_circle:slim}}).catch(()=>{})}catch(e){}}
@@ -6438,10 +6442,939 @@ function edit(id){
   D.mine=D.mine.filter(x=>x.id!==id);D.fav=D.fav.filter(x=>x!==id);saveD();stack.pop();history.go(-2)};
 }
 /* ---------- abrir/fechar e botão voltar ---------- */
-function open(){stack=[];applyFs();ov().classList.add('on');document.body.classList.add('nos');show('home')}
+function open(id){stack=[];applyFs();ov().classList.add('on');document.body.classList.add('nos');if(typeof id==='string'&&find(id))show('reader',id);else show('home')}
 function close(){ov().classList.remove('on');document.body.classList.remove('nos');stack=[]}
 window.addEventListener('popstate',()=>{if(!ov().classList.contains('on'))return;stack.pop();if(!stack.length){close();return}const t=stack[stack.length-1];show(t[0],t[1],false)});
 window.openPrayerLibrary=open;window.__pl={D,ALL};
+})();
+</script>
+
+<script>
+/* =====================================================================
+   REGISTRO DE EVENTOS (comportamento do cliente) → Supabase, tabela public.app_events
+   O app só GRAVA. Para ver: Supabase → SQL Editor → select * from analytics.<relatório>;
+   Nada de e-mail, nome ou texto digitado é enviado. Só o que a pessoa abriu e tocou.
+   ===================================================================== */
+(function(){
+const URL_=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yspbhzwpcvjaeolvrptk.supabase.co')+'/rest/v1/app_events';
+const KEY_=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
+const VER='2026-12-10';
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+let anon='';try{anon=localStorage.getItem('scAnon')||'';if(!anon){anon='a_'+rid();localStorage.setItem('scAnon',anon)}}catch(e){anon='a_'+rid()}
+const sess='s_'+rid();
+let Q=[],timer=null,token=null;
+function scr(){try{const s=document.querySelector('.screen.on');return s?s.id.replace(/^s-/,''):''}catch(e){return ''}}
+function track(name,props){
+ try{
+  if(/[?&]notrack/.test(location.search))return;
+  Q.push({anon_id:anon,session_id:sess,name:String(name).slice(0,60),screen:scr(),props:props||{},app_version:VER});
+  if(Q.length>=20)flush();else if(!timer)timer=setTimeout(flush,8000);
+ }catch(e){}
+}
+async function getTok(){
+ try{if(typeof sbClient!=='undefined'&&sbClient){const r=await sbClient.auth.getSession();token=r&&r.data&&r.data.session?r.data.session.access_token:null}}catch(e){token=null}
+ return token;
+}
+async function send(rows,useTok,keep){
+ const h={'apikey':KEY_,'Content-Type':'application/json','Prefer':'return=minimal'};
+ if(useTok&&token)h.Authorization='Bearer '+token;
+ return fetch(URL_,{method:'POST',headers:h,body:JSON.stringify(rows),keepalive:!!keep});
+}
+async function flush(keep){
+ clearTimeout(timer);timer=null;if(!Q.length||!KEY_)return;
+ const rows=Q.splice(0,Q.length);
+ try{
+  if(!keep)await getTok();
+  let r=await send(rows,true,keep);
+  if(!keep&&r&&r.status===401&&token){r=await send(rows,false,false)}
+ }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush(true)});
+window.addEventListener('pagehide',()=>flush(true));
+window.scTrack=track;
+
+/* --- abertura do app --- */
+let utm={};try{const q=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','src'].forEach(k=>{if(q.get(k))utm[k]=q.get(k)})}catch(e){}
+track('app_open',Object.assign({standalone:!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||!!navigator.standalone,w:innerWidth,lang:navigator.language||'',logged:!!(typeof S!=='undefined'&&S&&S.email)},utm));
+
+/* --- telas (embrulha go) --- */
+function wrap(name,fn){try{const orig=window[name];if(typeof orig!=='function'||orig.__tr)return;const w=function(){try{fn.apply(null,arguments)}catch(e){}return orig.apply(this,arguments)};w.__tr=1;window[name]=w}catch(e){}}
+let lastScr='';
+wrap('go',t=>{if(t&&t!==lastScr){lastScr=t;track('screen',{what:t})}});
+wrap('openBuy',()=>track('offer_view',{what:'tokens'}));
+wrap('openPremium',src=>track('offer_view',{what:'premium',from:String(src||'')}));
+wrap('openStoreItem',id=>track('open',{what:'store:'+id}));
+wrap('openRosary',()=>track('open',{what:'rosary'}));
+wrap('openPrayerLibrary',id=>track('open',{what:'library'+(id?':'+id:'')}));
+wrap('openSupportPanel',()=>track('open',{what:'support'}));
+
+/* --- toques em botões (só id/rótulo curto, nunca texto digitado) --- */
+document.addEventListener('click',ev=>{
+ try{
+  const b=ev.target.closest&&ev.target.closest('button,a,[role=button],.tile,[data-mod],[data-mm]');if(!b)return;
+  const label=(b.id||b.dataset.mod||b.dataset.mm||b.dataset.t||b.dataset.sj||b.dataset.sjf||b.dataset.pr||b.dataset.sec||(b.getAttribute('aria-label')||'')||(b.textContent||'').trim().replace(/\s+/g,' ')).slice(0,48);
+  const href=b.getAttribute&&b.getAttribute('href')||'';
+  const plan=b.closest('.plan');
+  if(/checkout-ds24|digistore/i.test(href)||plan||/^(premGo|dw1Go|hBuy|buyGo)/.test(b.id||'')){track('checkout_click',{what:(plan&&plan.querySelector('h3')?plan.querySelector('h3').textContent:'')||label});return}
+  track('tap',{what:label});
+ }catch(e){}
+},true);
+
+/* --- erros do app (ajuda a achar bugs que o cliente não reporta) --- */
+let errN=0;window.addEventListener('error',e=>{if(errN++<5)track('js_error',{what:String(e.message||'').slice(0,120),src:String(e.filename||'').split('/').pop()+':'+e.lineno})});
+})();
+</script>
+
+<style>
+/* ===== SEASONAL JOURNEYS (Advento, Natal, Quaresma, Páscoa…) — aparecem só nas datas certas ===== */
+.sj-home{display:grid;gap:12px;margin:18px 0 4px}
+.sj-home:empty{display:none}
+.sj-card{position:relative;display:block;width:100%;text-align:left;border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:18px 18px 16px;color:#fff;font:inherit;cursor:pointer;overflow:hidden;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.sj-card::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,200,.35),transparent 70%);pointer-events:none}
+.sj-k{display:block;font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.92}
+.sj-card b{display:block;margin:6px 0 4px;font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;line-height:1.12;font-weight:700;color:#fff8e2;padding-right:44px}
+.sj-s{display:block;font-size:15.5px;line-height:1.4;opacity:.95}
+.sj-prog{display:block;height:7px;margin-top:12px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}
+.sj-prog i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#fff3c4,#ffd36b)}
+.sj-emo{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);font-size:21px}
+.sj-ok{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.2);font-size:14px;font-weight:800}
+.sj-card.feast{padding:14px 16px}
+.sj-card.feast b{font-size:23px}
+.sj-ov{position:fixed;inset:0;z-index:9970;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#0f1838 0%,#0b1230 100%);color:var(--ink);--sk:1}
+.sj-ov.on{display:block}
+.sj-ov.fs-l{--sk:1.15}.sj-ov.fs-x{--sk:1.32}
+.sj-wrap{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 48px)}
+.sj-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;margin:0 -16px 6px;padding:10px 16px;background:rgba(11,18,48,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid rgba(160,185,245,.14)}
+.sj-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 6px;border:0;background:none;color:var(--acc,#8db2ff);font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.sj-back svg{width:22px;height:22px}
+.sj-bar h2{flex:1;margin:0;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.sj-sizes{display:flex;gap:6px}
+.sj-ibtn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:inherit;font-weight:800}
+.sj-hero{margin:6px 0 16px;padding:22px 20px;border-radius:24px;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;text-align:center}
+.sj-hero .sj-emo2{font-size:36px;line-height:1}
+.sj-hero h1{margin:8px 0 4px;font-family:'Cormorant Garamond',Georgia,serif;font-size:calc(34px*var(--sk));line-height:1.1;color:#fff8e2}
+.sj-hero p{margin:0;font-size:calc(16.5px*var(--sk));line-height:1.45;opacity:.95}
+.sj-stats{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.sj-stats span{padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.18);font-size:14.5px;font-weight:800}
+.sj-today{display:block;width:100%;margin:0 0 8px;padding:18px;border-radius:20px;border:2px solid var(--gold);background:rgba(224,173,62,.1);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.sj-today small{display:block;font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.sj-today b{display:block;margin:6px 0 4px;font-family:'Cormorant Garamond',Georgia,serif;font-size:calc(26px*var(--sk));line-height:1.15;color:#fff3cf}
+.sj-today span{display:block;color:var(--mute);font-size:calc(15.5px*var(--sk))}
+.sj-today em{display:inline-block;margin-top:12px;padding:12px 18px;border-radius:99px;font-style:normal;font-weight:800;color:#3b2a05;background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.sj-sh{margin:22px 4px 8px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.sj-list{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.sj-row{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 14px;border:0;border-bottom:1px solid rgba(160,185,245,.14);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.sj-row:last-child{border-bottom:0}
+.sj-row[disabled]{cursor:default;opacity:.5}
+.sj-row.is-today{background:rgba(224,173,62,.1)}
+.sj-n{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;border:1.5px solid var(--line);color:var(--mute)}
+.sj-row.done .sj-n{background:linear-gradient(135deg,var(--gold2),var(--gold));border:0;color:#3b2a05}
+.sj-row.is-today .sj-n{border-color:var(--gold);color:var(--gold2)}
+.sj-tx{flex:1;min-width:0}
+.sj-tx b{display:block;font-size:calc(17.5px*var(--sk));font-weight:800;line-height:1.25}
+.sj-tx span{display:block;margin-top:2px;font-size:calc(14px*var(--sk));color:var(--mute)}
+.sj-tag{flex:none;font-size:13px;font-weight:800;color:var(--gold2)}
+.sj-rd .sj-kick{display:block;margin-top:6px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.sj-rd h1{margin:6px 0 14px;font-family:'Cormorant Garamond',Georgia,serif;font-size:calc(34px*var(--sk));line-height:1.12;color:#fff3cf}
+.sj-verse{margin:0 0 20px;padding:18px 18px 16px;border-radius:18px;background:rgba(224,173,62,.1);border-left:4px solid var(--gold)}
+.sj-verse p{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:calc(23px*var(--sk));line-height:1.45;color:#fff3cf}
+.sj-verse cite{display:block;margin-top:8px;font-style:normal;font-weight:800;font-size:calc(15px*var(--sk));color:var(--gold2)}
+.sj-rd>p{margin:0 0 18px;font-size:calc(20px*var(--sk));line-height:1.62;color:#eef3ff}
+.sj-rd h3{margin:24px 0 8px;font-size:calc(14.5px*var(--sk));font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.sj-pray{margin:0 0 18px;font-size:calc(20.5px*var(--sk));line-height:1.6;font-weight:600;color:#fff}
+.sj-step{margin:8px 0 0;padding:16px 18px;border-radius:18px;border:1px dashed rgba(224,173,62,.6);font-size:calc(18px*var(--sk));line-height:1.5}
+.sj-step b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.sj-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:24px 0 8px}
+.sj-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font:inherit;font-size:17px;font-weight:800;cursor:pointer;text-align:center}
+.sj-btn.gold{border:0;color:#3b2a05;background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.sj-btn.full{grid-column:1/-1}
+.sj-burst{position:fixed;inset:0;pointer-events:none;z-index:9999}
+.sj-burst span{position:absolute;font-size:22px;color:#f7dc92;animation:sjUp 1.6s ease-out forwards}
+@keyframes sjUp{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-220px) scale(1.2)}}
+</style>
+<section class="sj-ov" id="sjOv" role="dialog" aria-modal="true" aria-label="Seasonal prayer journey"><div class="sj-wrap" id="sjBody"></div></section>
+<script>
+/* =====================================================================
+   SEASONAL JOURNEYS — jornadas do calendário cristão.
+   Tudo é calculado por código (Páscoa, Advento, Ação de Graças…), todo ano, sem ninguém mexer.
+   Cada jornada aparece na Home e no ☰ More SÓ nos dias dela, e some depois.
+   Testar uma data:  ...index.html?scdate=2027-02-10   (para voltar ao normal: ?scdate=off)
+   ===================================================================== */
+(function(){
+/* ADVENT JOURNEY — conteúdo por DATA (dez 1–24) + até 4 dias de novembro antes de 1º de dezembro.
+   v:[texto KJV, referência] · r: reflexão · p: oração · a: pequeno passo do dia */
+const SJ_ADVENT_PRE=[
+ {t:'Watch and Pray',v:['Take ye heed, watch and pray: for ye know not when the time is.','Mark 13:33'],
+  r:'Advent begins quietly, like the first light before sunrise. Jesus does not ask us to be afraid of His coming. He asks us to be awake. To watch is to notice where God is already at work: in a kind word, in a phone call from family, in a morning when the pain is a little lighter. These four weeks are a gift. Let us not let them slip by unnoticed.',
+  p:'Lord Jesus, wake up my heart. In these days before Christmas, help me to watch for You, to pray to You, and to be ready to welcome You. Amen.',
+  a:'Choose one quiet moment each day this Advent, the same time if you can, for your prayer with this journey.'},
+ {t:'The Night Is Far Spent',v:['The night is far spent, the day is at hand: let us therefore cast off the works of darkness, and let us put on the armour of light.','Romans 13:12'],
+  r:'There are seasons of life that feel like a long night: illness, loneliness, worry about our children, grief that does not leave. Saint Paul says something wonderful: the night is far spent. It is almost over. The day is coming. Whatever darkness you carry tonight, it does not have the last word. Christ, the Morning Star, is on His way.',
+  p:'Father, some nights feel so long. Clothe me in Your light. Help me to lay down what is heavy and dark, and to trust that Your morning is near. Amen.',
+  a:'Before bed tonight, name one thing that weighs on you, and say: “Lord, I give this to You.”'},
+ {t:'My Soul Doth Wait',v:['I wait for the LORD, my soul doth wait, and in his word do I hope.','Psalm 130:5'],
+  r:'Waiting is hard at any age. We wait for test results, for a letter, for a visit, for an answer to prayer. The psalmist teaches us that waiting for God is not empty time. It is a kind of prayer in itself. Every day you keep hoping, you are telling God, “I still trust You.” He sees that faithful waiting, and He treasures it.',
+  p:'Lord, I am waiting on You for so many things. Turn my waiting into hope, and my hope into peace. I trust Your timing more than my own. Amen.',
+  a:'Write down one prayer you are still waiting on. Keep it in your Bible until Christmas.'},
+ {t:'Follow Me',v:['And he saith unto them, Follow me, and I will make you fishers of men.','Matthew 4:19'],
+  r:'On this day the Church remembers Saint Andrew, the first disciple Jesus called. Andrew was an ordinary fisherman. He did not wait to become perfect before he followed. And the very first thing he did was go and find his brother Peter and bring him to Jesus. You may be the Andrew in your family: the one who quietly brings others closer to the Lord.',
+  p:'Jesus, You call me by name, just as You called Andrew. Give me the courage to follow You today, and to bring the people I love a little closer to You. Amen.',
+  a:'Think of one family member who is far from God. Pray for them by name today.'}
+];
+const SJ_ADVENT={
+ 1:{t:'A Great Light',v:['The people that walked in darkness have seen a great light: they that dwell in the land of the shadow of death, upon them hath the light shined.','Isaiah 9:2'],
+  r:'December begins, and the days are growing shorter and darker. That is exactly why God chose this season to remind us of His light. Isaiah spoke these words to a people who had known war, exile and loss. God did not tell them their darkness was imaginary. He promised them a light strong enough to shine into it. That promise is for you, too.',
+  p:'Light of the World, shine into the dark corners of my life: my fears, my regrets, my worries for my family. Let Your light grow in me this Advent. Amen.',
+  a:'Light a candle or a lamp during your prayer today, and let it remind you that Christ is coming.'},
+ 2:{t:'Wings Like Eagles',v:['But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.','Isaiah 40:31'],
+  r:'When our bodies grow tired and our steps grow slower, this verse is a gift. God does not promise that we will never be weary. He promises to renew our strength as we wait on Him. Strength from God is different from the strength of youth. It is the strength to keep loving, keep praying and keep hoping, even on the hard days.',
+  p:'Lord, You know how tired I sometimes feel, in body and in spirit. Renew my strength today. Lift me up on Your wings, and carry me where I cannot walk alone. Amen.',
+  a:'Rest for five minutes today in silence, simply saying: “Lord, renew my strength.”'},
+ 3:{t:'Immanuel, the Sign',v:['Therefore the Lord himself shall give you a sign; Behold, a virgin shall conceive, and bear a son, and shall call his name Immanuel.','Isaiah 7:14'],
+  r:'King Ahaz was afraid and would not ask God for a sign. So God gave one anyway: a child named Immanuel, which means “God with us.” Seven hundred years later, that promise came true in Bethlehem. God keeps His promises, even when it takes longer than we expect. The sign of His love is not thunder or power. It is a baby in His mother’s arms.',
+  p:'God with us, thank You for keeping Your promises. When I am afraid, remind me that You are not far away. You are Immanuel, here with me, today. Amen.',
+  a:'Say “God is with me” slowly three times today, especially at a moment you feel worried.'},
+ 4:{t:'New Every Morning',v:['It is of the LORD’s mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.','Lamentations 3:22-23'],
+  r:'These words were written in a time of great sorrow, in a city that had lost almost everything. And yet, in the middle of the ruins, the writer remembers: God’s mercies are new every morning. Yesterday’s mistakes do not use up today’s mercy. Every sunrise is God saying, “Let us begin again.”',
+  p:'Faithful God, thank You for this new morning and for mercy that never runs out. Whatever happened yesterday, I begin again today with You. Amen.',
+  a:'When you wake tomorrow, before anything else, say: “Thank You, Lord, for this new day.”'},
+ 5:{t:'Prepare the Way',v:['The voice of him that crieth in the wilderness, Prepare ye the way of the LORD, make straight in the desert a highway for our God.','Isaiah 40:3'],
+  r:'We prepare our homes for Christmas: decorations, cards, food, gifts. John the Baptist reminds us to prepare our hearts too. What is blocking the road between you and God? Maybe an old resentment, a habit you know is not good for you, or simply being too busy to pray. Advent is the time to clear the path, one small stone at a time.',
+  p:'Lord, show me one thing in my heart that stands in Your way. Give me the grace to set it aside, so You can come to me freely this Christmas. Amen.',
+  a:'Clear one small space in your home, a table or a shelf, as a sign that you are making room for Jesus.'},
+ 6:{t:'The Secret Gift',v:['But when thou doest alms, let not thy left hand know what thy right hand doeth: That thine alms may be in secret: and thy Father which seeth in secret himself shall reward thee openly.','Matthew 6:3-4'],
+  r:'Today is the feast of Saint Nicholas, the generous bishop who, as the old story tells, secretly left gold for a poor family so their daughters would not be lost. He did not want thanks. He wanted them to be safe. From his example came the tradition of secret Christmas gifts. The most beautiful gifts are often the ones no one knows we gave.',
+  p:'Saint Nicholas, pray for me, that I may give with a joyful and humble heart. Lord, show me someone who needs a quiet act of kindness today. Amen.',
+  a:'Do one kind thing today without telling anyone: a small gift, a note, a prayer for someone in need.'},
+ 7:{t:'He Knocks at the Door',v:['Behold, I stand at the door, and knock: if any man hear my voice, and open the door, I will come in to him, and will sup with him, and he with me.','Revelation 3:20'],
+  r:'Jesus does not break down the door of our hearts. He knocks, gently, and waits. He wants to sit at our table, share our ordinary life, and keep us company. Some of us feel unworthy to open the door because our house is not in order. But He does not come to inspect. He comes to stay with us.',
+  p:'Lord Jesus, I hear You knocking. Come in. Sit with me in my home and in my heart, just as I am. Stay with me today and every day. Amen.',
+  a:'At your next meal, imagine Jesus sitting with you. Thank Him for the food and for His company.'},
+ 8:{t:'Full of Grace',v:['And the angel came in unto her, and said, Hail, thou that art highly favoured, the Lord is with thee: blessed art thou among women.','Luke 1:28'],
+  r:'Today the Church celebrates the Immaculate Conception: from the first moment of her life, God kept Mary free from sin, preparing a pure home for His Son. Mary is not far above us. She is our mother, and she shows us what God can do with a heart that is completely open to Him. Every Hail Mary we pray echoes the angel’s greeting on this day.',
+  p:'Hail Mary, full of grace, the Lord is with thee. Holy Mother, keep my heart close to your Son. Help me to say yes to God, as you did. Amen.',
+  a:'Pray one Hail Mary slowly today, thinking about each word.'},
+ 9:{t:'Comfort Ye My People',v:['Comfort ye, comfort ye my people, saith your God.','Isaiah 40:1'],
+  r:'God says “comfort” twice, as a mother would whisper to a crying child. He knows our hearts can be bruised by loss, by loneliness, by memories that still hurt, especially at Christmas time. God does not tell us to cheer up. He comes close, and He comforts. Let Him do that for you today.',
+  p:'God of all comfort, You see the places in my heart that still hurt. Come close to me today. Hold me, and let me feel Your tender love. Amen.',
+  a:'Call or write to someone who may be lonely this season. Your voice may be God’s comfort for them.'},
+ 10:{t:'Come Unto Me',v:['Come unto me, all ye that labour and are heavy laden, and I will give you rest.','Matthew 11:28'],
+  r:'Jesus does not say, “Come to me once you are strong.” He says, “Come to me, you who are tired, you who carry heavy loads.” He knows about the bills, the aches, the worries about your children and grandchildren. You do not have to carry it all by yourself. Bring it to Him, and let Him give you rest.',
+  p:'Jesus, I come to You with everything that makes me weary. I lay it at Your feet. Give me Your rest, Your peace, and Your gentle strength. Amen.',
+  a:'Sit in your most comfortable chair today for a few minutes, close your eyes, and simply rest with Jesus.'},
+ 11:{t:'Be Still',v:['Be still, and know that I am God.','Psalm 46:10'],
+  r:'December can become noisy and busy, even for those of us who are no longer running around like we used to. The television, the news, the worries that go round and round in our minds. God gives a simple invitation: be still. Not to do more, but to stop for a moment and remember who He is. He is God. You do not have to be.',
+  p:'Lord, quiet my heart. Quiet my worries. In this moment of stillness, let me know that You are God, and that You hold all things in Your hands. Amen.',
+  a:'Turn off the television or radio for ten minutes today and sit in God’s quiet presence.'},
+ 12:{t:'Our Lady of Guadalupe',v:['As one whom his mother comforteth, so will I comfort you.','Isaiah 66:13'],
+  r:'In 1531, on a hill in Mexico, Mary appeared to a humble man named Juan Diego. When he was worried about his sick uncle, she spoke to him with the tenderness of a mother, asking him not to be troubled, because she was there, his mother. Her image, left on his cloak, is still loved today. Whatever is troubling you, you too are under her mantle.',
+  p:'Our Lady of Guadalupe, Mother of the Americas, wrap me and my family in your mantle. Take my worries to your Son, and help me rest in your care. Amen.',
+  a:'Pray today for someone who is sick, and ask Our Lady to bring them comfort.'},
+ 13:{t:'The Light of the World',v:['Ye are the light of the world. A city that is set on an hill cannot be hid.','Matthew 5:14'],
+  r:'Today is the feast of Saint Lucy, whose name means “light.” She gave her life for Christ long ago, and her memory has shone through the darkest days of winter ever since. Jesus says something surprising: you are the light of the world. Your smile, your faith, your prayers for others are a light in someone’s darkness. Never think your life does not matter.',
+  p:'Lord, let my life shine with Your light. Use my words, my prayers and my kindness to brighten the life of someone who is in darkness today. Amen.',
+  a:'Smile at, or say a kind word to, someone you meet today, even a stranger.'},
+ 14:{t:'Rejoice!',v:['Rejoice in the Lord alway: and again I say, Rejoice. Let your moderation be known unto all men. The Lord is at hand.','Philippians 4:4-5'],
+  r:'This is the week of joy in Advent, when a rose-colored candle is lit. Saint Paul wrote these words from prison, which tells us that joy is not the same as an easy life. Christian joy comes from knowing that the Lord is near. Even on a hard day, you can rejoice, because you are loved, and the Savior is coming.',
+  p:'Lord, fill my heart with Your joy, the joy that does not depend on how I feel or what is happening around me. You are near, and that is enough. Amen.',
+  a:'Name three things that made you smile this year, and thank God for each one.'},
+ 15:{t:'God Sings Over You',v:['The LORD thy God in the midst of thee is mighty; he will save, he will rejoice over thee with joy; he will rest in his love, he will joy over thee with singing.','Zephaniah 3:17'],
+  r:'Have you ever imagined God singing over you? Like a grandparent humming over a sleeping baby, God rejoices over you. Not over the person you wish you were, but over you, today, as you are. Let that sink in. The Lord of heaven and earth delights in you.',
+  p:'Father, I can hardly believe that You rejoice over me. Help me to receive Your love like a child. Let me rest in Your love today. Amen.',
+  a:'Listen to or sing one Christmas hymn today, and let it be your prayer.'},
+ 16:{t:'Do Not Be Anxious',v:['Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.','Philippians 4:6-7'],
+  r:'“Be careful for nothing” means, in our words, do not be anxious about anything. Easier said than done! But Paul gives us a path: bring everything to God in prayer, with thanksgiving. Not just the big things, everything. And then God promises something better than an explanation: His peace, which guards our hearts like a sentry at the door.',
+  p:'Lord, here are my worries today: [name them]. I place them in Your hands. Thank You for hearing me. Guard my heart and mind with Your peace. Amen.',
+  a:'Each time a worry comes back today, turn it into a short prayer: “Jesus, I trust in You.”'},
+ 17:{t:'O Wisdom',v:['Christ the power of God, and the wisdom of God.','1 Corinthians 1:24'],
+  r:'Today begins the last week before Christmas. For centuries the Church has prayed the “O Antiphons” in these days, ancient cries calling Jesus by His beautiful names. The first is “O Wisdom.” In a world full of opinions and confusion, Christ is the true Wisdom of God. When we do not know what to do, we can ask Him to guide us.',
+  p:'O Wisdom of God, come and teach me the way of truth. Guide my decisions, my words, and my family. Where I am confused, give me Your light. Amen.',
+  a:'Bring one decision you are facing to the Lord today, and ask Him for wisdom.'},
+ 18:{t:'Joseph, Do Not Be Afraid',v:['Joseph, thou son of David, fear not to take unto thee Mary thy wife: for that which is conceived in her is of the Holy Ghost. And she shall bring forth a son, and thou shalt call his name JESUS: for he shall save his people from their sins.','Matthew 1:20-21'],
+  r:'Saint Joseph never speaks a single word in the Gospels, but his actions say everything. When his plans fell apart and he did not understand, he listened to God and obeyed. He protected Mary and the Child with his whole life. When your plans fall apart, Joseph is a wonderful friend to pray to. He knows what it is like to trust without understanding.',
+  p:'Saint Joseph, faithful protector, pray for me and for my family. When I do not understand God’s plan, help me to trust and obey, as you did. Amen.',
+  a:'Pray today for the fathers and grandfathers in your family, living and deceased.'},
+ 19:{t:'O Root of Jesse',v:['And there shall come forth a rod out of the stem of Jesse, and a Branch shall grow out of his roots.','Isaiah 11:1'],
+  r:'Isaiah pictured a tree cut down to a stump, a family line that seemed finished. And then, from that old stump, a green shoot appears. That shoot is Jesus. God loves to bring new life from what looks finished. Perhaps there is something in your life that feels like a cut-down stump. God is not done with it, and He is not done with you.',
+  p:'O Root of Jesse, bring new life where I see only an old stump. Renew my hope, my family, and my faith. Nothing is finished while You are with me. Amen.',
+  a:'Look at an old family photograph today, and thank God for the generations of faith in your family.'},
+ 20:{t:'Be It Unto Me',v:['And Mary said, Behold the handmaid of the Lord; be it unto me according to thy word.','Luke 1:38'],
+  r:'With these few words, Mary changed the history of the world. She did not know how it would all turn out. She only knew that God was asking, and she trusted Him. Her “yes” opened the door for the Savior. Every day, God asks something of us too, sometimes small, sometimes hard. Our own humble “yes” can open doors we will never see.',
+  p:'Holy Mary, teach me to say yes to God as you did. Lord, whatever You ask of me today, let it be done to me according to Your word. Amen.',
+  a:'Say Mary’s words today, “Be it unto me according to thy word,” when something does not go your way.'},
+ 21:{t:'The Dayspring From on High',v:['Through the tender mercy of our God; whereby the dayspring from on high hath visited us, To give light to them that sit in darkness and in the shadow of death, to guide our feet into the way of peace.','Luke 1:78-79'],
+  r:'Today is the longest night of the year. From tomorrow on, the days slowly begin to grow longer. Christians have always seen in this a picture of Christ, the “Dayspring,” the rising sun that visits us from on high. If you are sitting in a long night of your own, take heart. The light is already turning toward you.',
+  p:'O Rising Sun, Splendor of eternal light, come and shine on me in my darkness. Guide my feet, and the feet of everyone I love, into the way of peace. Amen.',
+  a:'Tonight, on the longest night, light a candle and pray for someone who is grieving this Christmas.'},
+ 22:{t:'My Soul Doth Magnify the Lord',v:['My soul doth magnify the Lord, And my spirit hath rejoiced in God my Saviour.','Luke 1:46-47'],
+  r:'When Mary visited her cousin Elizabeth, both of them filled with the promise of God, Mary burst into song. Her song, the Magnificat, praises a God who lifts up the lowly and fills the hungry with good things. Mary did not sing because life was easy. She sang because God was faithful. Our praise, too, can rise from a simple, grateful heart.',
+  p:'My soul magnifies You, Lord. You have done great things for me. Thank You for every blessing in my life, the ones I noticed and the ones I didn’t. Amen.',
+  a:'Pray the Magnificat today in the Prayer Library (Prayers to Mary).',open:'magnificat'},
+ 23:{t:'O Emmanuel',v:['Behold, a virgin shall be with child, and shall bring forth a son, and they shall call his name Emmanuel, which being interpreted is, God with us.','Matthew 1:23'],
+  r:'The last of the great “O” prayers is the most tender: O Emmanuel, God with us. This is the heart of Christmas. God did not send a message from far away. He came Himself, to be with us in our joys and in our sorrows, in our homes and in our hospitals. Whatever this Christmas looks like for you, you will not spend it alone.',
+  p:'O Emmanuel, God with us, come and stay with me this Christmas. Be with everyone I love, near and far, and with all who are alone. Amen.',
+  a:'Call or message someone who will be alone this Christmas, or pray for them by name.'},
+ 24:{t:'Room in Your Heart',v:['And she brought forth her firstborn son, and wrapped him in swaddling clothes, and laid him in a manger; because there was no room for them in the inn.','Luke 2:7'],
+  r:'It is Christmas Eve. Long ago in Bethlehem, there was no room for the Holy Family. Tonight, Jesus asks only one thing of you: a little room. Not a perfect heart or a perfect home, just a place where He is welcome. A manger was enough for Him. Your heart, just as it is, is enough too. Open the door, and let Him in.',
+  p:'Lord Jesus, tonight I make room for You. Come into my heart and my home. Be born again in me this Christmas, and stay with me always. Amen.',
+  a:'Tonight, before you sleep, kneel or sit in front of a nativity scene or a candle and welcome the Christ Child.'}
+};
+/* THE TWELVE DAYS OF CHRISTMAS — 25 dez a 6 jan (13 dias, chave = "MM-DD") */
+const SJ_CHRISTMAS={
+ '12-25':{t:'Unto You a Saviour Is Born',v:['Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people. For unto you is born this day in the city of David a Saviour, which is Christ the Lord.','Luke 2:10-11'],
+  r:'Merry Christmas! The first people to hear the news were not kings or priests, but poor shepherds working through the night. The angel’s first words were “Fear not.” Whatever this Christmas holds for you, a full table or an empty chair, God’s message is the same: do not be afraid. A Saviour has been born for you.',
+  p:'Lord Jesus, welcome to my heart and my home. Thank You for coming to us as a little child. Fill this Christmas with Your joy and Your peace. Amen.',
+  a:'Before Christmas dinner, read Luke 2:1-14 aloud, or ask a grandchild to read it.'},
+ '12-26':{t:'Saint Stephen: Forgiving Love',v:['And he kneeled down, and cried with a loud voice, Lord, lay not this sin to their charge.','Acts 7:60'],
+  r:'The day after Christmas, the Church remembers Saint Stephen, the first martyr. It can seem strange, but it teaches us something deep: the Child in the manger came to teach us a love strong enough to forgive. Stephen forgave the very people who were harming him. Is there someone you find hard to forgive? Christmas is a good time to begin.',
+  p:'Lord, give me a heart like Stephen’s. Help me to forgive those who have hurt me, and to pray for them, even if I cannot yet forget. Amen.',
+  a:'Pray by name for one person you find difficult to forgive.'},
+ '12-27':{t:'Saint John: The Word Made Flesh',v:['And the Word was made flesh, and dwelt among us, (and we beheld his glory, the glory as of the only begotten of the Father,) full of grace and truth.','John 1:14'],
+  r:'Saint John, the beloved disciple, rested his head on Jesus’ heart at the Last Supper. He lived to be very old, and it is said that at the end of his life he repeated one message: “Little children, love one another.” John saw clearly what Christmas means: God Himself came to live among us, full of grace and truth.',
+  p:'Jesus, Word made flesh, let me rest close to Your heart as John did. Teach me, at every age, to love one another as You love me. Amen.',
+  a:'Tell someone in your family today, simply, “I love you.”'},
+ '12-28':{t:'The Holy Innocents',v:['In Rama was there a voice heard, lamentation, and weeping, and great mourning, Rachel weeping for her children, and would not be comforted, because they are not.','Matthew 2:18'],
+  r:'Today we remember the little children of Bethlehem who died because of King Herod’s fear. Their story reminds us that the world into which Jesus was born was not a safe or gentle place. Today is a day to pray for children everywhere who suffer: the sick, the hungry, the abandoned, and those who never had the chance to be born.',
+  p:'Lord, protect the children of the world. Comfort every parent who has lost a child. Hold my own children and grandchildren safe in Your hands. Amen.',
+  a:'Pray for each of your children and grandchildren by name today.'},
+ '12-29':{t:'Simeon: Now Let Thy Servant Depart in Peace',v:['Lord, now lettest thou thy servant depart in peace, according to thy word: For mine eyes have seen thy salvation.','Luke 2:29-30'],
+  r:'Simeon was an old man who had waited his whole life to see the Messiah. When Mary and Joseph brought baby Jesus to the Temple, Simeon took Him in his arms and praised God. His long years of faithful waiting were not wasted. Neither are yours. God has a special tenderness for those who wait on Him in their later years.',
+  p:'Lord, like Simeon, I have waited for You. Let me see Your salvation in my life and in my family. When my time comes, let me go in peace, in Your arms. Amen.',
+  a:'Hold a baby picture of someone you love today, and thank God for the gift of new life.'},
+ '12-30':{t:'Anna: Never Too Old',v:['And she coming in that instant gave thanks likewise unto the Lord, and spake of him to all them that looked for redemption in Jerusalem.','Luke 2:38'],
+  r:'Anna was a widow of eighty-four who spent her days in the Temple, praying and fasting. Many people might have overlooked her. But God chose her to be one of the very first to recognize the Christ Child and to tell others about Him. You are never too old to be used by God. Your prayers matter. Your witness matters.',
+  p:'Lord, thank You for Anna, who shows me that every season of life is precious to You. Use my prayers and my words to bring others to You. Amen.',
+  a:'Share one memory of how God helped you with a younger person in your family.'},
+ '12-31':{t:'The Last Day of the Year',v:['So teach us to number our days, that we may apply our hearts unto wisdom.','Psalm 90:12'],
+  r:'As this year comes to an end, look back with God. There were blessings and there were sorrows. There were prayers answered and prayers still waiting. God was with you in all of it. Before the clock strikes midnight, give Him thanks for the year that was, ask His mercy for what went wrong, and place the new year in His hands.',
+  p:'Lord of time, thank You for every day of this year. Forgive what I did wrong. Bless what I did right. I place the new year in Your loving hands. Amen.',
+  a:'Write down three blessings from this year and keep them in your Bible.'},
+ '01-01':{t:'Mary, Mother of God, and a New Year',v:['The LORD bless thee, and keep thee: The LORD make his face shine upon thee, and be gracious unto thee: The LORD lift up his countenance upon thee, and give thee peace.','Numbers 6:24-26'],
+  r:'Happy New Year! The Church begins the year with Mary, the Mother of God, and with this ancient blessing that God gave to His people through Moses. Mary kept all these things and pondered them in her heart. Let her walk with you through every day of this new year, and let God’s blessing rest on you and on everyone you love.',
+  p:'Holy Mary, Mother of God, walk with me through this new year. Lord, bless me and keep me. Make Your face shine on my family, and give us Your peace. Amen.',
+  a:'Pray this blessing aloud over your family today, or send it to them in a message.'},
+ '01-02':{t:'The Name of Jesus',v:['Wherefore God also hath highly exalted him, and given him a name which is above every name: That at the name of Jesus every knee should bow.','Philippians 2:9-10'],
+  r:'“Jesus” means “God saves.” It is the most powerful name in the world, and also the simplest prayer you can pray. When you are frightened, when you are in pain, when you cannot find the words, simply say His name. Many saints passed their last moments on earth with that one word on their lips. It is enough.',
+  p:'Jesus, Jesus, Jesus. Your name is my strength, my comfort and my hope. Let Your name be on my lips and in my heart, today and always. Amen.',
+  a:'Whenever you feel worried today, simply whisper the name of Jesus.'},
+ '01-03':{t:'The Holy Family',v:['And he went down with them, and came to Nazareth, and was subject unto them: but his mother kept all these sayings in her heart. And Jesus increased in wisdom and stature, and in favour with God and man.','Luke 2:51-52'],
+  r:'For thirty years, Jesus lived a quiet family life in Nazareth. He worked with Joseph, ate at Mary’s table, and grew up like any other child. God made ordinary family life holy. Your family, with its love and its struggles, its distances and its disagreements, is precious to God. Bring it to the Holy Family today.',
+  p:'Jesus, Mary and Joseph, bless my family. Heal what is broken between us, strengthen what is good, and bring home those who have wandered. Amen.',
+  a:'Pray for the member of your family you are most worried about.'},
+ '01-04':{t:'The Flight Into Egypt',v:['Arise, and take the young child and his mother, and flee into Egypt, and be thou there until I bring thee word.','Matthew 2:13'],
+  r:'Soon after Jesus was born, the Holy Family had to flee in the night, leaving their home behind to keep the Child safe. Jesus knows what it is to be a refugee, to be uprooted, to face an uncertain future. If your life has been turned upside down by a move, a loss or a change of health, the Holy Family understands. God protected them, and He will protect you.',
+  p:'Holy Family of Nazareth, you know what it is to have your life turned upside down. Protect me in times of change, and keep my family safe. Amen.',
+  a:'Pray today for families who have had to leave their homes.'},
+ '01-05':{t:'Following the Star',v:['When they saw the star, they rejoiced with exceeding great joy.','Matthew 2:10'],
+  r:'The Wise Men followed a star for a long time, over a long road, without knowing exactly where it would lead. They kept going, and their perseverance was rewarded with “exceeding great joy.” Your faith may feel like a long journey too. Keep following the light God gives you, one step at a time. He will lead you to Jesus.',
+  p:'Lord, You are the star that guides my life. When the road is long, help me keep going. Lead me, and all those I love, to Your Son. Amen.',
+  a:'Step outside tonight, if you can, look at the stars and thank God for guiding you.'},
+ '01-06':{t:'Epiphany: Our Gifts for the King',v:['And when they were come into the house, they saw the young child with Mary his mother, and fell down, and worshipped him: and when they had opened their treasures, they presented unto him gifts; gold, and frankincense, and myrrh.','Matthew 2:11'],
+  r:'Today the Wise Men arrive and kneel before the Child King. They bring gold for a king, frankincense for God, and myrrh for one who would suffer. What gift can you bring Jesus at the end of this Christmas season? Perhaps your time in prayer, your patience in suffering, or your love for your family. He receives every gift with joy.',
+  p:'Lord Jesus, King of kings, I kneel before You with the Wise Men. I offer You my heart, my prayers and my days. Receive them, and keep me close to You. Amen.',
+  a:'Decide on one “gift” for Jesus to carry into the new year, like a daily prayer time, and begin today.'}
+};
+/* 40 DAYS OF LENT — índice 0 = Quarta-feira de Cinzas … 45 = Sábado Santo (46 dias) */
+const SJ_LENT=[
+ {t:'Ash Wednesday: Return to Me',v:['Therefore also now, saith the LORD, turn ye even to me with all your heart, and with fasting, and with weeping, and with mourning: And rend your heart, and not your garments, and turn unto the LORD your God: for he is gracious and merciful.','Joel 2:12-13'],
+  r:'Today, ashes are placed on foreheads with the words, “Remember that you are dust, and to dust you shall return.” It is not meant to make us sad, but honest. Our days are a gift, and God longs for us to spend them close to Him. These forty days are not about punishing ourselves. They are about coming home to a Father who is gracious and merciful.',
+  p:'Merciful Father, I return to You with all my heart. Walk with me through these forty days. Make me humble, make me honest, and make me Yours. Amen.',
+  a:'Choose one simple Lenten promise for these 40 days: a daily prayer, a small sacrifice, or a kindness.'},
+ {t:'Choose Life',v:['I have set before you life and death, blessing and cursing: therefore choose life, that both thou and thy seed may live.','Deuteronomy 30:19'],
+  r:'Every day we make choices that lead us closer to God or a little further away: what we say, how we treat others, where we let our thoughts go. God does not force us. He invites us to choose life, and He promises that our choices bless not only us but our children and grandchildren. Faithfulness is a legacy.',
+  p:'Lord, help me choose life today in every small decision. Let my faithfulness be a blessing for my children and my grandchildren. Amen.',
+  a:'Do one thing today that you would be proud for your grandchildren to see.'},
+ {t:'The Fast God Chooses',v:['Is not this the fast that I have chosen? to loose the bands of wickedness, to undo the heavy burdens, and to let the oppressed go free, and that ye break every yoke? Is it not to deal thy bread to the hungry?','Isaiah 58:6-7'],
+  r:'Fasting is more than skipping a meal. God says the fast He loves is the one that lightens someone else’s burden. If your health does not allow you to fast from food, you can fast from complaining, from harsh words, from worry. And you can “feast” on kindness: sharing what you have, visiting someone, or praying for those in need.',
+  p:'Lord, make my Lent a blessing for others. Show me whose burden I can lighten, and whose hunger I can help to feed. Amen.',
+  a:'Fast from one complaint today. Each time you want to complain, say a short thank-you prayer instead.'},
+ {t:'Not the Righteous, but Sinners',v:['I came not to call the righteous, but sinners to repentance.','Luke 5:32'],
+  r:'When Jesus called Levi the tax collector, the religious people were shocked. Why would Jesus eat with sinners? Jesus answered simply: that is exactly why I came. If you have ever felt too unworthy to come to God, this verse is for you. Jesus is not waiting for you to become perfect. He is calling you just as you are.',
+  p:'Jesus, physician of souls, I am a sinner, and You are calling me. Here I am. Heal me, change me, and let me sit at Your table. Amen.',
+  a:'Think about going to Confession this Lent. The Prayer Library has a gentle guide.',open:'howto'},
+ {t:'Not by Bread Alone',v:['It is written, Man shall not live by bread alone, but by every word that proceedeth out of the mouth of God.','Matthew 4:4'],
+  r:'In the desert, Jesus was hungry and tired, and the devil tempted Him. Jesus answered with Scripture. When we are weak, tired or tempted, God’s Word is our strength too. You do not have to memorize the whole Bible. One verse, held in the heart, can carry you through a hard day.',
+  p:'Lord, feed me with Your Word. When I am weak or tempted, bring Your words to my mind, and let them be my strength. Amen.',
+  a:'Choose one verse from this journey to memorize this week, and repeat it each morning.'},
+ {t:'You Did It Unto Me',v:['Inasmuch as ye have done it unto one of the least of these my brethren, ye have done it unto me.','Matthew 25:40'],
+  r:'Jesus hides Himself in the hungry, the sick, the lonely and the stranger. Every kindness we show them, we show to Him. You may not be able to do great things anymore, but you can do small things with great love: a phone call to someone sick, a prayer for a prisoner, a smile for a tired cashier. Jesus receives each one.',
+  p:'Lord, open my eyes to see You in the people I meet. Let my small kindnesses be gifts of love to You. Amen.',
+  a:'Call or visit someone who is sick or homebound this week.'},
+ {t:'Our Father',v:['After this manner therefore pray ye: Our Father which art in heaven, Hallowed be thy name.','Matthew 6:9'],
+  r:'When the disciples asked Jesus how to pray, He gave them a prayer that begins with a family word: Father. Not distant ruler, not stern judge, but Father. And not “my” Father, but “our” Father, because we pray together as one family. Today, pray it slowly, as if for the first time.',
+  p:'Our Father, who art in heaven, hallowed be Thy name. Thank You for being my Father. Teach me to pray as Jesus prayed. Amen.',
+  a:'Pray the Our Father very slowly today, pausing after each line.'},
+ {t:'God Saw Their Turning',v:['And God saw their works, that they turned from their evil way; and God repented of the evil, that he had said that he would do unto them; and he did it not.','Jonah 3:10'],
+  r:'The city of Nineveh was known for its wickedness, but when Jonah preached, the people turned back to God, and God had mercy on them. No one is too far gone for God’s mercy. Not a city, not a family member, not you. Never stop praying for those who seem far away from God.',
+  p:'Merciful God, I pray for those I love who are far from You. Turn their hearts back home, as You did for Nineveh. Amen.',
+  a:'Pray today for the person in your family who is furthest from God.'},
+ {t:'Ask, Seek, Knock',v:['Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you.','Matthew 7:7'],
+  r:'Jesus encourages us to keep asking, keep seeking, keep knocking. He is not annoyed by our persistence. Like a good father, He loves to hear from His children. Some prayers are answered quickly, some slowly, and some in ways we did not expect. But no prayer is ever wasted.',
+  p:'Father, I keep knocking on Your door with my needs: [name them]. I trust that You hear me, and that You will answer in the way that is best. Amen.',
+  a:'Add a loved one to your Prayer Circle and pray for them each day this Lent.'},
+ {t:'First Be Reconciled',v:['Leave there thy gift before the altar, and go thy way; first be reconciled to thy brother, and then come and offer thy gift.','Matthew 5:24'],
+  r:'Jesus says something striking: reconciliation is so important that it comes even before worship. Is there a broken relationship in your life, a sibling, an old friend, an adult child? Sometimes we cannot fix everything. But we can take the first step: a call, a letter, a prayer. God honors that step.',
+  p:'Lord, You know the relationships in my life that are broken. Give me the humility to take the first step, and heal what I cannot heal on my own. Amen.',
+  a:'Take one small step toward peace with someone: a message, a call, or a sincere prayer for them.'},
+ {t:'Pray for Those Who Hurt You',v:['Love your enemies, bless them that curse you, do good to them that hate you, and pray for them which despitefully use you, and persecute you.','Matthew 5:44'],
+  r:'This may be the hardest thing Jesus ever asked. Praying for those who hurt us does not mean pretending the hurt did not happen. It means handing that person, and our pain, to God. Little by little, prayer softens our hearts and sets us free from bitterness.',
+  p:'Lord, it is hard, but I pray for [name]. Bless them. And heal the wound they left in me, so that I may be free. Amen.',
+  a:'Say one honest prayer today for someone who has hurt you.'},
+ {t:'This Is My Beloved Son',v:['This is my beloved Son, in whom I am well pleased; hear ye him.','Matthew 17:5'],
+  r:'On the mountain, Peter, James and John saw Jesus shining with glory, and they heard the Father’s voice: “Hear ye him.” Before the hard days of the cross, God gave them a glimpse of glory to strengthen them. In our hard days too, God gives us moments of light. Treasure them, and listen to His Son.',
+  p:'Father, thank You for the moments of light You give me. Help me to listen to Your Son, in Scripture and in prayer, every day. Amen.',
+  a:'Spend five quiet minutes today simply listening to God, without asking for anything.'},
+ {t:'Be Merciful',v:['Be ye therefore merciful, as your Father also is merciful.','Luke 6:36'],
+  r:'God’s mercy toward us is enormous. Jesus asks us to pass it on: to be patient with others’ faults, quick to forgive, slow to judge. Mercy starts at home, with the people we live with or talk to every day. Today, try to give the same mercy you hope to receive.',
+  p:'Merciful Father, I have received so much mercy from You. Help me to be merciful to others, especially those closest to me. Amen.',
+  a:'Let go of one small irritation today, and choose to see the other person with kindness.'},
+ {t:'The Humble Will Be Lifted',v:['And whosoever shall exalt himself shall be abased; and he that shall humble himself shall be exalted.','Matthew 23:12'],
+  r:'The world tells us to push ourselves forward. Jesus shows us another way: humility. Humility is not thinking poorly of ourselves. It is seeing ourselves truthfully, as beloved children of God who depend on Him for everything. That kind of humility brings a deep peace.',
+  p:'Jesus, meek and humble of heart, make my heart like Yours. Free me from pride, and teach me to depend on You in all things. Amen.',
+  a:'Let someone else have the last word today, or the better seat, with a smile.'},
+ {t:'To Serve, Not to Be Served',v:['Even as the Son of man came not to be ministered unto, but to minister, and to give his life a ransom for many.','Matthew 20:28'],
+  r:'The Son of God came to serve. Many of you have spent your lives serving: raising children, caring for parents, working hard for your family. That service has been holy. And even now, when you may need more help from others, you can still serve through your prayers, your patience, and your encouragement.',
+  p:'Lord, thank You for all the years You have let me serve others. Show me how I can still serve today, even in small ways. Amen.',
+  a:'Pray today specifically for the people who take care of you.'},
+ {t:'A Tree by the Waters',v:['Blessed is the man that trusteth in the LORD, and whose hope the LORD is. For he shall be as a tree planted by the waters, and that spreadeth out her roots by the river.','Jeremiah 17:7-8'],
+  r:'A tree planted by a river does not panic when the dry season comes, because its roots reach deep into the water. When we put our trust in God, our roots go deep. Hard seasons will still come, but they will not dry us up. Daily prayer is how we send our roots down to the river.',
+  p:'Lord, plant me by Your living waters. Let my roots go deep in You, so that I can stay green and fruitful, even in dry seasons. Amen.',
+  a:'Water a plant today and pray for your roots to grow deeper in God.'},
+ {t:'The Rejected Stone',v:['The stone which the builders refused is become the head stone of the corner.','Psalm 118:22'],
+  r:'Jesus was rejected by many, yet God made Him the cornerstone of everything. Have you ever felt overlooked, set aside, or no longer needed? God sees you differently. What others pass over, He chooses and treasures. You are precious in His building.',
+  p:'Lord Jesus, You know what it is to be rejected. When I feel overlooked or unwanted, remind me that I am precious to You. Amen.',
+  a:'Pray for someone who feels left out or forgotten, maybe in a nursing home or hospital.'},
+ {t:'The Father Ran',v:['But when he was yet a great way off, his father saw him, and had compassion, and ran, and fell on his neck, and kissed him.','Luke 15:20'],
+  r:'In the story of the prodigal son, the father had been watching the road every day. When he saw his son far off, he ran to him. In Jesus’ time, dignified old men did not run. But this father did not care about dignity. He cared about his son. That is how God runs to us when we turn back to Him.',
+  p:'Father, I come back to You. Thank You for running to meet me. Hold me close, and never let me go. Amen.',
+  a:'If you have a child or grandchild who has wandered away, pray for them by name and entrust them to the Father.'},
+ {t:'Living Water',v:['But whosoever drinketh of the water that I shall give him shall never thirst; but the water that I shall give him shall be in him a well of water springing up into everlasting life.','John 4:14'],
+  r:'At a well, in the heat of the day, Jesus spoke with a woman who had made many mistakes. He did not condemn her. He offered her living water. Every human heart is thirsty for love, for meaning, for peace. Only Jesus can fill that thirst completely.',
+  p:'Jesus, I am thirsty for You. Fill me with Your living water. Satisfy the deepest longings of my heart. Amen.',
+  a:'Each time you drink a glass of water today, thank Jesus for His living water.'},
+ {t:'Like a Little Child',v:['Then went he down, and dipped himself seven times in Jordan, according to the saying of the man of God: and his flesh came again like unto the flesh of a little child, and he was clean.','2 Kings 5:14'],
+  r:'Naaman was a powerful general with a terrible skin disease. He expected something grand, but the prophet told him simply to wash in the river. At first he was too proud. When he finally obeyed, he was healed. Sometimes God’s answers come through simple things we are tempted to overlook.',
+  p:'Lord, free me from the pride that wants grand answers. Help me to obey You in simple things, and to receive Your healing. Amen.',
+  a:'Do one simple thing today that you have been putting off for your health.'},
+ {t:'Seventy Times Seven',v:['Jesus saith unto him, I say not unto thee, Until seven times: but, Until seventy times seven.','Matthew 18:22'],
+  r:'Peter thought forgiving seven times was generous. Jesus said: seventy times seven. In other words, keep forgiving, without counting. Forgiveness is not a feeling, but a decision we may need to make again and again. Each time we choose it, God gives us more freedom and peace.',
+  p:'Lord, You have forgiven me more times than I can count. Help me to stop counting, and to forgive as You forgive. Amen.',
+  a:'If an old hurt comes to mind today, say: “Lord, I choose to forgive again.”'},
+ {t:'A Clean Heart',v:['Create in me a clean heart, O God; and renew a right spirit within me.','Psalm 51:10'],
+  r:'King David wrote this psalm after a terrible sin. He did not make excuses. He simply asked God to create a new, clean heart in him. God loves that kind of honest prayer. No matter what we have done, He can make us new.',
+  p:'Create in me a clean heart, O God. Wash away my sins, and renew a right spirit within me. Amen.',
+  a:'Pray Psalm 51:10 at the start and end of your day.'},
+ {t:'Harden Not Your Heart',v:['To day if ye will hear his voice, Harden not your heart.','Psalm 95:7-8'],
+  r:'God speaks to us in many ways: through Scripture, through a sermon, through a friend’s words, through a quiet nudge in our conscience. The psalm warns us not to put it off. Today is the day to listen and respond, not someday.',
+  p:'Lord, soften my heart. Let me hear Your voice today, and give me the grace to respond right away. Amen.',
+  a:'Is there something God has been nudging you to do? Do it today.'},
+ {t:'With All Thy Heart',v:['And thou shalt love the Lord thy God with all thy heart, and with all thy soul, and with all thy mind, and with all thy strength.','Mark 12:30'],
+  r:'Jesus summed up the whole law in two commandments: love God completely, and love your neighbor as yourself. With all your heart: your feelings. With all your soul: your life. With all your mind: your thoughts. With all your strength: whatever strength you have today, even if it is less than before.',
+  p:'Lord, I love You. Take my heart, my soul, my mind and my strength, whatever I have today, and let it all be Yours. Amen.',
+  a:'Tell God today, in your own words, why you love Him.'},
+ {t:'God Be Merciful to Me',v:['God be merciful to me a sinner.','Luke 18:13'],
+  r:'The tax collector in Jesus’ story could not even lift his eyes to heaven. He simply prayed seven words. And Jesus said he went home right with God. This short prayer has been prayed by Christians for centuries. It is perfect for any moment of the day.',
+  p:'Lord Jesus Christ, Son of God, have mercy on me, a sinner. Amen.',
+  a:'Repeat this prayer slowly ten times today, perhaps using your rosary beads.'},
+ {t:'Now I See',v:['One thing I know, that, whereas I was blind, now I see.','John 9:25'],
+  r:'This is the halfway point of Lent, a Sunday of joy. The man born blind did not have all the answers when people questioned him. He only knew what Jesus had done for him. You do not need to be a theologian to witness to your faith. Simply tell what God has done for you.',
+  p:'Lord, open the eyes of my heart. Thank You for all the ways You have helped me to see. Let me tell others what You have done for me. Amen.',
+  a:'Share with someone one way God has helped you in your life.'},
+ {t:'Thy Son Liveth',v:['Jesus saith unto him, Go thy way; thy son liveth. And the man believed the word that Jesus had spoken unto him, and he went his way.','John 4:50'],
+  r:'A desperate father begged Jesus to come heal his dying son. Jesus simply said, “Go, your son lives.” The father believed, and turned for home before he had any proof. That is faith: trusting God’s word before we see the answer. Bring your children and grandchildren to Jesus today with that same trust.',
+  p:'Lord, I bring You my children and grandchildren. I believe Your word. Touch them, heal them, and protect them, wherever they are. Amen.',
+  a:'Pray for your children and grandchildren, placing each one in Jesus’ hands by name.'},
+ {t:'Wilt Thou Be Made Whole?',v:['When Jesus saw him lie, and knew that he had been now a long time in that case, he saith unto him, Wilt thou be made whole?','John 5:6'],
+  r:'For thirty-eight years a man lay by the pool, waiting for help that never came. Jesus noticed him, and asked a simple question: do you want to be healed? Jesus sees how long you have been waiting too. Bring Him your long-standing pain, in body or in heart.',
+  p:'Jesus, You see how long I have carried this: [name it]. Yes, Lord, I want to be made whole. Touch me with Your healing love. Amen.',
+  a:'Pray for your own healing today, and for someone you know with a chronic illness.'},
+ {t:'I Will Not Forget Thee',v:['Can a woman forget her sucking child, that she should not have compassion on the son of her womb? yea, they may forget, yet will I not forget thee. Behold, I have graven thee upon the palms of my hands.','Isaiah 49:15-16'],
+  r:'God compares His love to a mother’s love, and then says it is even stronger. Even if every person on earth forgot you, God never could. Your name is written on the palms of His hands. On days when you feel forgotten, read this verse again.',
+  p:'Father, thank You for never forgetting me. When I feel alone, remind me that my name is written on Your hands. Amen.',
+  a:'Write your name on a small piece of paper and keep it in your Bible next to Isaiah 49.'},
+ {t:'The Light of Life',v:['I am the light of the world: he that followeth me shall not walk in darkness, but shall have the light of life.','John 8:12'],
+  r:'When we walk with Jesus, we may still pass through dark valleys, but we never walk in darkness alone. His light shows us the next step. It does not always show the whole road, but it is always enough for today.',
+  p:'Jesus, Light of the world, light the next step on my path. I do not need to see the whole road. I only need You. Amen.',
+  a:'When you turn on a light today, pray: “Jesus, be my light.”'},
+ {t:'Called by Name',v:['Fear not: for I have redeemed thee, I have called thee by thy name; thou art mine.','Isaiah 43:1'],
+  r:'Fear not. You belong to God. He knows your name, your story, your heart. He paid the price to redeem you. Whatever fear you carry today, whether about health, money or the future, God says: you are mine. Nothing can take you out of His hands.',
+  p:'Lord, You have called me by my name. I am Yours. Take away my fears, and let me rest in Your love. Amen.',
+  a:'Write down your biggest fear today, and next to it write: “I am His.”'},
+ {t:'The Good Shepherd',v:['I am the good shepherd: the good shepherd giveth his life for the sheep.','John 10:11'],
+  r:'A good shepherd knows each sheep, goes after the one that is lost, and protects the flock from danger. Jesus is that kind of shepherd for you. He does not just guide you from a distance. He laid down His life for you. You can follow Him without fear.',
+  p:'Lord, my Shepherd, lead me, protect me and bring me home. When I wander, come after me. I trust You. Amen.',
+  a:'Pray Psalm 23 today in the Prayer Library.',open:'psalm23'},
+ {t:'I Am the Resurrection',v:['I am the resurrection, and the life: he that believeth in me, though he were dead, yet shall he live.','John 11:25'],
+  r:'Before raising Lazarus, Jesus wept at His friend’s tomb. He shares our grief. And then He shows that He is stronger than death. If you have lost someone you love, hold on to these words. For those who believe, death is not the end of the story.',
+  p:'Jesus, Resurrection and Life, I believe in You. Comfort me in my losses, and give eternal rest to those I love who have died. Amen.',
+  a:'Pray today for the loved ones you have lost, by name.'},
+ {t:'Go, and Sin No More',v:['Neither do I condemn thee: go, and sin no more.','John 8:11'],
+  r:'A crowd wanted to stone a woman caught in sin. Jesus said, “He that is without sin among you, let him first cast a stone.” One by one they left. Then Jesus told her: I do not condemn you. Go, and sin no more. Jesus’ mercy does not ignore sin. It frees us to start again.',
+  p:'Jesus, thank You for not condemning me. Give me the strength to begin again, and to leave behind what keeps me from You. Amen.',
+  a:'Prepare for Confession using the Examination of Conscience in the Prayer Library.',open:'exam'},
+ {t:'Lifted Up',v:['And as Moses lifted up the serpent in the wilderness, even so must the Son of man be lifted up: That whosoever believeth in him should not perish, but have eternal life.','John 3:14-15'],
+  r:'In the desert, the people who looked at the bronze serpent Moses lifted up were healed. Jesus said that He too would be lifted up, on the cross, and that all who look to Him with faith would live. When you are hurting, look at the crucifix. It is not a sign of defeat, but of a love that heals.',
+  p:'Lord Jesus, lifted up on the cross for me, I look to You. Heal me, save me, and give me eternal life. Amen.',
+  a:'Spend a few minutes today looking at a crucifix in silence.'},
+ {t:'The Truth Shall Make You Free',v:['And ye shall know the truth, and the truth shall make you free.','John 8:32'],
+  r:'Lies, even small ones, trap us. Secrets weigh us down. Jesus offers a different freedom: living in the truth, before God and others. Is there something you have been hiding, even from yourself? Bring it into the light of Jesus. His truth does not crush. It sets free.',
+  p:'Lord, You are the Truth. Help me to live honestly before You and others. Set me free from anything I have been hiding. Amen.',
+  a:'Be completely honest with God today about something you usually avoid talking to Him about.'},
+ {t:'Abide in Me',v:['I am the vine, ye are the branches: He that abideth in me, and I in him, the same bringeth forth much fruit: for without me ye can do nothing.','John 15:5'],
+  r:'A branch does not strain to produce grapes. It simply stays connected to the vine, and the fruit comes. Jesus asks us to abide in Him: to stay close through daily prayer, Scripture and the sacraments. You may feel you can do little these days. But a branch connected to Jesus always bears fruit.',
+  p:'Jesus, true Vine, keep me connected to You. Without You I can do nothing, but with You my life can still bear much fruit. Amen.',
+  a:'Pray the same short prayer at three different times today to “stay connected” to the Vine.'},
+ {t:'Nothing Can Separate Us',v:['For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor powers, nor things present, nor things to come, Nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord.','Romans 8:38-39'],
+  r:'Saint Paul made a list of everything that might seem to threaten us, and then declared that none of it can separate us from God’s love. Not illness. Not loneliness. Not the past. Not even death. Hold on to this promise as we approach Holy Week.',
+  p:'Lord, I believe that nothing can separate me from Your love. Hold me fast in every trial, and bring me safely home. Amen.',
+  a:'Read Romans 8:38-39 aloud today and underline it in your Bible.'},
+ {t:'The Grain of Wheat',v:['Verily, verily, I say unto you, Except a corn of wheat fall into the ground and die, it abideth alone: but if it die, it bringeth forth much fruit.','John 12:24'],
+  r:'Tomorrow is Palm Sunday. Jesus knew what was coming, and He explained it with a seed. A seed must be buried to bring a harvest. Our sacrifices, our sufferings offered with love, are like seeds too. They are never wasted in God’s hands.',
+  p:'Lord, I offer You my sufferings, small and large. Plant them like seeds, and let them bear fruit for my family and for the world. Amen.',
+  a:'Offer one difficulty today to God for someone you love.'},
+ {t:'Palm Sunday: Hosanna!',v:['Hosanna to the Son of David: Blessed is he that cometh in the name of the Lord; Hosanna in the highest.','Matthew 21:9'],
+  r:'Holy Week begins. The crowds welcomed Jesus into Jerusalem with palms and shouts of joy. Just days later, many of the same voices would cry, “Crucify him.” Our hearts can be changeable too. This week, let us stay close to Jesus, through the joy of the palms and the sorrow of the cross.',
+  p:'Hosanna, Lord Jesus! Blessed are You who come in the name of the Lord. Keep me faithful to You this whole Holy Week. Amen.',
+  a:'Keep your blessed palm (or any green branch) near your crucifix this week.'},
+ {t:'The House Filled With Fragrance',v:['Then took Mary a pound of ointment of spikenard, very costly, and anointed the feet of Jesus, and wiped his feet with her hair: and the house was filled with the odour of the ointment.','John 12:3'],
+  r:'Mary of Bethany poured out her most precious possession on Jesus’ feet. Some called it a waste. Jesus called it beautiful. Love is never a waste when it is given to Jesus. This week, pour out your love for Him: your time, your prayers, your tears.',
+  p:'Jesus, I want to give You my best, not my leftovers. Receive my love this Holy Week as You received Mary’s. Amen.',
+  a:'Give Jesus extra time in prayer today, even just ten more minutes.'},
+ {t:'He Loved Them to the End',v:['Now before the feast of the passover, when Jesus knew that his hour was come that he should depart out of this world unto the Father, having loved his own which were in the world, he loved them unto the end.','John 13:1'],
+  r:'Jesus knew He was about to be betrayed, denied and abandoned. And still, He loved His friends to the very end. His love for you does not stop when you fail Him. It goes all the way, to the cross and beyond.',
+  p:'Jesus, You loved Your friends to the end, and You love me to the end. Let me never doubt Your love. Amen.',
+  a:'Pray for a friend who has disappointed you, with Jesus’ love.'},
+ {t:'Thirty Pieces of Silver',v:['And said unto them, What will ye give me, and I will deliver him unto you? And they covenanted with him for thirty pieces of silver.','Matthew 26:15'],
+  r:'Traditionally called “Spy Wednesday,” today we remember Judas agreeing to betray Jesus for money. It is a sobering reminder that even those close to Jesus can drift away. Let us examine our hearts: what do we sometimes put before Jesus? And let us ask for the grace of faithfulness.',
+  p:'Lord, keep me faithful. Never let me trade You for anything in this world. If I have drifted, draw me back to You. Amen.',
+  a:'Go to Confession this week if you can, to prepare your heart for Easter.'},
+ {t:'Holy Thursday: Love One Another',v:['If I then, your Lord and Master, have washed your feet; ye also ought to wash one another’s feet.','John 13:14'],
+  r:'On the night before He died, Jesus knelt and washed His disciples’ feet. Then He gave us His Body and Blood in the Eucharist. Service and sacrifice, humility and communion: this is the heart of Holy Thursday. Jesus asks us to love one another as He has loved us.',
+  p:'Lord Jesus, You knelt to serve and gave Yourself as our food. Make me humble, make me loving, and keep me close to You in the Eucharist. Amen.',
+  a:'Tonight, spend a few minutes in silent prayer with Jesus, as He prayed in the Garden.'},
+ {t:'Good Friday: It Is Finished',v:['But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed.','Isaiah 53:5'],
+  r:'Today Jesus gave His life on the cross. “It is finished,” He said: the work of our salvation is complete. Every wound He bore was for us, every pain was for our healing. Today is a day for silence, gratitude and love. Stay near the cross with Mary.',
+  p:'Lord Jesus, by Your holy cross You have redeemed the world. Thank You for loving me this much. Have mercy on me, and on the whole world. Amen.',
+  a:'Pray the Way of the Cross today in the Prayer Library, ideally at 3 PM.',open:'way'},
+ {t:'Holy Saturday: Waiting in Hope',v:['It is good that a man should both hope and quietly wait for the salvation of the LORD.','Lamentations 3:26'],
+  r:'Holy Saturday is quiet. Jesus lies in the tomb. The disciples are hiding, afraid. Mary waits in faith. Many of us know what it feels like to live in a Holy Saturday, when God seems silent. But Sunday is coming. God is working, even in the silence.',
+  p:'Lord, when You seem silent, help me to wait in hope, as Mary did. I believe that Easter is coming. Amen.',
+  a:'Keep a quiet day if you can, with less TV and more prayer, waiting for Easter.'}
+];
+/* EASTER WEEK (Domingo de Páscoa … Domingo da Misericórdia, 8 dias),
+   DIVINE MERCY NOVENA (Sexta-feira Santa … sábado depois da Páscoa, 9 dias),
+   PENTECOST NOVENA (9 dias depois da Ascensão + Domingo de Pentecostes) */
+const SJ_EASTER=[
+ {t:'He Is Risen!',v:['He is not here: for he is risen, as he said. Come, see the place where the Lord lay.','Matthew 28:6'],
+  r:'Alleluia! Christ is risen! The tomb is empty, death is defeated, and nothing will ever be the same. Every sorrow you carry, every grave you have stood beside, every fear about the future: all of it is changed by this morning. Because He lives, we too shall live. Rejoice today, and let your heart sing.',
+  p:'Risen Lord Jesus, alleluia! You have conquered sin and death. Fill my heart and my home with Easter joy, and let me live as a child of the resurrection. Amen.',
+  a:'Greet your family today with the ancient Easter greeting: “Christ is risen!” — “He is risen indeed!”'},
+ {t:'All Hail',v:['And as they went to tell his disciples, behold, Jesus met them, saying, All hail. And they came and held him by the feet, and worshipped him.','Matthew 28:9'],
+  r:'The women ran from the tomb with fear and great joy, and on the road Jesus Himself met them. They held His feet. He was real, alive, and close enough to touch. The risen Jesus is not a memory or an idea. He meets us on our road too, in prayer, in the Eucharist, in the people we love.',
+  p:'Jesus, meet me on my road today. Let me recognize You, hold on to You, and worship You with joy. Amen.',
+  a:'Go for a short walk today, if you are able, and talk to the risen Jesus as you go.'},
+ {t:'He Called Her by Name',v:['Jesus saith unto her, Mary. She turned herself, and saith unto him, Rabboni; which is to say, Master.','John 20:16'],
+  r:'Mary Magdalene was weeping at the tomb and did not recognize Jesus, until He spoke her name. Then she knew. The risen Lord knows your name too. In the middle of your tears, He speaks it with love. Listen for His voice today.',
+  p:'Risen Jesus, speak my name, and let me know that it is You. Dry my tears with Your Easter joy. Amen.',
+  a:'In your prayer today, imagine Jesus saying your name with love. Stay with that moment.'},
+ {t:'Our Hearts Burned Within Us',v:['And they said one to another, Did not our heart burn within us, while he talked with us by the way, and while he opened to us the scriptures?','Luke 24:32'],
+  r:'Two discouraged disciples walked to Emmaus, sure that all their hopes had died. A stranger walked with them, explained the Scriptures, and broke bread with them. Then their eyes were opened: it was Jesus. When we read Scripture and receive Communion, Jesus walks with us too, even when we do not notice.',
+  p:'Stay with us, Lord, for it is toward evening. Walk with me, open the Scriptures to me, and make my heart burn with love for You. Amen.',
+  a:'Read the Emmaus story, Luke 24:13-35, today.'},
+ {t:'Peace Be Unto You',v:['Then the same day at evening, being the first day of the week, when the doors were shut where the disciples were assembled for fear of the Jews, came Jesus and stood in the midst, and saith unto them, Peace be unto you.','John 20:19'],
+  r:'The disciples were hiding behind locked doors, full of fear and shame. Jesus did not scold them. His first word was “Peace.” Whatever doors you have locked out of fear, the risen Jesus can come through them. He brings peace, not blame.',
+  p:'Risen Lord, come through the locked doors of my heart. Take away my fear, and give me Your peace. Amen.',
+  a:'Offer someone a sign of peace today: a kind word, a hug, or a call.'},
+ {t:'Come and Dine',v:['Jesus saith unto them, Come and dine.','John 21:12'],
+  r:'After a long night of catching nothing, the disciples found Jesus on the shore with a fire and breakfast ready. The risen Lord of the universe cooked fish for His tired friends. He cares about our ordinary needs: food, rest, company. Bring Him your everyday needs today.',
+  p:'Jesus, thank You for caring about the small things in my life. Feed me, rest me, and keep me company today. Amen.',
+  a:'Pray a grace before every meal today, thanking Jesus for His care.'},
+ {t:'Go Into All the World',v:['And he said unto them, Go ye into all the world, and preach the gospel to every creature.','Mark 16:15'],
+  r:'The good news of Easter is too wonderful to keep to ourselves. You do not have to be a preacher to share it. A word of hope to a worried friend, a prayer offered for a neighbor, a faith that shines through hard times: these preach the Gospel more than many sermons.',
+  p:'Lord, make me a witness to Your resurrection. Let my words and my life tell others that You are alive. Amen.',
+  a:'Share an Easter blessing or a favorite verse with someone today.'},
+ {t:'Divine Mercy Sunday: My Lord and My God',v:['Thomas saith unto him, Because thou hast seen me, thou hast believed: blessed are they that have not seen, and yet have believed.','John 20:29'],
+  r:'Thomas doubted until he saw Jesus’ wounds. Then he cried, “My Lord and my God!” Jesus blessed all of us who believe without seeing. Today is Divine Mercy Sunday, when we celebrate the endless mercy flowing from those same wounds. Whatever you have done, His mercy is greater. Jesus, I trust in You.',
+  p:'My Lord and my God! Jesus, I trust in You. Pour out Your mercy on me, on my family, and on the whole world. Amen.',
+  a:'Pray the Chaplet of Divine Mercy today in the Prayer Library.',open:'mercy'}
+];
+const SJ_MERCY=[
+ {t:'Day 1 · All of Humanity',v:['But God commendeth his love toward us, in that, while we were yet sinners, Christ died for us.','Romans 5:8'],
+  r:'The Divine Mercy Novena begins on Good Friday and ends on the eve of Divine Mercy Sunday. Each day we bring a different group of souls to the merciful Heart of Jesus. Today we bring all of humanity, especially sinners. That includes us. Jesus died for us while we were still sinners. His mercy is for everyone.',
+  p:'Most merciful Jesus, I bring You the whole human family, especially sinners, and myself among them. Have mercy on us, and on the whole world. Amen.',
+  a:'Pray the Chaplet of Divine Mercy for all sinners.',open:'mercy'},
+ {t:'Day 2 · Priests and Religious',v:['The harvest truly is plenteous, but the labourers are few; Pray ye therefore the Lord of the harvest, that he will send forth labourers into his harvest.','Matthew 9:37-38'],
+  r:'Today we pray for priests, religious sisters and brothers, and all who serve the Church. They carry heavy burdens and need our prayers. Think of the priest who baptized you, the sister who taught you, your parish priest today. Bring them to the merciful Heart of Jesus.',
+  p:'Merciful Jesus, bless our priests and religious. Give them strength, holiness and joy. Send more workers into Your harvest. Amen.',
+  a:'Pray the Chaplet for priests, and consider sending a thank-you note to your parish priest.',open:'mercy'},
+ {t:'Day 3 · The Faithful',v:['Let us not be weary in well doing: for in due season we shall reap, if we faint not.','Galatians 6:9'],
+  r:'Today we pray for all devout and faithful souls: the quiet, praying people who keep the Church alive. Many of you are among them. Your faithful prayer, year after year, is a treasure to God. Ask Him today to strengthen all His faithful ones, especially those who are tired.',
+  p:'Merciful Jesus, strengthen all Your faithful people. When we grow tired of doing good, renew our hearts and keep us faithful to the end. Amen.',
+  a:'Pray the Chaplet for the faithful, especially the members of your parish.',open:'mercy'},
+ {t:'Day 4 · Those Who Do Not Know Him',v:['For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.','John 3:16'],
+  r:'Today we pray for those who do not believe in God or who do not yet know Jesus. Many of us have loved ones in this group: children, grandchildren, friends. Do not lose hope. Your prayers reach places your words cannot. God loves them even more than you do.',
+  p:'Merciful Jesus, I bring You those who do not know You, especially [names]. Let the light of Your love reach their hearts. Amen.',
+  a:'Pray the Chaplet for those you love who do not believe.',open:'mercy'},
+ {t:'Day 5 · Those Separated From the Church',v:['That they all may be one; as thou, Father, art in me, and I in thee, that they also may be one in us.','John 17:21'],
+  r:'On the night before He died, Jesus prayed that His followers would be one. Today we pray for all Christians who are separated from one another, and for those who have left the Church. Many families know this pain. Bring them, with love, to the Heart of Jesus.',
+  p:'Merciful Jesus, heal the divisions among Your people. Bring home all who have wandered, and make us one in You. Amen.',
+  a:'Pray the Chaplet for unity in your family and in the Church.',open:'mercy'},
+ {t:'Day 6 · The Meek and the Little Ones',v:['Suffer little children, and forbid them not, to come unto me: for of such is the kingdom of heaven.','Matthew 19:14'],
+  r:'Today we pray for the meek and humble, and for little children. Jesus had a special tenderness for them. Pray for the children in your life, and for all children who suffer. Ask too for a humble, childlike heart of your own.',
+  p:'Merciful Jesus, protect all children, and bless the humble of heart. Make my heart gentle and humble like Yours. Amen.',
+  a:'Pray the Chaplet for children, naming the little ones in your family.',open:'mercy'},
+ {t:'Day 7 · Those Who Honor His Mercy',v:['Blessed are the merciful: for they shall obtain mercy.','Matthew 5:7'],
+  r:'Today we pray for all who honor and spread God’s mercy: those who forgive, who care for the suffering, who pray for sinners. Jesus promises that the merciful will receive mercy. Each time you forgive or show kindness, you become a channel of His mercy.',
+  p:'Merciful Jesus, make me a channel of Your mercy. Let my words, my prayers and my actions bring Your mercy to others. Amen.',
+  a:'Pray the Chaplet, and do one act of mercy today.',open:'mercy'},
+ {t:'Day 8 · The Souls in Purgatory',v:['It is therefore a holy and wholesome thought to pray for the dead, that they may be loosed from sins.','2 Maccabees 12:46 (Douay-Rheims)'],
+  r:'Today we pray for the souls in purgatory, being purified before they enter heaven. Our prayers can help them. Think of your parents, grandparents, spouse, friends who have gone before you. Your love for them does not end at death. It continues in prayer.',
+  p:'Eternal rest grant unto them, O Lord, and let perpetual light shine upon them. Merciful Jesus, bring the souls of my loved ones into Your heavenly home. Amen.',
+  a:'Pray the Chaplet for your deceased loved ones, naming each one.',open:'mercy'},
+ {t:'Day 9 · Lukewarm Souls',v:['Draw nigh to God, and he will draw nigh to you.','James 4:8'],
+  r:'On the last day of the novena, we pray for lukewarm souls, those whose love for God has grown cold. Sometimes that includes our own hearts. The cure is simple: draw near to God, and He draws near to us. Tomorrow is Divine Mercy Sunday. Let Him rekindle the fire.',
+  p:'Merciful Jesus, warm the hearts that have grown cold, beginning with mine. Set me on fire with love for You. Jesus, I trust in You. Amen.',
+  a:'Pray the Chaplet, and prepare your heart for Divine Mercy Sunday tomorrow.',open:'mercy'}
+];
+const SJ_PENTECOST=[
+ {t:'Waiting With Mary',v:['These all continued with one accord in prayer and supplication, with the women, and Mary the mother of Jesus, and with his brethren.','Acts 1:14'],
+  r:'After Jesus ascended to heaven, the disciples gathered in the upper room with Mary and prayed for nine days, waiting for the Holy Spirit. This was the first novena. For the next nine days, join them. Each day we will ask for one gift of the Holy Spirit.',
+  p:'Come, Holy Spirit, fill the hearts of Your faithful, and kindle in them the fire of Your love. Mary, pray with me as I wait. Amen.',
+  a:'Pray the Prayer to the Holy Spirit in the Prayer Library each day of this novena.',open:'holyspirit'},
+ {t:'The Gift of Wisdom',v:['If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.','James 1:5'],
+  r:'Wisdom is seeing life the way God sees it. It helps us know what truly matters and what does not. Many of you have gained wisdom through long years of joys and sorrows. Ask the Holy Spirit to deepen it, and to let you share it with the younger ones in your family.',
+  p:'Holy Spirit, give me the gift of wisdom. Help me to see my life as God sees it, and to share Your wisdom with others. Amen.',
+  a:'Share one piece of wisdom you have learned with a younger person this week.'},
+ {t:'The Gift of Understanding',v:['Thy word is a lamp unto my feet, and a light unto my path.','Psalm 119:105'],
+  r:'Understanding helps us grasp the truths of our faith more deeply, not just with our minds, but with our hearts. A Bible verse you have read a hundred times can suddenly come alive. Ask the Spirit to open your heart to the Scriptures.',
+  p:'Holy Spirit, give me the gift of understanding. Open my heart to Your word, and let it be a light for my path. Amen.',
+  a:'Read your favorite Bible passage slowly today, and ask the Spirit to show you something new.'},
+ {t:'The Gift of Counsel',v:['Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.','Proverbs 3:5-6'],
+  r:'Counsel is the gift of good judgment, of knowing the right thing to do in a particular situation. When we face decisions about health, money, family or where to live, we can ask the Holy Spirit to guide us.',
+  p:'Holy Spirit, give me the gift of counsel. Guide my decisions, and direct my paths in Your ways. Amen.',
+  a:'Bring one decision you are facing to the Holy Spirit in prayer today.'},
+ {t:'The Gift of Fortitude',v:['But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.','Isaiah 40:31'],
+  r:'Fortitude is courage and strength to do what is right and to endure what is hard. It is the gift of the martyrs, and also the gift of everyone who faces illness, loss or loneliness with faith. Ask for it today.',
+  p:'Holy Spirit, give me the gift of fortitude. Strengthen me in my weakness, and give me courage for whatever lies ahead. Amen.',
+  a:'Pray today for someone facing a hard battle with illness.'},
+ {t:'The Gift of Knowledge',v:['And we know that all things work together for good to them that love God, to them who are the called according to his purpose.','Romans 8:28'],
+  r:'The gift of knowledge helps us see God’s hand in all things, including the creation around us and the events of our lives. Looking back, many of us can see how God brought good even out of painful moments.',
+  p:'Holy Spirit, give me the gift of knowledge. Help me to see Your hand at work in every part of my life. Amen.',
+  a:'Remember one painful moment in your life from which God brought something good. Thank Him for it.'},
+ {t:'The Gift of Piety',v:['For ye have not received the spirit of bondage again to fear; but ye have received the Spirit of adoption, whereby we cry, Abba, Father.','Romans 8:15'],
+  r:'Piety is the gift of loving God as our Father, with the trust and affection of a child. It makes prayer a joy instead of a duty. You are never too old to be a child of God.',
+  p:'Holy Spirit, give me the gift of piety. Let me love God as my Father, and pray to Him with the trust of a little child. Amen.',
+  a:'Begin your prayers today with the word “Abba, Father.”'},
+ {t:'The Gift of Fear of the Lord',v:['The fear of the LORD is the beginning of wisdom.','Psalm 111:10'],
+  r:'Fear of the Lord is not being afraid of God. It is awe and wonder at His greatness, and a loving desire never to offend Him. It is the respect a child has for a good father, mixed with amazement at how much He loves us.',
+  p:'Holy Spirit, give me the gift of holy fear: awe at God’s greatness and love, and a heart that never wants to offend Him. Amen.',
+  a:'Step outside and look at the sky for a moment today, in wonder at God’s greatness.'},
+ {t:'The Fruit of the Spirit',v:['But the fruit of the Spirit is love, joy, peace, longsuffering, gentleness, goodness, faith, Meekness, temperance.','Galatians 5:22-23'],
+  r:'When the Holy Spirit lives in us, His fruit begins to grow: love, joy, peace, patience, kindness. Which of these does your heart need most today? Ask for it on this last day of the novena. Tomorrow is Pentecost.',
+  p:'Holy Spirit, let Your fruit grow in me: love, joy, peace, patience, gentleness, goodness, faithfulness and self-control. Amen.',
+  a:'Choose one fruit of the Spirit to practice especially today.'},
+ {t:'Pentecost: Filled With the Holy Ghost',v:['And suddenly there came a sound from heaven as of a rushing mighty wind, and it filled all the house where they were sitting. And there appeared unto them cloven tongues like as of fire, and it sat upon each of them. And they were all filled with the Holy Ghost.','Acts 2:2-4'],
+  r:'Happy Pentecost, the birthday of the Church! The Holy Spirit came like wind and fire, and frightened disciples became bold witnesses. The same Spirit lives in you since your Baptism. Today, ask Him to fill you anew, with fresh fire, fresh love and fresh courage.',
+  p:'Come, Holy Spirit! Fill my heart and kindle in me the fire of Your love. Renew me, and renew the face of the earth. Amen.',
+  a:'Wear something red today as a sign of the Holy Spirit’s fire.'}
+];
+/* ALL SOULS WEEK (1–8 nov), THANKSGIVING (3 dias: terça a quinta), FESTAS DE UM DIA */
+const SJ_SOULS=[
+ {t:'All Saints: A Great Multitude',v:['After this I beheld, and, lo, a great multitude, which no man could number, of all nations, and kindreds, and people, and tongues, stood before the throne, and before the Lamb, clothed with white robes, and palms in their hands.','Revelation 7:9'],
+  r:'Today we celebrate all the saints in heaven, not only the famous ones, but the countless ordinary people who loved God and now see Him face to face. Among them may be your grandmother, your mother, a dear friend. They are cheering you on. You belong to this great family, and one day you will join them.',
+  p:'All you holy men and women of God, pray for us. Lord, help me to live as a saint in my ordinary life, and bring me one day to join them before Your throne. Amen.',
+  a:'Remember one holy person you have known in your life, and thank God for them.'},
+ {t:'All Souls: Praying for Our Dead',v:['It is therefore a holy and wholesome thought to pray for the dead, that they may be loosed from sins.','2 Maccabees 12:46 (Douay-Rheims)'],
+  r:'Today the whole Church prays for the faithful departed. Love does not end at the grave. Our prayers can help those we love on their way to the fullness of heaven. This week, we will pray each day for different loved ones who have gone before us. It is one of the most beautiful acts of love we can still offer them.',
+  p:'Eternal rest grant unto them, O Lord, and let perpetual light shine upon them. May the souls of all the faithful departed, through the mercy of God, rest in peace. Amen.',
+  a:'Write down the names of all your loved ones who have died, and pray for each one this week.'},
+ {t:'For Our Parents',v:['In my Father’s house are many mansions: if it were not so, I would have told you. I go to prepare a place for you.','John 14:2'],
+  r:'Today we pray for our mothers and fathers who have died. They gave us life, and many gave us faith. Some relationships were tender, some were complicated. Bring all of it to God, the gratitude and the wounds. Ask Him to welcome them into the place Jesus prepared.',
+  p:'Lord, I pray for my mother and father. Thank You for the gift of their lives. Forgive their sins, heal what was broken between us, and give them eternal rest. Amen.',
+  a:'Look at a photograph of your parents today and pray for them.'},
+ {t:'For a Spouse',v:['Set me as a seal upon thine heart, as a seal upon thine arm: for love is strong as death.','Song of Solomon 8:6'],
+  r:'For those who have lost a husband or wife, the loneliness can be deep. Love is strong as death, says Scripture. The bond of love does not simply disappear. Today, pray for your spouse, or for the husbands and wives of your friends who have died, and ask God to comfort all who are widowed.',
+  p:'Lord, I entrust to You my beloved [name]. Give them eternal rest and joy in Your presence. Comfort my heart until we meet again. Amen.',
+  a:'Pray today for a widow or widower you know, and if you can, give them a call.'},
+ {t:'For Those Who Died Too Soon',v:['And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away.','Revelation 21:4'],
+  r:'Some deaths feel especially unfair: a child, a young person, someone taken suddenly. There are no easy answers. But Scripture gives us a promise: God Himself will wipe every tear away. Today we pray for all who died too soon, and for the families who still grieve them.',
+  p:'Lord, hold close all who died too soon. Comfort the parents and families who mourn them. Wipe away our tears, and fulfill Your promise of a world without death. Amen.',
+  a:'Pray today for a family who lost a child or young person.'},
+ {t:'For Friends and Neighbors',v:['Jesus said unto her, I am the resurrection, and the life: he that believeth in me, though he were dead, yet shall he live: And whosoever liveth and believeth in me shall never die.','John 11:25-26'],
+  r:'As the years pass, many of us lose friends, neighbors, coworkers and companions. Each loss takes a piece of our world with it. Today, pray for them by name, and thank God for the gifts of friendship they brought into your life.',
+  p:'Lord, thank You for the friends You gave me on my journey. Grant eternal rest to [names], and let us meet again in Your kingdom. Amen.',
+  a:'Remember a friend who has died, and thank God for one specific memory of them.'},
+ {t:'For the Forgotten Souls',v:['But the souls of the righteous are in the hand of God, and there shall no torment touch them.','Wisdom 3:1'],
+  r:'Many souls have no one left to pray for them. They have been forgotten by the world, but not by God. Today, offer your prayers for the forgotten souls. It is a hidden act of love, known only to God, and He treasures it.',
+  p:'Lord, I pray for the souls who have no one to pray for them. Let my prayer reach them, and bring them into Your light. Amen.',
+  a:'Pray one decade of the Rosary, or the Eternal Rest prayer ten times, for the forgotten souls.'},
+ {t:'Teach Us to Number Our Days',v:['So teach us to number our days, that we may apply our hearts unto wisdom.','Psalm 90:12'],
+  r:'On the last day of this week, we think of our own life with peace. Remembering that our days are numbered is not meant to frighten us. It helps us to live wisely: to forgive, to love, to pray, and to be ready to meet the Lord with joy. Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me.',
+  p:'Lord, teach me to number my days. Help me to live each one well, close to You, so that when my time comes, I may go home to You in peace. Amen.',
+  a:'Pray Psalm 23 slowly today.',open:'psalm23'}
+];
+const SJ_THANKS=[
+ {t:'The One Who Returned',v:['And one of them, when he saw that he was healed, turned back, and with a loud voice glorified God, And fell down on his face at his feet, giving him thanks.','Luke 17:15-16'],
+  r:'Ten lepers were healed, but only one came back to say thank you. Jesus noticed. This Thanksgiving week, let us be the one who returns. Before we ask God for anything else, let us remember what He has already done for us.',
+  p:'Lord, thank You for every healing, every answered prayer and every blessing in my life. Let me never forget to come back and say thank You. Amen.',
+  a:'Write a list of ten things God has done for you this year.'},
+ {t:'Forget Not All His Benefits',v:['Bless the LORD, O my soul, and forget not all his benefits.','Psalm 103:2'],
+  r:'It is easy to remember what went wrong and forget what went right. The psalmist talks to his own soul: do not forget! Count your blessings today, the big ones and the small ones: a warm home, a phone call, a good night’s sleep, a friend’s smile.',
+  p:'Bless the Lord, O my soul. Thank You, Lord, for all Your benefits, for the blessings I remember and the many I have forgotten. Amen.',
+  a:'Call or write to someone today to thank them for something they did for you.'},
+ {t:'Happy Thanksgiving',v:['Enter into his gates with thanksgiving, and into his courts with praise: be thankful unto him, and bless his name.','Psalm 100:4'],
+  r:'Happy Thanksgiving! Whether your table is full today or you are spending the day quietly, you can enter God’s presence with thanksgiving. Gratitude turns what we have into enough. Before the meal today, pause to thank the Giver of every good gift.',
+  p:'Bless us, O Lord, and these Thy gifts, which we are about to receive from Thy bounty, through Christ our Lord. Thank You for my family, my friends and all Your blessings. Amen.',
+  a:'Before the Thanksgiving meal, ask everyone at the table to share one thing they are thankful for.'}
+];
+/* Festas de um dia. when(y) devolve [mês, dia] ou um Date. */
+const SJ_FEASTS=[
+ {id:'patrick',md:[3,17],t:'Saint Patrick',sub:'Feast of Saint Patrick',v:['I can do all things through Christ which strengtheneth me.','Philippians 4:13'],
+  r:'Saint Patrick was kidnapped as a teenager and taken to Ireland as a slave. He escaped, and later chose to go back to the very people who had enslaved him, to bring them the Gospel. His famous prayer asks Christ to surround us on every side.',
+  p:'Christ with me, Christ before me, Christ behind me, Christ in me, Christ beneath me, Christ above me, Christ on my right, Christ on my left. Saint Patrick, pray for us. Amen.',
+  a:'Pray Saint Patrick’s words above when you leave the house today.'},
+ {id:'joseph',md:[3,19],t:'Saint Joseph',sub:'Solemnity of Saint Joseph',v:['Then Joseph being raised from sleep did as the angel of the Lord had bidden him, and took unto him his wife.','Matthew 1:24'],
+  r:'Saint Joseph is the protector of the Holy Family, of the Church, and of every family that asks for his help. He is also the patron of a happy death, because he died in the arms of Jesus and Mary. Bring him your family, your home and your needs today.',
+  p:'Saint Joseph, protector of families, watch over my family and my home. Help us in our needs, and be with us at the hour of our death. Amen.',
+  a:'Pray the Prayer to Saint Joseph in the Prayer Library.',open:'joseph'},
+ {id:'annunciation',md:[3,25],t:'The Annunciation',sub:'The angel’s message to Mary',v:['For with God nothing shall be impossible.','Luke 1:37'],
+  r:'Nine months before Christmas, the Church celebrates the day the angel Gabriel came to Mary, and the Son of God became man in her womb. The angel’s words are for you too: with God, nothing is impossible.',
+  p:'Holy Mary, you believed that nothing is impossible with God. Pray for me, that I may trust Him in the impossible situations of my life. Amen.',
+  a:'Pray the Angelus today at noon.',open:'angelus'},
+ {id:'mothers',when:y=>nthDow(y,5,0,2),t:'Mother’s Day',sub:'A prayer for mothers',v:['Her children arise up, and call her blessed.','Proverbs 31:28'],
+  r:'Today we thank God for mothers: our own, those who were like mothers to us, and the mothers we have become. We remember mothers who have died, and those whose hearts ache for children far away. And we turn to Mary, the mother Jesus gave to all of us from the cross.',
+  p:'Lord, bless all mothers. Thank You for my mother. Comfort mothers who grieve, and those whose children are far from home. Mary, our Mother, hold us close. Amen.',
+  a:'Pray for your mother today, living or deceased, and tell a mother you know that she is loved.'},
+ {id:'memorial',when:y=>lastDow(y,5,1),t:'Memorial Day',sub:'Praying for the fallen',v:['Greater love hath no man than this, that a man lay down his life for his friends.','John 15:13'],
+  r:'Today America remembers the men and women who gave their lives in military service. Many families still carry this loss. We pray for the fallen, for their families, and for peace among nations.',
+  p:'Eternal rest grant unto those who gave their lives for others, O Lord. Comfort their families, and grant our world Your peace. Amen.',
+  a:'Pause for a moment of silence at 3 PM and pray for those who died in service.'},
+ {id:'fathers',when:y=>nthDow(y,6,0,3),t:'Father’s Day',sub:'A prayer for fathers',v:['Honour thy father and thy mother: that thy days may be long upon the land which the LORD thy God giveth thee.','Exodus 20:12'],
+  r:'Today we thank God for fathers and grandfathers, and for all men who have been fathers to others. Some of us have wonderful memories, some have wounds. Bring them all to God our Father, who never fails, and to Saint Joseph, the model of every father.',
+  p:'Heavenly Father, bless all fathers. Thank You for my father. Heal what was wounded, and give rest to the fathers who have died. Saint Joseph, pray for us. Amen.',
+  a:'Pray for your father and grandfathers today, by name.'},
+ {id:'sacredheart',easter:68,t:'The Sacred Heart of Jesus',sub:'Solemnity of the Sacred Heart',v:['Take my yoke upon you, and learn of me; for I am meek and lowly in heart: and ye shall find rest unto your souls.','Matthew 11:29'],
+  r:'Today we honor the Heart of Jesus, pierced on the cross and burning with love for every person. His Heart is gentle and humble, never tired of forgiving, never too busy to listen. Rest your heart in His today.',
+  p:'Most Sacred Heart of Jesus, I place all my trust in You. Make my heart like unto Thine. Amen.',
+  a:'Pray the Prayer to the Sacred Heart in the Prayer Library.',open:'sacredheart'},
+ {id:'july4',md:[7,4],t:'Independence Day',sub:'A prayer for our nation',v:['Blessed is the nation whose God is the LORD.','Psalm 33:12'],
+  r:'On this national holiday, we thank God for the gift of freedom, and we pray for our country: for our leaders, for peace in our communities, for families, and for the poor and forgotten. True freedom is found in living as children of God.',
+  p:'Lord, bless our nation. Give wisdom to our leaders, peace to our cities, and strength to our families. Let us use our freedom to do good. Amen.',
+  a:'Pray for your town and your neighbors today.'},
+ {id:'grandparents',md:[7,26],t:'Saints Joachim and Anne',sub:'Grandparents of Jesus',v:['The hoary head is a crown of glory, if it be found in the way of righteousness.','Proverbs 16:31'],
+  r:'Today the Church honors Saints Joachim and Anne, the parents of Mary and the grandparents of Jesus. They are the patrons of grandparents. Your love, your stories and your prayers are a precious inheritance for your grandchildren. Never underestimate the power of a grandparent’s prayer.',
+  p:'Saints Joachim and Anne, pray for all grandparents. Lord, bless my grandchildren. Keep them close to You, and let my faith be a light for them. Amen.',
+  a:'Call or send a message to your grandchildren today, and tell them you pray for them.'},
+ {id:'assumption',md:[8,15],t:'The Assumption of Mary',sub:'Mary taken up into heaven',v:['And there appeared a great wonder in heaven; a woman clothed with the sun, and the moon under her feet, and upon her head a crown of twelve stars.','Revelation 12:1'],
+  r:'Today we celebrate Mary being taken up, body and soul, into heaven. Where she has gone, we hope to follow. Her Assumption is a promise that our bodies too, tired and aching as they may be, are destined for glory.',
+  p:'Holy Mary, assumed into heaven, pray for us who are still on our journey. Help us to reach the home where you now live with your Son. Amen.',
+  a:'Pray the Hail Holy Queen today.',open:'hailqueen'},
+ {id:'marybirth',md:[9,8],t:'The Birthday of Mary',sub:'Nativity of the Blessed Virgin Mary',v:['For, behold, from henceforth all generations shall call me blessed.','Luke 1:48'],
+  r:'Happy birthday, Mother Mary! The Church celebrates Mary’s birth, the dawn before the sunrise of Christ. Just as we celebrate the birthdays of those we love, we celebrate the mother Jesus gave to all of us.',
+  p:'Happy birthday, Holy Mother. Thank you for saying yes to God. Pray for me, and for all my family. Amen.',
+  a:'Pray three Hail Marys as a birthday gift for Our Lady.'},
+ {id:'archangels',md:[9,29],t:'The Archangels',sub:'Saints Michael, Gabriel and Raphael',v:['For he shall give his angels charge over thee, to keep thee in all thy ways.','Psalm 91:11'],
+  r:'Today we honor the archangels: Michael, who defends us in spiritual battle; Gabriel, who brought the good news to Mary; and Raphael, whose name means “God heals.” God sends His angels to protect, guide and heal us.',
+  p:'Saint Michael, defend us. Saint Gabriel, bring us good news. Saint Raphael, heal us. Holy archangels, watch over me and my family. Amen.',
+  a:'Pray the Prayer to Saint Michael today.',open:'michael'},
+ {id:'angels',md:[10,2],t:'Guardian Angels',sub:'Feast of the Holy Guardian Angels',v:['Take heed that ye despise not one of these little ones; for I say unto you, That in heaven their angels do always behold the face of my Father which is in heaven.','Matthew 18:10'],
+  r:'From the day you were born, God has given you an angel to guard and guide you. Your angel has been with you through every joy and every sorrow. Today, say thank you to your faithful companion.',
+  p:'Angel of God, my guardian dear, to whom God’s love commits me here, ever this day be at my side, to light and guard, to rule and guide. Amen.',
+  a:'Teach the Guardian Angel prayer to a grandchild, or pray it for them.',open:'guardian'},
+ {id:'francis',md:[10,4],t:'Saint Francis of Assisi',sub:'Feast of Saint Francis',v:['O give thanks unto the LORD; for he is good: for his mercy endureth for ever.','Psalm 136:1'],
+  r:'Saint Francis gave up wealth to live simply and joyfully, praising God in all creation: brother sun, sister moon, every bird and flower. He reminds us that true joy comes from God, not from possessions.',
+  p:'Lord, make me an instrument of Your peace. Saint Francis, teach me to live simply, to love creation, and to find my joy in God. Amen.',
+  a:'Pray the Peace Prayer of Saint Francis in the Prayer Library.',open:'francis'},
+ {id:'rosary',md:[10,7],t:'Our Lady of the Rosary',sub:'Feast of the Holy Rosary',v:['But Mary kept all these things, and pondered them in her heart.','Luke 2:19'],
+  r:'Today the Church celebrates Our Lady of the Rosary. In the Rosary, we ponder the life of Jesus with Mary, bead by bead, as she pondered it in her heart. It is a simple prayer, and also a powerful one. Many saints called it their weapon.',
+  p:'Queen of the Most Holy Rosary, pray for us. Teach me to ponder the life of your Son in my heart, as you did. Amen.',
+  a:'Pray one decade of the Rosary today — you can pray it with us using the green phone button.',rosary:1},
+ {id:'veterans',md:[11,11],t:'Veterans Day',sub:'A prayer for those who served',v:['Blessed are the peacemakers: for they shall be called the children of God.','Matthew 5:9'],
+  r:'Today we honor all who served in the armed forces, many of whom carry wounds, visible and invisible. Pray for veterans in your family and community, for their healing and peace, and for a world without war.',
+  p:'Lord, bless all who have served our country. Heal their wounds of body and spirit, and give them Your peace. Amen.',
+  a:'Thank a veteran today, or pray for one by name.'},
+ {id:'christking',advent:-7,t:'Christ the King',sub:'Solemnity of Our Lord Jesus Christ, King of the Universe',v:['Jesus answered, Thou sayest that I am a king. To this end was I born, and for this cause came I into the world, that I should bear witness unto the truth.','John 18:37'],
+  r:'On the last Sunday of the Church year, we celebrate Jesus as King of all creation. His crown was made of thorns, and His throne was a cross. He rules not by force but by love. Let Him be King of your heart, your home and your days.',
+  p:'Lord Jesus, King of the universe, reign in my heart. I give You my life, my family and my future. Thy kingdom come. Amen.',
+  a:'Next Sunday Advent begins. Get ready for the Advent Journey here in the app!'}
+];
+
+const DAY=864e5;
+const pad=n=>(n<10?'0':'')+n;
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const mk=(y,m,d)=>new Date(y,m-1,d);
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const diff=(a,b)=>Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/DAY);
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return mk(y,mo,da)}
+function advent1(y){const x=mk(y,12,25),w=x.getDay();return add(x,-(w===0?28:w+21))}
+function nthDow(y,m,dow,n){const f=mk(y,m,1);return mk(y,m,1+((dow-f.getDay()+7)%7)+7*(n-1))}
+function lastDow(y,m,dow){const l=new Date(y,m,0);return add(l,-((l.getDay()-dow+7)%7))}
+window.nthDow=nthDow;window.lastDow=lastDow;
+
+/* data de hoje (com modo de teste ?scdate=) */
+function today(){
+ try{const q=new URLSearchParams(location.search).get('scdate');
+  if(q==='off')sessionStorage.removeItem('scdate');else if(q)sessionStorage.setItem('scdate',q);
+  const s=sessionStorage.getItem('scdate');if(s&&/^\d{4}-\d{2}-\d{2}$/.test(s)){const p=s.split('-').map(Number);return mk(p[0],p[1],p[2])}}catch(e){}
+ const n=new Date();return mk(n.getFullYear(),n.getMonth()+1,n.getDate());
+}
+
+/* ---------- definição das jornadas ---------- */
+const META={
+ advent:{name:'Advent Journey',emo:'🕯️',c1:'#6b3fa0',c2:'#2a1650',sub:'Prepare your heart for Christmas, one day at a time.',intro:'Each day until Christmas: a verse, a short reflection, a prayer and one small step.'},
+ christmas:{name:'The 12 Days of Christmas',emo:'⭐',c1:'#b0322f',c2:'#5a1420',sub:'Christmas is not one day. It is a season of joy.',intro:'From Christmas Day to the Epiphany, stay close to the Child of Bethlehem.'},
+ lent:{name:'40 Days of Lent',emo:'✝️',c1:'#5a2a6e',c2:'#1e0f2c',sub:'Walk with Jesus from Ash Wednesday to Easter.',intro:'A daily verse, reflection, prayer and small step, all the way to the empty tomb.'},
+ mercy:{name:'Divine Mercy Novena',emo:'❤️',c1:'#b8323a',c2:'#1f4f9a',sub:'Nine days from Good Friday to Divine Mercy Sunday.',intro:'Each day, bring a different group of souls to the merciful Heart of Jesus.'},
+ easter:{name:'Easter Week',emo:'🌅',c1:'#d9a63a',c2:'#7a4f12',sub:'Christ is risen! Eight days of Easter joy.',intro:'Meet the risen Jesus day by day, from Easter Sunday to Divine Mercy Sunday.'},
+ pentecost:{name:'Pentecost Novena',emo:'🔥',c1:'#d9482b',c2:'#6e1a10',sub:'Pray with Mary for the gifts of the Holy Spirit.',intro:'The Church’s first novena: nine days of prayer, then the fire of Pentecost.'},
+ souls:{name:'A Week for Our Departed',emo:'🕊️',c1:'#4b5d7a',c2:'#1b2233',sub:'All Saints and All Souls: praying for those we love.',intro:'Eight days to remember and pray for those who have gone before us.'},
+ thanks:{name:'Three Days of Thanksgiving',emo:'🍂',c1:'#d08a2e',c2:'#6b3a10',sub:'Count your blessings and give thanks to God.',intro:'Three short days of gratitude leading up to Thanksgiving Day.'}
+};
+function build(kind,y){ /* devolve {id,kind,start,days:[{date,e}]} para o ano litúrgico/civil y */
+ const L=[];let s;
+ if(kind==='advent'){s=advent1(y);for(let d=s;d<=mk(y,12,24);d=add(d,1)){const e=d.getMonth()===11?SJ_ADVENT[d.getDate()]:SJ_ADVENT_PRE[Math.max(0,SJ_ADVENT_PRE.length-diff(d,mk(y,12,1)))];L.push({date:d,e})}}
+ else if(kind==='christmas'){s=mk(y,12,25);for(let i=0;i<13;i++){const d=add(s,i);L.push({date:d,e:SJ_CHRISTMAS[pad(d.getMonth()+1)+'-'+pad(d.getDate())]})}}
+ else if(kind==='lent'){s=add(easter(y),-46);SJ_LENT.forEach((e,i)=>L.push({date:add(s,i),e}))}
+ else if(kind==='mercy'){s=add(easter(y),-2);SJ_MERCY.forEach((e,i)=>L.push({date:add(s,i),e}))}
+ else if(kind==='easter'){s=easter(y);SJ_EASTER.forEach((e,i)=>L.push({date:add(s,i),e}))}
+ else if(kind==='pentecost'){s=add(easter(y),40);SJ_PENTECOST.forEach((e,i)=>L.push({date:add(s,i),e}))}
+ else if(kind==='souls'){s=mk(y,11,1);SJ_SOULS.forEach((e,i)=>L.push({date:add(s,i),e}))}
+ else if(kind==='thanks'){s=add(nthDow(y,11,4,4),-2);SJ_THANKS.forEach((e,i)=>L.push({date:add(s,i),e}))}
+ return {id:kind+'-'+y,kind,start:L[0].date,end:L[L.length-1].date,days:L.filter(x=>x.e)};
+}
+function active(t){
+ t=t||today();const out=[];
+ for(const y of [t.getFullYear()-1,t.getFullYear()])for(const k of Object.keys(META)){
+  const j=build(k,y);if(t>=j.start&&t<=j.end){j.idx=j.days.findIndex(x=>diff(x.date,t)===0);if(j.idx>-1)out.push(j)}
+ }
+ const ord=['easter','lent','mercy','pentecost','advent','christmas','souls','thanks'];
+ return out.sort((a,b)=>ord.indexOf(a.kind)-ord.indexOf(b.kind));
+}
+function feastsToday(t){
+ t=t||today();const y=t.getFullYear();
+ return SJ_FEASTS.filter(f=>{let d;
+  if(f.md)d=mk(y,f.md[0],f.md[1]);else if(f.when)d=f.when(y);else if(f.easter!=null)d=add(easter(y),f.easter);else if(f.advent!=null)d=add(advent1(y),f.advent);
+  return d&&diff(d,t)===0});
+}
+
+/* ---------- progresso (no celular) ---------- */
+let P={};try{P=JSON.parse(localStorage.getItem('scSeason')||'{}')||{}}catch(e){P={}}
+P.done=P.done||{};P.fs=P.fs||'n';
+const saveP=()=>{try{localStorage.setItem('scSeason',JSON.stringify(P))}catch(e){}};
+const isDone=(j,i)=>(P.done[j.id]||[]).includes(key(j.days[i].date));
+function markDone(j,i){const a=P.done[j.id]=P.done[j.id]||[];const k=key(j.days[i].date);if(!a.includes(k)){a.push(k);saveP();return true}return false}
+const doneCount=j=>(P.done[j.id]||[]).length;
+
+/* ---------- utilidades de tela ---------- */
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=(d,long)=>d.toLocaleDateString('en-US',long?{weekday:'long',month:'long',day:'numeric'}:{weekday:'short',month:'short',day:'numeric'});
+const T=(n,p)=>{try{window.scTrack&&window.scTrack(n,p)}catch(e){}};
+const toastS=m=>{try{toast(m)}catch(e){}};
+const BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const ov=()=>document.getElementById('sjOv'),body=()=>document.getElementById('sjBody');
+function theme(el,m){el.style.setProperty('--c1',m.c1);el.style.setProperty('--c2',m.c2)}
+function burst(){const w=document.createElement('div');w.className='sj-burst';for(let i=0;i<16;i++){const s=document.createElement('span');s.textContent=i%3?'✦':'✝';s.style.left=(10+Math.random()*80)+'%';s.style.top=(55+Math.random()*30)+'%';s.style.animationDelay=(Math.random()*.5)+'s';w.appendChild(s)}document.body.appendChild(w);setTimeout(()=>w.remove(),2400)}
+
+/* ---------- Home + menu ☰ More ---------- */
+function renderHome(){
+ const box=document.getElementById('sjHome');const t=today();
+ const js=active(t),fs=feastsToday(t);
+ if(box){
+  box.innerHTML=js.map(j=>{const m=META[j.kind],e=j.days[j.idx].e,done=isDone(j,j.idx),pct=Math.round(100*doneCount(j)/j.days.length);
+   return '<button type="button" class="sj-card" data-sj="'+j.id+'" style="--c1:'+m.c1+';--c2:'+m.c2+'"><span class="sj-emo">'+m.emo+'</span><span class="sj-k">'+E(m.name)+' · Day '+(j.idx+1)+' of '+j.days.length+'</span><b>'+E(e.t)+'</b><span class="sj-s">'+(done?'You prayed today. Come back tomorrow for Day '+(j.idx+2<=j.days.length?j.idx+2:j.days.length)+'.':'Tap for today’s verse, reflection, prayer and small step.')+'</span>'+(done?'<span class="sj-ok">✓ Prayed today</span>':'')+'<span class="sj-prog"><i style="width:'+pct+'%"></i></span></button>'}).join('')
+  +fs.map(f=>'<button type="button" class="sj-card feast" data-sjf="'+f.id+'" style="--c1:#3f6fd1;--c2:#1b2f66"><span class="sj-emo">✨</span><span class="sj-k">Today · '+E(f.sub)+'</span><b>'+E(f.t)+'</b><span class="sj-s">A short reading and prayer for today.</span></button>').join('');
+  box.querySelectorAll('[data-sj]').forEach(b=>b.onclick=()=>openJ(b.dataset.sj,true));
+  box.querySelectorAll('[data-sjf]').forEach(b=>b.onclick=()=>openF(b.dataset.sjf));
+  const sk='sjSeen-'+key(t);if(js.length&&!sessionStorage.getItem(sk)){try{sessionStorage.setItem(sk,1)}catch(e){}T('season_card_view',{journey:js.map(j=>j.kind).join(','),day:js[0].idx+1})}
+ }
+ /* item no ☰ More */
+ let mi=document.getElementById('mmSeason');const first=js[0];
+ if(first){
+  if(!mi){const ref=document.getElementById('mmRosary');if(ref){mi=document.createElement('button');mi.type='button';mi.className='mm-item';mi.id='mmSeason';ref.parentNode.insertBefore(mi,ref)}}
+  if(mi){const m=META[first.kind];mi.hidden=false;mi.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3v18M7 8h10"/></svg><span>'+E(m.name)+'<small>Day '+(first.idx+1)+' of '+first.days.length+(isDone(first,first.idx)?' · prayed today ✓':' · today’s prayer is ready')+'</small></span><i>›</i>';
+   mi.onclick=()=>{try{mmClose()}catch(e){}openJ(first.id,true)}}
+ }else if(mi)mi.hidden=true;
+}
+
+/* ---------- navegação ---------- */
+let stack=[],skip=0;
+function show(v,arg,push){if(push!==false){stack.push([v,arg]);try{history.pushState({sj:stack.length},'')}catch(e){}}({journey,day,feast})[v](arg);ov().scrollTop=0}
+function applyFs(){const o=ov();o.classList.remove('fs-l','fs-x');if(P.fs!=='n')o.classList.add('fs-'+P.fs)}
+function openOv(){stack=[];skip=0;applyFs();ov().classList.add('on');document.body.classList.add('nos')}
+function closeOv(){ov().classList.remove('on');document.body.classList.remove('nos');stack=[];renderHome()}
+function findJ(id){const k=id.split('-')[0],y=+id.split('-')[1];const j=build(k,y);const t=today();j.idx=j.days.findIndex(x=>diff(x.date,t)===0);return j}
+/* abre a jornada; se direct=true e hoje ainda não foi rezado, vai direto para o dia de hoje */
+function openJ(id,direct){const j=findJ(id);openOv();show('journey',id);if(direct&&j.idx>-1&&!isDone(j,j.idx))show('day',id+'|'+j.idx)}
+function openF(fid){openOv();show('feast',fid)}
+window.addEventListener('popstate',()=>{
+ if(!ov().classList.contains('on'))return;
+ if(skip>0){skip--;return}
+ stack.pop();if(!stack.length){closeOv();return}const t=stack[stack.length-1];show(t[0],t[1],false);
+});
+function bar(title,right){return '<div class="sj-bar"><button type="button" class="sj-back" id="sjBack">'+BACK+'Back</button><h2>'+E(title)+'</h2>'+(right||'<span style="width:44px"></span>')+'</div>'}
+function sizes(){return '<span class="sj-sizes"><button type="button" class="sj-ibtn" id="sjSm" aria-label="Smaller text" style="font-size:14px">A</button><button type="button" class="sj-ibtn" id="sjLg" aria-label="Bigger text" style="font-size:21px">A</button></span>'}
+function bindCommon(){
+ const b=document.getElementById('sjBack');if(b)b.onclick=()=>history.back();
+ const s=document.getElementById('sjSm');if(s)s.onclick=()=>{P.fs=P.fs==='x'?'l':'n';saveP();applyFs()};
+ const l=document.getElementById('sjLg');if(l)l.onclick=()=>{P.fs=P.fs==='n'?'l':'x';saveP();applyFs()};
+}
+
+/* ---------- telas ---------- */
+function journey(id){
+ const j=findJ(id),m=META[j.kind],t=today(),n=doneCount(j),sofar=j.idx>-1?j.idx+1:j.days.filter(x=>x.date<=t).length;
+ const h=body();
+ h.innerHTML=bar(m.name)
+  +'<div class="sj-hero" id="sjHero"><div class="sj-emo2">'+m.emo+'</div><h1>'+E(m.name)+'</h1><p>'+E(m.sub)+'</p><div class="sj-stats"><span>Day '+sofar+' of '+j.days.length+'</span><span>✓ '+n+' prayed</span></div></div>'
+  +(j.idx>-1?'<button type="button" class="sj-today" data-day="'+j.idx+'"><small>Today · '+E(fmt(j.days[j.idx].date,true))+'</small><b>'+E(j.days[j.idx].e.t)+'</b><span>'+E(j.days[j.idx].e.v[1])+'</span><em>'+(isDone(j,j.idx)?'✓ Prayed · Read again':'Pray today’s reading')+'</em></button>':'')
+  +'<p style="margin:14px 4px 0;color:var(--mute);font-size:calc(15.5px*var(--sk));line-height:1.5">'+E(m.intro)+' Missed a day? Tap it below to catch up.</p>'
+  +'<p class="sj-sh">All days</p><div class="sj-list">'+j.days.map((x,i)=>{
+    const fut=diff(t,x.date)>0,dn=isDone(j,i),td=i===j.idx;
+    return '<button type="button" class="sj-row'+(dn?' done':'')+(td?' is-today':'')+'" '+(fut?'disabled':'data-day="'+i+'"')+'><span class="sj-n">'+(dn?'✓':i+1)+'</span><span class="sj-tx"><b>'+(fut?'Day '+(i+1):E(x.e.t))+'</b><span>'+E(fmt(x.date))+'</span></span><span class="sj-tag">'+(fut?'🔒 Opens '+E(x.date.toLocaleDateString('en-US',{month:'short',day:'numeric'})):td?'Today':dn?'':'Catch up ›')+'</span></button>'}).join('')+'</div>';
+ theme(document.getElementById('sjHero'),m);bindCommon();
+ h.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>show('day',id+'|'+b.dataset.day));
+}
+function reader(o){ /* o:{kick,e,meta,onAmen,done} */
+ const e=o.e;
+ return '<article class="sj-rd"><span class="sj-kick">'+E(o.kick)+'</span><h1>'+E(e.t)+'</h1>'
+  +'<div class="sj-verse"><p>“'+E(e.v[0])+'”</p><cite>'+E(e.v[1])+' (KJV)</cite></div>'
+  +'<p>'+E(e.r)+'</p><h3>Let us pray</h3><p class="sj-pray">'+E(e.p)+'</p>'
+  +'<div class="sj-step"><b>Your small step today</b>'+E(e.a)+'</div></article>'
+  +'<div class="sj-acts">'+(e.open||e.rosary?'<button type="button" class="sj-btn full" id="sjOpen">'+(e.rosary?'📞 Pray the Rosary with us':'📖 Open the prayer')+'</button>':'')
+  +'<button type="button" class="sj-btn" id="sjShare">Share</button><button type="button" class="sj-btn" id="sjCopy">Copy</button>'
+  +'<button type="button" class="sj-btn gold full" id="sjAmen">'+(o.done?'✓ Amen — prayed':'Amen — I prayed today')+'</button></div>';
+}
+function bindReader(e,onAmen){
+ bindCommon();
+ const txt='“'+e.v[0]+'” — '+e.v[1]+'\n\n'+e.p+'\n\n(from Sacred Chant)';
+ document.getElementById('sjShare').onclick=()=>{T('season_share',{what:e.t});if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{try{navigator.clipboard.writeText(txt);toastS('Copied. Paste it in a message.')}catch(x){}}};
+ document.getElementById('sjCopy').onclick=()=>{try{navigator.clipboard.writeText(txt);toastS('Copied')}catch(x){}};
+ const op=document.getElementById('sjOpen');
+ if(op)op.onclick=()=>{
+  if(e.rosary){T('season_link',{what:'rosary'});const n=stack.length;skip=0;stack=[];history.go(-n);setTimeout(()=>{ov().classList.remove('on');document.body.classList.remove('nos');try{window.openRosary&&window.openRosary()}catch(x){}},350);return}
+  if(window.openPrayerLibrary){T('season_link',{what:e.open});skip++;window.openPrayerLibrary(e.open)}
+ };
+ document.getElementById('sjAmen').onclick=onAmen;
+}
+function day(arg){
+ const p=arg.split('|'),j=findJ(p[0]),i=+p[1],x=j.days[i],m=META[j.kind];
+ T('season_open',{journey:j.kind,day:i+1,what:x.e.t});
+ body().innerHTML=bar(m.name,sizes())+reader({kick:'Day '+(i+1)+' · '+fmt(x.date,true),e:x.e,done:isDone(j,i)});
+ bindReader(x.e,()=>{const fresh=markDone(j,i);if(fresh){T('season_done',{journey:j.kind,day:i+1});burst();toastS(i===j.days.length-1?'You finished the whole journey. God bless you!':'Amen. Day '+(i+1)+' complete. See you tomorrow!')}else toastS('Amen. God bless you.');history.back()});
+}
+function feast(fid){
+ const f=SJ_FEASTS.find(x=>x.id===fid);if(!f){history.back();return}
+ T('feast_open',{what:fid});
+ body().innerHTML=bar(f.sub,sizes())+reader({kick:'Today · '+fmt(today(),true),e:f,done:false});
+ bindReader(f,()=>{T('feast_done',{what:fid});burst();toastS('Amen. God bless you.');history.back()});
+}
+
+/* ---------- iniciar e atualizar quando o dia muda ---------- */
+function boot(){try{renderHome()}catch(e){console.warn('season',e)}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+let lastK=key(today());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const k=key(today());if(k!==lastK){lastK=k}boot()}});
+setInterval(()=>{const k=key(today());if(k!==lastK){lastK=k;boot()}},60000);
+window.SJ={active,feastsToday,build,easter,advent1,today,renderHome,openJ,openF};
 })();
 </script>
 
