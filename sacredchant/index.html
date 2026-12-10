@@ -5088,6 +5088,7 @@ textarea.pc-in{min-height:96px;resize:vertical;font-size:17px;line-height:1.45}
  <div class="mm-grab"></div><h3>More</h3>
  <button type="button" class="mm-item" id="mmRosary"><svg viewBox="0 0 24 24"><circle cx="9.00" cy="12.80" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="6.48" cy="9.94" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="6.18" cy="6.15" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="8.22" cy="2.94" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="11.79" cy="1.60" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="15.44" cy="2.69" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="17.71" cy="5.75" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="17.67" cy="9.55" r="1.35" fill="#f7dc92" stroke="none"/><circle cx="15.36" cy="12.57" r="1.35" fill="#f7dc92" stroke="none"/><path d="M12 14.6v8M9.2 18h5.6" stroke-width="2"/></svg><span>Pray the Rosary together<small>A 5-minute call, out loud, with us</small></span><i>›</i></button>
  <button type="button" class="mm-item" id="mmDaily"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.6"/><path d="M3 9h18M12 9v11M12 9c-1.6-3.6-6-4.2-6-1.6 0 1.4 2.4 1.6 6 1.6zM12 9c1.6-3.6 6-4.2 6-1.6 0 1.4-2.4 1.6-6 1.6z"/></svg><span>Daily blessings<small>Daily reward, Bible quiz, giveaway &amp; novena</small></span><i>›</i></button>
+ <button type="button" class="mm-item" id="mmLibrary"><svg viewBox="0 0 24 24"><path d="M4 5.5c2.5-1 5.5-1 8 .8 2.5-1.8 5.5-1.8 8-.8v13c-2.5-1-5.5-1-8 .8-2.5-1.8-5.5-1.8-8-.8z"/><path d="M12 6.3v13M8 9.5h1.6M15.4 9.5H17"/></svg><span>Prayer Library<small>Classic prayers, chaplets, Way of the Cross</small></span><i>›</i></button>
  <button type="button" class="mm-item" data-mm="store"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 01-1.5 1.3H7.7a1.5 1.5 0 01-1.5-1.3z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg><span>Store<small>Special prayer programs</small></span><i>›</i></button>
  <button type="button" class="mm-item" data-mm="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-4.5 3.1-7 7.5-7s7.5 2.5 7.5 7"/></svg><span>Profile<small>Your account, text size and progress</small></span><i>›</i></button>
  <button type="button" class="mm-close" id="mmClose">Close</button>
@@ -5696,6 +5697,7 @@ function mmOpen(){$('#mmOv').classList.add('on');document.body.classList.add('mm
 function mmClose(){$('#mmOv').classList.remove('on');document.body.classList.remove('mm-open')}
 $('#tabMenu').onclick=e=>{e.stopPropagation();mmOpen()};
 $('#mmClose').onclick=mmClose;
+try{$('#mmLibrary').onclick=()=>{mmClose();openPrayerLibrary()}}catch(e){}
 try{$('#mmDaily').onclick=()=>{mmClose();go('more');try{scrollTo(0,0)}catch(e){}}}catch(e){}
 $('#mmOv').addEventListener('click',e=>{if(e.target===$('#mmOv'))mmClose()});
 document.querySelectorAll('[data-mm]').forEach(el=>el.onclick=()=>{mmClose();try{access(el.dataset.mm)}catch(x){go(el.dataset.mm)}});
@@ -6175,6 +6177,271 @@ try{const mr=document.getElementById('mmRosary');if(mr)mr.onclick=()=>{try{docum
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.live&&!st.paused)pause()});
 window.addEventListener('popstate',()=>{try{if($o().classList.contains('on'))close()}catch(e){}});
 window.__rs=st;
+})();
+</script>
+
+<style>
+/* ===== PRAYER LIBRARY (estilo Laudate) ===== */
+.pl-ov{position:fixed;inset:0;z-index:9980;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#0f1838 0%,#0b1230 100%);color:var(--ink);--plk:1}
+.pl-ov.on{display:block}
+.pl-ov.fs-l{--plk:1.15}.pl-ov.fs-x{--plk:1.32}
+.pl-wrap{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
+.pl-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;margin:0 -16px 6px;padding:10px 16px;background:rgba(11,18,48,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid rgba(160,185,245,.14)}
+.pl-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 6px;border:0;background:none;color:var(--acc,#8db2ff);font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.pl-back svg{width:22px;height:22px}
+.pl-bar h2{flex:1;margin:0;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.pl-ibtn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:inherit;font-weight:800}
+.pl-ibtn svg{width:22px;height:22px}
+.pl-ibtn.on{color:#ffcf5a;border-color:rgba(255,207,90,.6);background:rgba(255,207,90,.12)}
+.pl-hero{text-align:center;padding:10px 0 8px}
+.pl-hero h1{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:calc(34px*var(--plk));color:#fff3cf}
+.pl-hero p{margin:4px 0 0;color:var(--mute);font-size:calc(16px*var(--plk))}
+.pl-search{position:relative;margin:12px 0 14px}
+.pl-search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:22px;height:22px;color:var(--mute)}
+.pl-search input{width:100%;min-height:56px;padding:0 16px 0 50px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font:inherit;font-size:calc(18px*var(--plk))}
+.pl-sh{margin:20px 4px 8px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.pl-list{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.pl-row{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 14px;border:0;border-bottom:1px solid rgba(160,185,245,.14);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pl-row:last-child{border-bottom:0}
+.pl-row:active{background:rgba(255,255,255,.06)}
+.pl-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(247,220,146,.22),rgba(224,173,62,.08));color:var(--gold2);border:1px solid rgba(224,173,62,.35)}
+.pl-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pl-tx{flex:1;min-width:0}
+.pl-tx b{display:block;font-size:calc(18px*var(--plk));font-weight:800;line-height:1.25}
+.pl-tx span{display:block;margin-top:2px;font-size:calc(14.5px*var(--plk));color:var(--mute);line-height:1.35}
+.pl-go{flex:none;color:var(--mute);font-size:24px}
+.pl-star{flex:none;color:#ffcf5a;font-size:18px}
+.pl-empty{padding:16px;color:var(--mute);font-size:calc(16px*var(--plk));line-height:1.5;text-align:center}
+.pl-rd h1{margin:8px 0 4px;font-family:'Cormorant Garamond',Georgia,serif;font-size:calc(34px*var(--plk));line-height:1.12;color:#fff3cf}
+.pl-note{margin:0 0 14px;color:var(--mute);font-size:calc(15px*var(--plk));font-style:italic}
+.pl-rule{display:flex;align-items:center;gap:10px;margin:6px 0 18px}.pl-rule::before,.pl-rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(224,173,62,.6),transparent)}.pl-rule span{width:8px;height:8px;transform:rotate(45deg);background:var(--gold)}
+.pl-rd p{margin:0 0 16px;font-size:calc(21px*var(--plk));line-height:1.6;color:#eef3ff}
+.pl-rd p.vr{margin-bottom:8px}
+.pl-rd p.vr b{color:var(--gold2);margin-right:6px}
+.pl-rd p.r{margin-bottom:18px;font-weight:700}
+.pl-rd h3{margin:24px 0 8px;font-size:calc(15px*var(--plk));font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.pl-rd p.amen{font-family:'Cormorant Garamond',Georgia,serif}
+.pl-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:26px 0 8px}
+.pl-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font:inherit;font-size:16.5px;font-weight:800;cursor:pointer}
+.pl-btn.gold{border:0;color:#3b2a05;background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.pl-btn.full{grid-column:1/-1}
+.pl-btn svg{width:20px;height:20px}
+.pl-form label{display:block;margin:14px 0 6px;font-weight:800;font-size:15px;color:var(--mute)}
+.pl-form input,.pl-form textarea{width:100%;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font:inherit;font-size:19px;line-height:1.5}
+.pl-form textarea{min-height:220px;resize:vertical}
+.pl-tx b .pl-hl{display:inline;margin:0;font-size:inherit;line-height:inherit;background:rgba(255,207,90,.28);color:#fff;border-radius:3px}
+.pl-sizes{display:flex;gap:6px}
+</style>
+<section class="pl-ov" id="plOv" role="dialog" aria-modal="true" aria-label="Prayer Library"><div class="pl-wrap" id="plBody"></div></section>
+<script>
+/* =====================================================================
+   PRAYER LIBRARY — biblioteca de orações no estilo do Laudate
+   Abre pelo menu ☰ More. Favoritos e "My Prayers" ficam no celular (localStorage).
+   ===================================================================== */
+(function(){
+/* ===== PRAYER LIBRARY — content (traditional public-domain prayers + original texts) ===== */
+const PL_HM="Hail Mary, full of grace, the Lord is with thee. Blessed art thou among women, and blessed is the fruit of thy womb, Jesus. Holy Mary, Mother of God, pray for us sinners, now and at the hour of our death. Amen.";
+const PL_OF="Our Father, who art in heaven, hallowed be thy name; thy kingdom come, thy will be done on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from evil. Amen.";
+const PL_GB="Glory be to the Father, and to the Son, and to the Holy Spirit, as it was in the beginning, is now, and ever shall be, world without end. Amen.";
+const PL_CREED="I believe in God, the Father Almighty, Creator of heaven and earth; and in Jesus Christ, His only Son, our Lord; who was conceived by the Holy Spirit, born of the Virgin Mary, suffered under Pontius Pilate, was crucified, died, and was buried. He descended into hell; the third day He rose again from the dead; He ascended into heaven, and sits at the right hand of God, the Father Almighty; from thence He shall come to judge the living and the dead. I believe in the Holy Spirit, the holy Catholic Church, the communion of saints, the forgiveness of sins, the resurrection of the body, and life everlasting. Amen.";
+const PL_CONTRITION="O my God, I am heartily sorry for having offended Thee, and I detest all my sins because of Thy just punishments, but most of all because they offend Thee, my God, who art all good and deserving of all my love. I firmly resolve, with the help of Thy grace, to sin no more and to avoid the near occasion of sin. Amen.";
+
+const PL_SECTIONS=[
+ {id:'essential',t:'Essential Prayers',s:'The prayers every Christian knows by heart',ic:'cross',items:[
+  {id:'sign',t:'The Sign of the Cross',p:["In the name of the Father, and of the Son, and of the Holy Spirit. Amen."]},
+  {id:'ourfather',t:'Our Father',p:[PL_OF]},
+  {id:'hailmary',t:'Hail Mary',p:[PL_HM]},
+  {id:'glory',t:'Glory Be',p:[PL_GB]},
+  {id:'creed',t:"The Apostles' Creed",p:[PL_CREED]},
+  {id:'contrition',t:'Act of Contrition',p:[PL_CONTRITION]},
+  {id:'faith',t:'Act of Faith',p:["O my God, I firmly believe that Thou art one God in three divine Persons, Father, Son, and Holy Spirit. I believe that Thy divine Son became man and died for our sins, and that He will come to judge the living and the dead. I believe these and all the truths which the holy Catholic Church teaches, because Thou hast revealed them, who canst neither deceive nor be deceived. Amen."]},
+  {id:'hope',t:'Act of Hope',p:["O my God, relying on Thy infinite goodness and promises, I hope to obtain pardon of my sins, the help of Thy grace, and life everlasting, through the merits of Jesus Christ, my Lord and Redeemer. Amen."]},
+  {id:'love',t:'Act of Love',p:["O my God, I love Thee above all things, with my whole heart and soul, because Thou art all good and worthy of all love. I love my neighbor as myself for the love of Thee. I forgive all who have injured me, and ask pardon of all whom I have injured. Amen."]},
+  {id:'holyspirit',t:'Come, Holy Spirit',p:["Come, Holy Spirit, fill the hearts of Thy faithful and kindle in them the fire of Thy love.","V. Send forth Thy Spirit and they shall be created.","R. And Thou shalt renew the face of the earth.","Let us pray. O God, who by the light of the Holy Spirit didst instruct the hearts of the faithful, grant that by the same Holy Spirit we may be truly wise and ever enjoy His consolations. Through Christ our Lord. Amen."]},
+  {id:'eternalrest',t:'Eternal Rest',p:["Eternal rest grant unto them, O Lord, and let perpetual light shine upon them. May they rest in peace. May their souls and the souls of all the faithful departed, through the mercy of God, rest in peace. Amen."]}
+ ]},
+ {id:'daily',t:'Through the Day',s:'Morning, meals and night',ic:'sun',items:[
+  {id:'morning',t:'Morning Offering',p:["O Jesus, through the Immaculate Heart of Mary, I offer You my prayers, works, joys and sufferings of this day for all the intentions of Your Sacred Heart, in union with the Holy Sacrifice of the Mass throughout the world, in reparation for my sins, for the intentions of all my relatives and friends, and in particular for the intentions of the Holy Father. Amen."]},
+  {id:'beforemeals',t:'Grace Before Meals',p:["Bless us, O Lord, and these Thy gifts, which we are about to receive from Thy bounty, through Christ our Lord. Amen."]},
+  {id:'aftermeals',t:'Grace After Meals',p:["We give Thee thanks, almighty God, for all Thy benefits, who livest and reignest world without end. Amen.","May the souls of the faithful departed, through the mercy of God, rest in peace. Amen."]},
+  {id:'angelus',t:'The Angelus',n:'Traditionally prayed at 6 am, noon and 6 pm.',p:["V. The Angel of the Lord declared unto Mary.","R. And she conceived of the Holy Spirit.",PL_HM,"V. Behold the handmaid of the Lord.","R. Be it done unto me according to Thy word.",PL_HM,"V. And the Word was made flesh.","R. And dwelt among us.",PL_HM,"V. Pray for us, O holy Mother of God.","R. That we may be made worthy of the promises of Christ.","Let us pray. Pour forth, we beseech Thee, O Lord, Thy grace into our hearts, that we, to whom the Incarnation of Christ Thy Son was made known by the message of an angel, may by His Passion and Cross be brought to the glory of His Resurrection, through the same Christ our Lord. Amen."]},
+  {id:'night',t:'Prayer Before Sleep',p:["Lord, the day is ending and I place it in Your hands. Thank You for every good thing it held, even the small ones I almost missed.","Forgive me for what I did wrong today, and heal what was hurt in me. I forgive those who hurt me, as You forgive me.","Watch over my home tonight, and over everyone I love, near and far. Let Your angels guard us while we sleep.","Give me a quiet mind and a peaceful rest, and wake me tomorrow ready to serve You. Into Your hands I commend my spirit. Amen."]},
+  {id:'psalm23',t:'Psalm 23',n:'King James Version',p:["The LORD is my shepherd; I shall not want.","He maketh me to lie down in green pastures: he leadeth me beside the still waters.","He restoreth my soul: he leadeth me in the paths of righteousness for his name's sake.","Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.","Thou preparest a table before me in the presence of mine enemies: thou anointest my head with oil; my cup runneth over.","Surely goodness and mercy shall follow me all the days of my life: and I will dwell in the house of the LORD for ever."]}
+ ]},
+ {id:'mary',t:'Prayers to Mary',s:'Our Mother in heaven',ic:'star',items:[
+  {id:'hailqueen',t:'Hail, Holy Queen',p:["Hail, holy Queen, Mother of mercy, our life, our sweetness and our hope. To thee do we cry, poor banished children of Eve; to thee do we send up our sighs, mourning and weeping in this valley of tears. Turn then, most gracious advocate, thine eyes of mercy toward us, and after this our exile, show unto us the blessed fruit of thy womb, Jesus. O clement, O loving, O sweet Virgin Mary.","V. Pray for us, O holy Mother of God.","R. That we may be made worthy of the promises of Christ."]},
+  {id:'memorare',t:'The Memorare',p:["Remember, O most gracious Virgin Mary, that never was it known that anyone who fled to thy protection, implored thy help, or sought thine intercession was left unaided. Inspired by this confidence, I fly unto thee, O Virgin of virgins, my Mother; to thee do I come, before thee I stand, sinful and sorrowful. O Mother of the Word Incarnate, despise not my petitions, but in thy mercy hear and answer me. Amen."]},
+  {id:'subtuum',t:'We Fly to Thy Protection',n:'The oldest known prayer to Mary.',p:["We fly to thy protection, O holy Mother of God. Despise not our petitions in our necessities, but deliver us always from all dangers, O glorious and blessed Virgin. Amen."]},
+  {id:'magnificat',t:'The Magnificat',n:"Mary's song, Luke 1:46-55 (Douay-Rheims)",p:["My soul doth magnify the Lord. And my spirit hath rejoiced in God my Saviour.","Because he hath regarded the humility of his handmaid; for behold from henceforth all generations shall call me blessed.","Because he that is mighty hath done great things to me; and holy is his name. And his mercy is from generation unto generations, to them that fear him.","He hath shewed might in his arm: he hath scattered the proud in the conceit of their heart. He hath put down the mighty from their seat, and hath exalted the humble.","He hath filled the hungry with good things; and the rich he hath sent empty away. He hath received Israel his servant, being mindful of his mercy: as he spoke to our fathers, to Abraham and to his seed for ever.",PL_GB]}
+ ]},
+ {id:'saints',t:'Saints & Angels',s:'Ask for their help and protection',ic:'wing',items:[
+  {id:'guardian',t:'Prayer to My Guardian Angel',p:["Angel of God, my guardian dear, to whom God's love commits me here, ever this day be at my side, to light and guard, to rule and guide. Amen."]},
+  {id:'michael',t:'Saint Michael the Archangel',p:["Saint Michael the Archangel, defend us in battle. Be our protection against the wickedness and snares of the devil. May God rebuke him, we humbly pray; and do thou, O Prince of the heavenly host, by the power of God, cast into hell Satan and all the evil spirits who prowl about the world seeking the ruin of souls. Amen."]},
+  {id:'francis',t:'Peace Prayer of Saint Francis',p:["Lord, make me an instrument of your peace: where there is hatred, let me sow love; where there is injury, pardon; where there is doubt, faith; where there is despair, hope; where there is darkness, light; where there is sadness, joy.","O divine Master, grant that I may not so much seek to be consoled as to console, to be understood as to understand, to be loved as to love.","For it is in giving that we receive, it is in pardoning that we are pardoned, and it is in dying that we are born to eternal life. Amen."]},
+  {id:'joseph',t:'Prayer to Saint Joseph',p:["Saint Joseph, guardian of Jesus and faithful spouse of Mary, you watched over the Holy Family with quiet strength and love.","Watch over my family too. Protect our home, help us in our work, and give us what we need each day.","When I am worried or afraid, teach me to trust God as you did. And at the end of my life, be near me, as Jesus and Mary were near you. Amen."]},
+  {id:'anima',t:'Soul of Christ (Anima Christi)',p:["Soul of Christ, sanctify me. Body of Christ, save me. Blood of Christ, inebriate me. Water from the side of Christ, wash me. Passion of Christ, strengthen me. O good Jesus, hear me. Within Thy wounds hide me. Suffer me not to be separated from Thee. From the malicious enemy defend me. In the hour of my death call me, and bid me come unto Thee, that with Thy saints I may praise Thee for ever and ever. Amen."]},
+  {id:'sacredheart',t:'Prayer to the Sacred Heart',p:["Most Sacred Heart of Jesus, I place all my trust in You.","You know my heart better than I do. You see my worries, my tiredness and my hopes. I give them all to You.","Make my heart like Yours: gentle, humble and full of love for others. Sacred Heart of Jesus, I trust in You. Amen."]}
+ ]},
+ {id:'needs',t:'Prayers for Every Need',s:'For the sick, family, worry and more',ic:'heart',items:[
+  {id:'sick',t:'For Someone Who Is Sick',p:["Lord Jesus, You healed the sick who came to You, and You never turned anyone away.","I bring to You (say their name). Touch their body with Your healing hand. Ease their pain, calm their fears, and give strength to everyone who cares for them.","Guide the hands of the doctors and nurses. And whatever happens, let them feel that they are not alone, because You are with them. Amen."]},
+  {id:'family',t:'For My Family',p:["Heavenly Father, thank You for my family. You know each one by name, and You love them even more than I do.","Keep us united. Where there is hurt, bring healing. Where there is distance, bring us close again. Where there is worry, bring Your peace.","Protect my children and grandchildren wherever they are today. Guide their steps and keep them close to You. Amen."]},
+  {id:'worry',t:'In Time of Worry',p:["Lord, my mind won't stop. You know what is weighing on me today.","You said, \"Come to me, all you who are weary and burdened, and I will give you rest.\" So I come to You now, just as I am.","Take this worry from my shoulders. Help me do what I can, and leave the rest in Your hands. Give me Your peace, the peace the world cannot give. Amen."]},
+  {id:'money',t:'For Provision',p:["Father, You feed the birds of the air and clothe the lilies of the field. You know what I need before I ask.","I bring You my bills, my worries about money, and my fear of tomorrow. Open the right doors, give me wisdom in every decision, and help me to be grateful for what I have.","I trust that You will provide, today and every day. Amen."]},
+  {id:'grief',t:'For Those Who Have Died',p:["Lord, I remember before You (say their name), whom I love and miss.","Thank You for the years we shared and for all the love You gave me through them. Receive them into Your peace, where there is no more pain or tears.","Comfort my heart when the sadness comes back, and keep the hope alive that we will meet again in Your home.","Eternal rest grant unto them, O Lord, and let perpetual light shine upon them. May they rest in peace. Amen."]},
+  {id:'thanks',t:'Prayer of Thanksgiving',p:["Lord, today I don't come to ask for anything. I come to say thank You.","Thank You for the gift of life, for this new day, for the people who love me, for the food on my table and the roof over my head.","Thank You for the times You carried me when I could not walk. Open my eyes to see all Your blessings, and let my life be a thank-you to You. Amen."]}
+ ]},
+ {id:'chaplets',t:'Chaplets',s:'Divine Mercy and the Seven Sorrows',ic:'beads',items:[
+  {id:'mercy',t:'Chaplet of Divine Mercy',n:'Prayed on ordinary rosary beads. About 10 minutes.',p:["## To begin","Make the Sign of the Cross, then pray one Our Father, one Hail Mary and the Apostles' Creed.","## On each large bead (5 times)","Eternal Father, I offer You the Body and Blood, Soul and Divinity of Your dearly beloved Son, Our Lord Jesus Christ, in atonement for our sins and those of the whole world.","## On each of the 10 small beads","For the sake of His sorrowful Passion, have mercy on us and on the whole world.","## To conclude (3 times)","Holy God, Holy Mighty One, Holy Immortal One, have mercy on us and on the whole world.","## Closing","Jesus, I trust in You."]},
+  {id:'sorrows',t:'Chaplet of the Seven Sorrows',n:'For each sorrow: one Our Father and seven Hail Marys.',p:["## To begin","O my God, I offer You this chaplet for Your greater glory, in honor of Your holy Mother. As I meditate on her sorrows, help me share in her love for Jesus. Amen.","## 1. The prophecy of Simeon","Simeon tells Mary that a sword will pierce her heart.","## 2. The flight into Egypt","Mary and Joseph flee by night to save the Child Jesus.","## 3. Jesus lost in the Temple","For three days Mary searches for her Son with an aching heart.","## 4. Mary meets Jesus on the way to Calvary","She sees her Son carrying the cross, and cannot take His pain away.","## 5. Jesus dies on the cross","Mary stands at the foot of the cross and does not leave Him.","## 6. Jesus is taken down from the cross","Mary holds the body of her Son in her arms once more.","## 7. Jesus is laid in the tomb","Mary sees the tomb closed, and keeps her faith in the promise.","## To conclude","Pray three Hail Marys in honor of the tears of Our Lady of Sorrows.","V. Pray for us, O most sorrowful Virgin.","R. That we may be made worthy of the promises of Christ."]}
+ ]},
+ {id:'stations',t:'Stations of the Cross',s:'Walk with Jesus to Calvary',ic:'path',items:[]},
+ {id:'confession',t:'Confession Guide',s:'How to prepare and what to say',ic:'key',items:[
+  {id:'howto',t:'How to Go to Confession',n:'A simple guide. The priest will gladly help you if you forget anything.',p:["## Before you go","Find a quiet moment. Ask the Holy Spirit to help you remember your sins honestly, without fear. Use the Examination of Conscience in this section.","## In the confessional","1. Make the Sign of the Cross and say: \"Bless me, Father, for I have sinned. It has been (how long) since my last confession.\"","2. Tell your sins simply. You don't need long explanations.","3. When you finish, say: \"For these and all my sins, I am sorry.\"","4. Listen to the priest's advice and the penance he gives you.","5. Pray the Act of Contrition.","6. The priest gives you absolution. Answer: \"Amen.\"","## After confession","Do your penance as soon as you can, and thank God for His mercy. You are forgiven.","## Act of Contrition",PL_CONTRITION]},
+  {id:'exam',t:'Examination of Conscience',n:'Read slowly. Stop where your heart says \"yes, this is me.\"',p:["## 1. I am the Lord your God","Have I put God first? Have I neglected prayer? Have I trusted in luck, horoscopes or superstition more than in God?","## 2. Do not take God's name in vain","Have I used God's name carelessly or in anger? Have I broken a promise made to God?","## 3. Keep holy the Lord's day","Have I missed Sunday Mass without a serious reason? Have I made Sunday a day for God and family?","## 4. Honor your father and mother","Have I been patient and respectful with my family? Have I neglected parents, children or grandchildren who needed me?","## 5. You shall not kill","Have I held hatred or refused to forgive? Have I hurt others with words? Have I neglected my own health?","## 6 and 9. Purity","Have I been unfaithful in thought or action? Have I been faithful to my spouse?","## 7 and 10. Do not steal, do not covet","Have I taken what is not mine or not paid what I owe? Have I been jealous of what others have? Have I been generous with those in need?","## 8. Do not lie","Have I lied, gossiped or damaged someone's good name? Have I judged others harshly?","## To close","Lord Jesus, You see my heart. I am sorry for all my sins. Help me to make a good confession and to begin again. Amen."]}
+ ]}
+];
+/* Via-Sacra: títulos tradicionais + meditações curtas originais */
+const PL_STATIONS=[
+ ['Jesus is condemned to death','Jesus stands in silence before Pilate. He accepts an unjust sentence out of love for me.'],
+ ['Jesus takes up His cross','He embraces the heavy wood. Lord, help me carry my own cross with patience.'],
+ ['Jesus falls the first time','The weight is too much, and He falls. When I fall, help me rise again.'],
+ ['Jesus meets His mother','Their eyes meet on the road. Mary, stay close to me in my sorrows.'],
+ ['Simon of Cyrene helps Jesus','A stranger is asked to help. Make me ready to help those who suffer.'],
+ ['Veronica wipes the face of Jesus','A brave woman offers a simple kindness. Let me never be afraid to show love.'],
+ ['Jesus falls the second time','He falls again, and again He rises. Give me strength when I feel weak and tired.'],
+ ['Jesus meets the women of Jerusalem','He forgets His own pain to comfort them. Teach me to think of others first.'],
+ ['Jesus falls the third time','Almost without strength, He continues. Never let me give up hope.'],
+ ['Jesus is stripped of His garments','He is left with nothing. Free me from attachment to the things of this world.'],
+ ['Jesus is nailed to the cross','His hands that healed are pierced. Lord, I am sorry for my sins.'],
+ ['Jesus dies on the cross','"Father, into Your hands I commend my spirit." Thank You for giving Your life for me.'],
+ ['Jesus is taken down from the cross','Mary holds her Son once more. Comfort all who are grieving today.'],
+ ['Jesus is laid in the tomb','The stone is rolled shut, but this is not the end. Give me hope in the Resurrection.']
+];
+(function(){const st=PL_SECTIONS.find(s=>s.id==='stations');
+ const p=["## Opening prayer","Lord Jesus, I want to walk with You on the way of the cross. Help me understand how much You love me. Amen."];
+ PL_STATIONS.forEach((x,i)=>{p.push('## '+(i+1)+'. '+x[0]);p.push('V. We adore You, O Christ, and we praise You.');p.push('R. Because by Your holy cross You have redeemed the world.');p.push(x[1]);p.push('Pray one Our Father, one Hail Mary and one Glory Be.');});
+ p.push('## Closing prayer','Lord Jesus, thank You for walking this road for me. Help me carry my cross with love, and bring me one day to the joy of Your Resurrection. Amen.');
+ st.items.push({id:'way',t:'The Way of the Cross',n:'The 14 traditional stations. About 15 minutes.',p});
+})();
+
+const IC={
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
+ cross:'<svg viewBox="0 0 24 24"><path d="M12 3v18M7 8h10"/></svg>',
+ sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>',
+ star:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
+ wing:'<svg viewBox="0 0 24 24"><path d="M3 13c4-1 7-4 8-9 1 5 2 8 5 9-3 1-4 3-5 7-1-4-4-6-8-7z"/></svg>',
+ heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+ beads:'<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5" stroke-dasharray="0.01 2.9" stroke-width="2.6"/><path d="M12 15v6M9.6 18h4.8"/></svg>',
+ path:'<svg viewBox="0 0 24 24"><path d="M6 21c0-5 12-4 12-9S9 8 9 3"/><path d="M15 3v5M12.5 5.5h5"/></svg>',
+ key:'<svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg>',
+ bookmark:'<svg viewBox="0 0 24 24"><path d="M7 3h10v18l-5-4-5 4z"/></svg>',
+ pen:'<svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg>',
+ copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+ starF:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
+ starO:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>'
+};
+const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D={};try{D=JSON.parse(localStorage.getItem('scLib')||'{}')||{}}catch(x){D={}}
+D.fav=D.fav||[];D.mine=D.mine||[];D.fs=D.fs||'n';
+const saveD=()=>{try{localStorage.setItem('scLib',JSON.stringify(D))}catch(x){}};
+const ov=()=>document.getElementById('plOv'),body=()=>document.getElementById('plBody');
+const ALL=[];PL_SECTIONS.forEach(s=>s.items.forEach(it=>ALL.push(Object.assign({sec:s.id,secT:s.t},it))));
+const find=id=>{if(String(id).indexOf('my:')===0){const m=D.mine.find(x=>x.id===id);return m?{id:m.id,t:m.t,p:m.txt.split(/\n\s*\n|\n/).filter(Boolean),mine:1,secT:'My Prayers'}:null}return ALL.find(x=>x.id===id)};
+let stack=[];
+function applyFs(){const o=ov();o.classList.remove('fs-l','fs-x');if(D.fs!=='n')o.classList.add('fs-'+D.fs)}
+function show(view,arg,push){
+ if(push!==false){stack.push([view,arg]);try{history.pushState({pl:stack.length},'')}catch(x){}}
+ ({home,section,reader,mine,edit})[view](arg);ov().scrollTop=0;
+}
+function bar(title,right){return '<div class="pl-bar"><button type="button" class="pl-back" id="plBack">'+IC.back+'Back</button><h2>'+e(title||'')+'</h2>'+(right||'<span style="width:44px"></span>')+'</div>'}
+function row(o){return '<button type="button" class="pl-row" '+o.attr+'>'+(o.ic?'<span class="pl-ic">'+o.ic+'</span>':'')+'<span class="pl-tx"><b>'+o.t+'</b>'+(o.s?'<span>'+o.s+'</span>':'')+'</span>'+(o.star?'<span class="pl-star">★</span>':'')+'<span class="pl-go">›</span></button>'}
+function bind(){
+ const b=document.getElementById('plBack');if(b)b.onclick=()=>history.back();
+ body().querySelectorAll('[data-sec]').forEach(x=>x.onclick=()=>show('section',x.dataset.sec));
+ body().querySelectorAll('[data-pr]').forEach(x=>x.onclick=()=>show('reader',x.dataset.pr));
+ body().querySelectorAll('[data-mine]').forEach(x=>x.onclick=()=>show('mine'));
+}
+/* ---------- telas ---------- */
+function home(){
+ const favs=D.fav.map(find).filter(Boolean);
+ body().innerHTML=bar('Prayer Library')
+  +'<div class="pl-hero"><h1>Prayer Library</h1><p>Classic prayers, chaplets, the Way of the Cross and more.</p></div>'
+  +'<div class="pl-search">'+IC.search+'<input type="search" id="plQ" placeholder="Search prayers…" autocomplete="off" enterkeyhint="search" aria-label="Search prayers"></div>'
+  +'<div id="plRes"></div><div id="plMain">'
+  +(favs.length?'<p class="pl-sh">Favorites</p><div class="pl-list">'+favs.map(f=>row({attr:'data-pr="'+e(f.id)+'"',t:e(f.t),s:e(f.secT),star:1})).join('')+'</div>':'')
+  +'<p class="pl-sh">Prayers</p><div class="pl-list">'+PL_SECTIONS.map(s=>row({attr:'data-sec="'+s.id+'"',ic:IC[s.ic],t:e(s.t),s:e(s.s)})).join('')+'</div>'
+  +'<p class="pl-sh">Your space</p><div class="pl-list">'+row({attr:'data-mine="1"',ic:IC.pen,t:'My Prayers',s:D.mine.length?D.mine.length+' saved prayer'+(D.mine.length>1?'s':''):'Write and keep your own prayers'})+'</div>'
+  +'</div>';
+ bind();
+ const q=document.getElementById('plQ');q.oninput=()=>search(q.value);
+}
+function search(v){
+ const t=v.trim().toLowerCase(),res=document.getElementById('plRes'),main=document.getElementById('plMain');
+ if(t.length<2){res.innerHTML='';main.style.display='';return}
+ main.style.display='none';
+ const mine=D.mine.map(m=>({id:m.id,t:m.t,p:[m.txt],secT:'My Prayers'}));
+ const hits=ALL.concat(mine).filter(x=>(x.t+' '+x.p.join(' ')).toLowerCase().indexOf(t)>-1);
+ res.innerHTML='<p class="pl-sh">'+hits.length+' result'+(hits.length===1?'':'s')+'</p>'+(hits.length?'<div class="pl-list">'+hits.map(h=>row({attr:'data-pr="'+e(h.id)+'"',t:hl(h.t,t),s:e(h.secT),star:D.fav.includes(h.id)})).join('')+'</div>':'<div class="pl-empty">No prayers found. Try another word, like "Mary", "peace" or "sick".</div>');
+ res.querySelectorAll('[data-pr]').forEach(x=>x.onclick=()=>show('reader',x.dataset.pr));
+}
+function hl(s,t){const i=s.toLowerCase().indexOf(t);if(i<0)return e(s);return e(s.slice(0,i))+'<span class="pl-hl">'+e(s.slice(i,i+t.length))+'</span>'+e(s.slice(i+t.length))}
+function section(id){
+ const s=PL_SECTIONS.find(x=>x.id===id);
+ if(s.items.length===1&&id==='stations'){show('reader',s.items[0].id,false);stack[stack.length-1]=['reader',s.items[0].id];return}
+ body().innerHTML=bar(s.t)+'<div class="pl-hero" style="text-align:left;padding-top:4px"><p>'+e(s.s)+'</p></div><div class="pl-list">'+s.items.map(it=>row({attr:'data-pr="'+it.id+'"',t:e(it.t),s:it.n?e(it.n):'',star:D.fav.includes(it.id)})).join('')+'</div>';
+ bind();
+}
+function para(x){
+ if(x.indexOf('## ')===0)return '<h3>'+e(x.slice(3))+'</h3>';
+ if(/^V\. /.test(x))return '<p class="vr"><b>V.</b>'+e(x.slice(3))+'</p>';
+ if(/^R\. /.test(x))return '<p class="vr r"><b>R.</b>'+e(x.slice(3))+'</p>';
+ return '<p>'+e(x)+'</p>';
+}
+function reader(id){
+ const it=find(id);if(!it){history.back();return}
+ const fav=D.fav.includes(id);
+ const sizes='<span class="pl-sizes"><button type="button" class="pl-ibtn" id="plSm" aria-label="Smaller text" style="font-size:14px">A</button><button type="button" class="pl-ibtn" id="plLg" aria-label="Larger text" style="font-size:20px">A</button></span>';
+ body().innerHTML=bar(it.secT||'',sizes)
+  +'<article class="pl-rd"><h1>'+e(it.t)+'</h1>'+(it.n?'<p class="pl-note">'+e(it.n)+'</p>':'')+'<div class="pl-rule"><span></span></div>'+it.p.map(para).join('')+'</article>'
+  +'<div class="pl-acts">'
+  +(it.mine?'<button type="button" class="pl-btn" id="plEdit">'+IC.pen+' Edit</button>':'<button type="button" class="pl-btn'+(fav?' gold':'')+'" id="plFav">'+(fav?IC.starF+' Favorite':IC.starO+' Add to favorites')+'</button>')
+  +'<button type="button" class="pl-btn" id="plCopy">'+IC.copy+' Copy text</button>'
+  +'<button type="button" class="pl-btn gold full" id="plAmen">Amen</button></div>';
+ bind();
+ const f=document.getElementById('plFav');if(f)f.onclick=()=>{const i=D.fav.indexOf(id);if(i>-1)D.fav.splice(i,1);else D.fav.unshift(id);saveD();reader(id);try{toast(i>-1?'Removed from favorites':'Added to favorites')}catch(x){}};
+ const ed=document.getElementById('plEdit');if(ed)ed.onclick=()=>show('edit',id);
+ document.getElementById('plCopy').onclick=()=>{const txt=it.t+'\n\n'+it.p.map(x=>x.replace(/^## /,'')).join('\n\n');(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{try{toast('Prayer copied')}catch(x){}}).catch(()=>{try{toast('Could not copy on this phone')}catch(x){}})};
+ document.getElementById('plAmen').onclick=()=>{try{toast('Amen. God bless you.')}catch(x){}history.back()};
+ document.getElementById('plSm').onclick=()=>{D.fs=D.fs==='x'?'l':'n';saveD();applyFs()};
+ document.getElementById('plLg').onclick=()=>{D.fs=D.fs==='n'?'l':'x';saveD();applyFs()};
+}
+function mine(){
+ body().innerHTML=bar('My Prayers')
+  +'<div class="pl-hero" style="text-align:left;padding-top:4px"><p>Write the prayers that matter to you, and find them here whenever you need them. They stay on this phone.</p></div>'
+  +(D.mine.length?'<div class="pl-list">'+D.mine.map(m=>row({attr:'data-pr="'+e(m.id)+'"',ic:IC.bookmark,t:e(m.t),s:e(m.txt.slice(0,60))+(m.txt.length>60?'…':'')})).join('')+'</div>':'<div class="pl-empty">You haven\'t saved any prayers yet.</div>')
+  +'<div class="pl-acts"><button type="button" class="pl-btn gold full" id="plNew">'+IC.pen+' Write a new prayer</button></div>';
+ bind();document.getElementById('plNew').onclick=()=>show('edit',null);
+}
+function edit(id){
+ const m=id?D.mine.find(x=>x.id===id):null;
+ body().innerHTML=bar(m?'Edit prayer':'New prayer')
+  +'<div class="pl-form"><label for="plT">Title</label><input id="plT" maxlength="60" placeholder="For example: My prayer for my grandson" value="'+e(m?m.t:'')+'">'
+  +'<label for="plX">Your prayer</label><textarea id="plX" placeholder="Write your prayer here…">'+e(m?m.txt:'')+'</textarea></div>'
+  +'<div class="pl-acts"><button type="button" class="pl-btn gold full" id="plSave">Save prayer</button>'+(m?'<button type="button" class="pl-btn full" id="plDel" style="color:#ff9c90">Delete this prayer</button>':'')+'</div>';
+ bind();
+ document.getElementById('plSave').onclick=()=>{const t=document.getElementById('plT').value.trim(),x=document.getElementById('plX').value.trim();
+  if(!x){try{toast('Write your prayer first')}catch(z){}return}
+  if(m){m.t=t||'My prayer';m.txt=x}else D.mine.unshift({id:'my:'+Date.now(),t:t||'My prayer',txt:x});
+  saveD();try{toast('Prayer saved')}catch(z){}history.back()};
+ const d=document.getElementById('plDel');if(d)d.onclick=()=>{if(!d.dataset.sure){d.dataset.sure=1;d.textContent='Tap again to delete';return}
+  D.mine=D.mine.filter(x=>x.id!==id);D.fav=D.fav.filter(x=>x!==id);saveD();stack.pop();history.go(-2)};
+}
+/* ---------- abrir/fechar e botão voltar ---------- */
+function open(){stack=[];applyFs();ov().classList.add('on');document.body.classList.add('nos');show('home')}
+function close(){ov().classList.remove('on');document.body.classList.remove('nos');stack=[]}
+window.addEventListener('popstate',()=>{if(!ov().classList.contains('on'))return;stack.pop();if(!stack.length){close();return}const t=stack[stack.length-1];show(t[0],t[1],false)});
+window.openPrayerLibrary=open;window.__pl={D,ALL};
 })();
 </script>
 
