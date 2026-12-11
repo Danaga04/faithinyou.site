@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discover Your Prayer Style — Personal Faith Quiz</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: #FAFAFA;
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .header {
+    width: 100%;
+    background: #fff;
+    border-bottom: 1px solid #E8E8E8;
+    padding: 16px 20px;
+    text-align: center;
+  }
+  .header-logo {
+    font-size: 14px;
+    color: #888;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .container {
+    max-width: 520px;
+    width: 100%;
+    padding: 20px;
+    margin-top: 20px;
+  }
+  .progress-bar-wrap {
+    width: 100%;
+    height: 6px;
+    background: #E8E8E8;
+    border-radius: 3px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: #5B7FA5;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+  .step-label {
+    font-size: 13px;
+    color: #999;
+    text-align: right;
+    margin-bottom: 28px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 32px 28px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid #ECECEC;
+  }
+  .question {
+    font-size: 20px;
+    line-height: 1.5;
+    color: #2C2C2C;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .option-btn {
+    display: block;
+    width: 100%;
+    padding: 16px 20px;
+    font-size: 16px;
+    font-family: 'Georgia', serif;
+    color: #444;
+    background: #FAFAFA;
+    border: 1.5px solid #D8D8D8;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+    line-height: 1.4;
+  }
+  .option-btn:hover {
+    background: #F0F4F8;
+    border-color: #5B7FA5;
+    color: #2C2C2C;
+  }
+  .option-btn.selected {
+    background: #EDF2F7;
+    border-color: #5B7FA5;
+    color: #2C2C2C;
+    font-weight: 600;
+  }
+
+  /* Results */
+  .results-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 36px 28px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid #ECECEC;
+    text-align: center;
+    display: none;
+  }
+  .results-card.active { display: block; }
+  .results-icon {
+    font-size: 44px;
+    margin-bottom: 16px;
+  }
+  .results-title {
+    font-size: 22px;
+    color: #2C2C2C;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .results-desc {
+    font-size: 15px;
+    color: #666;
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+  .cta-btn {
+    display: inline-block;
+    padding: 16px 40px;
+    font-size: 16px;
+    font-family: 'Georgia', serif;
+    color: #fff;
+    background: #5B7FA5;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s ease;
+    letter-spacing: 0.3px;
+  }
+  .cta-btn:hover { background: #4A6D91; }
+
+  .step { display: none; }
+  .step.active { display: block; }
+
+  .footer {
+    margin-top: auto;
+    padding: 24px 20px;
+    text-align: center;
+    font-size: 12px;
+    color: #BBB;
+    line-height: 1.6;
+  }
+  .footer a { color: #999; text-decoration: underline; }
+
+  @media (max-width: 540px) {
+    .container { padding: 14px; }
+    .card, .results-card { padding: 24px 18px; }
+    .question { font-size: 18px; }
+    .option-btn { font-size: 15px; padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">Personal Faith Quiz</div>
+</div>
+
+<div class="container">
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar" style="width: 20%;"></div>
+  </div>
+  <div class="step-label" id="stepLabel">Step 1 of 5</div>
+
+  <!-- STEP 1 -->
+  <div class="step active" id="step1">
+    <div class="card">
+      <div class="question">How often do you currently pray or meditate?</div>
+      <div class="options">
+        <button class="option-btn" onclick="nextStep(1)">Every day, it's part of my routine</button>
+        <button class="option-btn" onclick="nextStep(1)">A few times a week</button>
+        <button class="option-btn" onclick="nextStep(1)">Only when I feel I need to</button>
+        <button class="option-btn" onclick="nextStep(1)">Rarely, but I'd like to do it more</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step" id="step2">
+    <div class="card">
+      <div class="question">What matters most to you in your spiritual life right now?</div>
+      <div class="options">
+        <button class="option-btn" onclick="nextStep(2)">Finding inner peace and calm</button>
+        <button class="option-btn" onclick="nextStep(2)">Strengthening my connection with God</button>
+        <button class="option-btn" onclick="nextStep(2)">Getting guidance for a difficult situation</button>
+        <button class="option-btn" onclick="nextStep(2)">Building a consistent prayer habit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step" id="step3">
+    <div class="card">
+      <div class="question">When you pray, how do you usually feel afterward?</div>
+      <div class="options">
+        <button class="option-btn" onclick="nextStep(3)">Peaceful and comforted</button>
+        <button class="option-btn" onclick="nextStep(3)">Hopeful, but sometimes unsure</button>
+        <button class="option-btn" onclick="nextStep(3)">Like I'm not doing it the right way</button>
+        <button class="option-btn" onclick="nextStep(3)">I honestly don't feel much difference</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step" id="step4">
+    <div class="card">
+      <div class="question">Would you prefer a guided prayer experience or praying on your own?</div>
+      <div class="options">
+        <button class="option-btn" onclick="nextStep(4)">Guided — I like being led step by step</button>
+        <button class="option-btn" onclick="nextStep(4)">On my own — I prefer a personal conversation with God</button>
+        <button class="option-btn" onclick="nextStep(4)">A mix of both would be ideal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step" id="step5">
+    <div class="card">
+      <div class="question">How much time could you dedicate to prayer or devotion each day?</div>
+      <div class="options">
+        <button class="option-btn" onclick="showResults()">5 minutes or less</button>
+        <button class="option-btn" onclick="showResults()">About 10–15 minutes</button>
+        <button class="option-btn" onclick="showResults()">20–30 minutes</button>
+        <button class="option-btn" onclick="showResults()">As much time as needed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-card" id="resultsCard">
+    <div class="results-icon">✦</div>
+    <div class="results-title">Your Personal Prayer Path Is Ready</div>
+    <div class="results-desc">
+      Based on your answers, we've identified a prayer style that fits your
+      spiritual needs and daily schedule.<br><br>
+      Thousands of people have already discovered a more meaningful way
+      to connect with their faith — and it only takes a few minutes a day.<br><br>
+      Tap the button below to see the approach that best matches your profile.
+    </div>
+    <a class="cta-btn" href="#" id="ctaButton">See My Results</a>
+  </div>
+
+</div>
+
+<div class="footer">
+  This quiz is for informational and entertainment purposes only.<br>
+  <a href="#">Privacy Policy</a> · <a href="#">Terms of Service</a>
+</div>
+
+<script>
+  var currentStep = 1;
+  var totalSteps = 5;
+
+  function nextStep(step) {
+    var clicked = event.target;
+    clicked.classList.add('selected');
+    setTimeout(function() {
+      document.getElementById('step' + step).classList.remove('active');
+      currentStep = step + 1;
+      document.getElementById('step' + currentStep).classList.add('active');
+      document.getElementById('progressBar').style.width = (currentStep / totalSteps * 100) + '%';
+      document.getElementById('stepLabel').textContent = 'Step ' + currentStep + ' of ' + totalSteps;
+    }, 300);
+  }
+
+  function showResults() {
+    var clicked = event.target;
+    clicked.classList.add('selected');
+    setTimeout(function() {
+      document.getElementById('step5').classList.remove('active');
+      document.getElementById('progressBar').style.width = '100%';
+      document.getElementById('stepLabel').textContent = 'Complete';
+      document.getElementById('resultsCard').classList.add('active');
+    }, 300);
+  }
+</script>
+
+</body>
+</html>
