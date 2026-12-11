@@ -1158,6 +1158,7 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
   </div>
   <div class="card bill"><h3>My subscription</h3><p class="lab" style="font-weight:500;margin:4px 0 10px">Your plan, status and next payment.</p>
    <div id="billBody"></div>
+   <div id="subsBody"></div>
    <p class="bill-note">Light Tokens can take up to 1 minute to appear after a purchase. To manage or cancel your plan, <button type="button" class="lnk" data-open-support>contact us</button>.</p>
    <div class="plan-actions"><button type="button" class="ghost" data-open-support>Manage or cancel my plan</button><button type="button" class="ghost red" id="refundBtn">Request a refund</button></div>
   </div>
@@ -3779,7 +3780,9 @@ function getSupabase() {
               // Sacred Premium (upsell 1, 680706): assinatura mensal OU compra única antiga (vitalícia). Verificado no servidor.
               try { const { data: pm, error: e3 } = await sbClient.rpc('sc_premium_status'); if (!e3 && pm) srv.prem = pm; } catch (e) {}
               // Travas só para contas NOVAS (a partir de cada corte). Contas antigas ficam como estavam.
-              try { const c = Date.parse(user && user.created_at || ''); srv.healthGated = (Number.isFinite(c) && c >= Date.parse(HEALTH_GATE_AT)); srv.premGated = (Number.isFinite(c) && c >= Date.parse(PREMIUM_GATE_AT)); } catch (e) {}
+              try { const c = Date.parse(user && user.created_at || ''); srv.healthGated = (Number.isFinite(c) && c >= Date.parse(HEALTH_GATE_AT)); srv.premGated = (Number.isFinite(c) && c >= Date.parse(PREMIUM_GATE_AT)); srv.subsGated = (Number.isFinite(c) && c >= Date.parse('2026-12-12T03:00:00Z')); } catch (e) {}
+              // Assinaturas pequenas (Rosary Companion, Circle Plus, Daily Grace, Eternal Candle) + cliente antigo.
+              try { const { data: sb, error: e4 } = await sbClient.rpc('sc_subs_status'); if (!e4 && sb) srv.subs = sb; } catch (e) {}
               // Só inicializa o app (volta pra Home, boas-vindas) na PRIMEIRA vez.
               // Em re-focus/token refresh o Supabase dispara SIGNED_IN de novo: NÃO resetar (parava o áudio e voltava pra Home).
               if (!window.__appStarted) { window.__appStarted = true; enterApp(user); }
@@ -3788,8 +3791,11 @@ function getSupabase() {
                 if ('health2' in srv) S.health2 = srv.health2;
                 if ('healthGated' in srv) S.healthGated = srv.healthGated;
                 if ('premGated' in srv) S.premGated = srv.premGated;
+                if ('subsGated' in srv) S.subsGated = srv.subsGated;
+                if (srv.subs) S.subs = { legacy: !!srv.subs.legacy, rosary: srv.subs.rosary || null, circle: srv.subs.circle || null, grace: srv.subs.grace || null, candles: Number(srv.subs.candles) || 0, at: Date.now() };
                 save();
                 if (srv.prem && window.premApply) window.premApply(srv.prem);
+                try { window.subsRender && window.subsRender(); } catch (e) {}
               } catch (e) {}
               try { if (typeof homeTiles === 'function') homeTiles(); } catch (e) {}
             })();
@@ -5113,7 +5119,7 @@ const PC_FREE=1;
    (a vaga fica pra sempre; se remover alguém, a vaga pode ser reusada). */
 const PC_INCLUDED=5, PC_EXTRA_COST=30;
 function pcCap(){return PC_INCLUDED+(Number(st().slots)||0)}
-function pcNeedsSlot(){return pcPro()&&active().length>=pcCap()}
+function pcNeedsSlot(){return pcPro()&&!(window.subActive&&window.subActive('circle'))&&active().length>=pcCap()} /* Prayer Circle Plus = pessoas ilimitadas */
 const PC_IC={
  health:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7.5 12.5h2.3l1.4-2.4 1.9 3.8 1.3-1.4h2.1"/>',
  peace:'<path d="M3.5 15.5c3.2.2 5.6-1.2 7.1-3.9L13.7 6l1.1 3.6 5.2 1.2-4 3c-1.6 3.7-5 5.7-8.9 5.7H3.5z"/><path d="M15.2 7.6h.01"/>',
@@ -5223,8 +5229,8 @@ function active(){return st().people.filter(p=>!p.answered)}
 function answered(){return st().people.filter(p=>p.answered)}
 /* CIRCLE_OPEN: true = Prayer Circle liberado para TODOS (dez/2026).
    Quando for cobrar assinatura pequena do Circle, troque para false: volta a exigir premium/circleUntil/prayerSub. */
-const CIRCLE_OPEN=true;
-function pcPro(){return CIRCLE_OPEN||premiumOK()||!!circleUntil()||!premGated()||(typeof prayerSub==='function'&&prayerSub())} /* contas criadas ANTES do corte têm o Circle grátis, pra sempre */
+const CIRCLE_OPEN=false; /* 12/12/2026: Circle completo = cliente antigo, Sacred Premium, DW1, Prayer for you ou Prayer Circle Plus ($2.99) */
+function pcPro(){if(window.subHas)return CIRCLE_OPEN||window.subHas('circle');return CIRCLE_OPEN||premiumOK()||!!circleUntil()||!premGated()||(typeof prayerSub==='function'&&prayerSub())} /* contas criadas ANTES do corte têm o Circle grátis, pra sempre */
 function pcLocked(p){return !pcPro()&&!!p&&dayKey(new Date(p.created||Date.now()))!==dayKey()}
 function saveAll(){try{save()}catch(e){}pcSync();pcBadge();try{pcHome()}catch(e){}}
 function pcSync(){try{if(!(typeof loggedIn==='function'&&loggedIn())||!sbClient)return;const c=st();const slim={slots:Number(c.slots)||0,days:c.days||{},grewAt:c.grewAt||'',people:c.people.map(p=>({id:p.id,name:p.name,rel:p.rel,need:p.need,note:p.note,created:p.created,prayed:p.prayed,answered:p.answered})),total:c.total||0};sbClient.auth.updateUser({data:{sc_circle:slim}}).catch(()=>{})}catch(e){}}
@@ -5298,7 +5304,7 @@ function pcRender(){
  if(!act.length)h+='<p class="pc-empty">Who is on your heart today? A child, a grandchild, a husband who is sick, a friend who is struggling? Add them below. It takes less than a minute.</p>';
  act.forEach(p=>{const d=prayedToday(p);h+='<button type="button" class="pc-person'+(d?'':' todo')+'" data-pc-open="'+esc(p.id)+'">'+avatar(p)+'<span class="pc-pi"><b>'+esc(displayName(p))+'</b><span class="pc-sub">'+ic(p.need)+esc(needOf(p.need).l)+(daysPrayed(p)?' · '+daysPrayed(p)+(daysPrayed(p)===1?' day':' days'):'')+'</span></span>'+(pcLocked(p)?'<span class="pc-chip lock">'+ic('lock')+'Unlock</span>':'<span class="pc-chip'+(d?' done':'')+'">'+(d?ic('check')+'Prayed':'Pray')+'</span>')+'</button>'});
  const locked=!pcPro()&&act.length>=PC_FREE;
- h+='<button type="button" class="pc-add" id="pcAddBtn"><span class="pc-plus">'+ic('plus')+'</span><span>Add someone you love'+(locked?'<small>More people with Sacred Premium</small>':(pcNeedsSlot()?'<small>Extra person \u00b7 '+PC_EXTRA_COST+' ✦ once</small>':'<small>Take their photo or choose one</small>'))+'</span></button></div>';
+ h+='<button type="button" class="pc-add" id="pcAddBtn"><span class="pc-plus">'+ic('plus')+'</span><span>Add someone you love'+(locked?'<small>More people with Prayer Circle Plus · $2.99/month</small>':(pcNeedsSlot()?'<small>Extra person \u00b7 '+PC_EXTRA_COST+' ✦ once</small>':'<small>Take their photo or choose one</small>'))+'</span></button></div>';
  if(ans.length){h+='<p class="pc-sh">Prayers God answered</p><div class="pc-list">';ans.slice().sort((a,b)=>(b.answered.at||0)-(a.answered.at||0)).forEach(p=>{const dt=new Date(p.answered.at||Date.now());h+='<button type="button" class="pc-ans" data-pc-ans="'+esc(p.id)+'">'+avatar(p)+'<span class="pc-pi"><b>'+esc(displayName(p))+'</b><span>'+esc(needOf(p.need).l)+' · '+dt.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+'</span>'+(p.answered.text?'<p>“'+esc(p.answered.text)+'”</p>':'')+'</span></button>'});h+='</div>'}
  h+='<p class="pc-foot">Each prayer is written from Scripture for the person and the need you choose, and changes every day. Photos stay only on this phone.</p>';
  box.innerHTML=h;
@@ -5532,7 +5538,7 @@ function growTree(box,anim){
 let viewId=null,viewParas=[];
 function openView(id){
  const p=st().people.find(x=>x.id===id);if(!p)return;
- if(pcLocked(p))return openPremium('circle',p);
+ if(pcLocked(p))return window.openSub?window.openSub('circle',()=>openView(id),'Today’s new prayer for '+(p.name||'them')+' is ready. Keep praying for everyone you love, every day.'):openPremium('circle',p);
  viewId=id;const pr=buildPrayer(p);viewParas=[pr.paras[0],pr.paras[1]].concat(pr.paras.slice(2));
  const self=relOf(p.rel).self,done=prayedToday(p),dp=daysPrayed(p);
  const dateStr=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
@@ -5594,14 +5600,15 @@ function openAnswered(id){const p=st().people.find(x=>x.id===id);if(!p)return;
  reopen()}
 
 /* ---------- paywall ---------- */
-function openPay(){return openPremium('circle')}
+function openPay(){return window.openSub?window.openSub('circle',()=>openAdd()):openPremium('circle')}
+window.circleUntil=circleUntil;
 
 /* ---------- Home + badge ---------- */
 function pcBadge(){try{const d=document.querySelector('.tab[data-t=circle] .pc-dot');if(d)d.classList.toggle('on',!active().length||active().some(p=>!prayedToday(p)))}catch(e){}}
 function pcHome(){
  const el=$('#pcHomeCard');if(!el)return;
  const act=active(),next=act.find(p=>!prayedToday(p));
- if(next){el.innerHTML=avatar(next)+'<span><b>Today, pray for '+esc(relOf(next.rel).self?'yourself':next.name)+'</b><span>'+(pcLocked(next)?'Today\u2019s new prayer is ready · Sacred Premium':'A new prayer is ready')+(act.length>1?' · '+act.filter(p=>!prayedToday(p)).length+' waiting in your circle':'')+'</span></span><i>›</i>';el.onclick=()=>{go('circle');openView(next.id)}}
+ if(next){el.innerHTML=avatar(next)+'<span><b>Today, pray for '+esc(relOf(next.rel).self?'yourself':next.name)+'</b><span>'+(pcLocked(next)?'Today\u2019s new prayer is ready · Prayer Circle Plus':'A new prayer is ready')+(act.length>1?' · '+act.filter(p=>!prayedToday(p)).length+' waiting in your circle':'')+'</span></span><i>›</i>';el.onclick=()=>{go('circle');openView(next.id)}}
  else if(act.length){el.innerHTML='<span class="pc-av">'+ic('check')+'</span><span><b>Your Prayer Circle is covered today</b><span>Everyone has been prayed for. Tap to add someone else.</span></span><i>›</i>';el.onclick=()=>go('circle')}
  else{el.innerHTML='<span class="pc-av">'+ic('camera')+'</span><span><b>NEW · Pray for someone you love</b><span>Take their photo and receive a new prayer for them every day.</span></span><i>›</i>';el.onclick=()=>{go('circle');openAdd()}}
 }
@@ -5962,6 +5969,9 @@ function pay(n,fn){unlock();if(typeof spend!=='function'){fn();return}
  /* esconde a tela do terço para o aviso de saldo/login aparecer por cima; volta se pagar */
  const o=document.getElementById('rsOv');o.classList.remove('on');document.body.classList.remove('nos');
  spend(n,()=>{o.classList.add('on');document.body.classList.add('nos');fn()})}
+/* 12/12/2026: Rosary Companion ($4.99/mês) = ilimitado; cliente novo tem 2 ligações grátis; depois assinatura ou ✦ */
+function gate(n,fn){if(window.rosaryGate){window.__rsCost=n;window.rosaryGate(n,()=>{unlock();fn()},()=>pay(n,fn))}else pay(n,fn)}
+const lbl=n=>window.rosaryLabel?window.rosaryLabel(n):' · '+n+' ✦';
 const au=new Audio();au.preload='auto';
 const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 const $o=()=>document.getElementById('rsOv'),$b=()=>document.getElementById('rsBody'),q=id=>document.getElementById(id);
@@ -5986,12 +5996,12 @@ function open(){
   +'<div class="rs-today"><span>Today · '+ORD[dayMys()]+' '+SETS[set].name+' Mystery</span><b>'+SETS[set].m[dayMys()][0]+'</b></div>'
   +'<ol class="rs-how"><li>Tap the green button to call.</li><li>Listen to the first half of each prayer.</li><li>Say the second half out loud. We wait for you.</li></ol>'
   +'<div class="rs-note">'+IC.lock+'<span><b>Nothing is recorded.</b> Your phone will ask to use the microphone. We use it only to know when you finished your part. Your voice never leaves your phone.</span></div>'
-  +(sv?'<button type="button" class="rs-call" id="rsResume">'+IC.phone+' Continue where I stopped</button><p class="rs-small">'+where(sv)+'</p><button type="button" class="rs-alt" id="rsCall">Start from the beginning · '+COST_SHORT+' ✦</button>'
-      :'<button type="button" class="rs-call" id="rsCall">'+IC.phone+' Call now · '+COST_SHORT+' ✦</button>')
+  +(sv?'<button type="button" class="rs-call" id="rsResume">'+IC.phone+' Continue where I stopped</button><p class="rs-small">'+where(sv)+'</p><button type="button" class="rs-alt" id="rsCall">Start from the beginning'+lbl(COST_SHORT)+'</button>'
+      :'<button type="button" class="rs-call" id="rsCall">'+IC.phone+' Call now'+lbl(COST_SHORT)+'</button>')
   +'<p class="rs-small">About 5 minutes · one decade · turn up your volume</p>'
-  +'<button type="button" class="rs-alt" id="rsFull" style="margin-top:16px;font-size:15.5px;min-height:46px">Pray the full Rosary instead (20 min) · '+COST_FULL+' ✦</button>';
+  +'<button type="button" class="rs-alt" id="rsFull" style="margin-top:16px;font-size:15.5px;min-height:46px">Pray the full Rosary instead (20 min)'+lbl(COST_FULL)+'</button>';
  q('rsX').onclick=close;
- q('rsCall').onclick=()=>pay(COST_SHORT,()=>call(0,set,true));q('rsFull').onclick=()=>pay(COST_FULL,()=>call(0,set,false));
+ q('rsCall').onclick=()=>gate(COST_SHORT,()=>call(0,set,true));q('rsFull').onclick=()=>gate(COST_FULL,()=>call(0,set,false));
  if(sv)q('rsResume').onclick=()=>call(sv.i,sv.set,!!sv.sh,sv.dm);
  $o().classList.add('on');$o().removeAttribute('data-ph');$o().classList.remove('paused');document.body.classList.add('nos');$o().scrollTop=0;
  try{history.pushState({rs:1},'')}catch(e){}
@@ -6446,6 +6456,312 @@ function open(id){stack=[];applyFs();ov().classList.add('on');document.body.clas
 function close(){ov().classList.remove('on');document.body.classList.remove('nos');stack=[]}
 window.addEventListener('popstate',()=>{if(!ov().classList.contains('on'))return;stack.pop();if(!stack.length){close();return}const t=stack[stack.length-1];show(t[0],t[1],false)});
 window.openPrayerLibrary=open;window.__pl={D,ALL};
+})();
+</script>
+
+<style>
+/* ===== ASSINATURAS PEQUENAS (dez/2026) — ofertas, velas, "My subscriptions" ===== */
+.sb-ov{position:fixed;inset:0;z-index:9995;display:none;align-items:flex-end;justify-content:center;background:rgba(4,8,24,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.sb-ov.on{display:flex}
+.sb-card{position:relative;width:100%;max-width:520px;max-height:94vh;overflow-y:auto;margin:0 auto;padding:26px 20px calc(env(safe-area-inset-bottom,0px) + 22px);border-radius:28px 28px 0 0;background:linear-gradient(180deg,#17224a,#0d1534);border:1px solid rgba(224,173,62,.35);border-bottom:0;color:var(--ink);text-align:center;box-shadow:0 -20px 60px rgba(0,0,0,.5)}
+.sb-x{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font-size:20px;cursor:pointer}
+.sb-ico{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:38px;background:radial-gradient(circle,rgba(255,215,120,.32),rgba(255,215,120,.06) 70%);border:1px solid rgba(224,173,62,.45)}
+.sb-k{font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.sb-card h2{margin:6px 0 8px;font-family:'Cormorant Garamond',Georgia,serif;font-size:31px;line-height:1.12;color:#fff3cf}
+.sb-lead{margin:0 auto 14px;max-width:420px;font-size:17px;line-height:1.5;color:#dfe7ff}
+.sb-list{list-style:none;margin:0 0 16px;padding:0;text-align:left;display:grid;gap:10px}
+.sb-list li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(160,185,245,.14);font-size:16.5px;line-height:1.4}
+.sb-list li::before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:900;color:#3b2a05;background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.sb-price{margin:4px 0 2px;font-size:30px;font-weight:900;color:#fff}
+.sb-price small{font-size:17px;font-weight:700;color:var(--mute)}
+.sb-fine{margin:2px 0 14px;font-size:14px;color:var(--mute);line-height:1.45}
+.sb-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:62px;border:0;border-radius:99px;font:inherit;font-size:19px;font-weight:900;color:#3b2a05;background:linear-gradient(135deg,var(--gold2),var(--gold));cursor:pointer;box-shadow:0 10px 26px rgba(224,173,62,.35)}
+.sb-alt{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:10px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:16.5px;font-weight:800;cursor:pointer}
+.sb-msg{margin:12px 0 0;font-size:15px;line-height:1.45;color:#ffe3a3}
+.sb-msg:empty{display:none}
+.sb-no{margin-top:12px;border:0;background:none;color:var(--mute);font:inherit;font-size:15.5px;text-decoration:underline;cursor:pointer;min-height:44px}
+/* My subscriptions (Profile) */
+.sb-mine{display:grid;gap:10px;margin:12px 0 4px}
+.sb-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);text-align:left}
+.sb-row .e{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:rgba(224,173,62,.12)}
+.sb-row .t{flex:1;min-width:0}.sb-row .t b{display:block;font-size:16.5px}.sb-row .t span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.sb-row .t span.on{color:#9fe3b0}
+.sb-row button{flex:none;min-height:42px;padding:0 14px;border-radius:99px;border:1px solid rgba(224,173,62,.6);background:rgba(224,173,62,.12);color:var(--gold2);font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.sb-cancel{display:block;margin:10px 0 0;border:0;background:none;color:var(--mute);font:inherit;font-size:14.5px;text-decoration:underline;cursor:pointer;min-height:40px}
+/* Eternal Candles */
+.ec-ov{position:fixed;inset:0;z-index:9975;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at 50% 0%,#2a2350 0%,#0b1230 60%);color:var(--ink)}
+.ec-ov.on{display:block}
+.ec-wrap{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 48px)}
+.ec-bar{display:flex;align-items:center;gap:8px;min-height:56px}
+.ec-bar h2{flex:1;margin:0;text-align:center;font-size:18px;font-weight:800}
+.ec-hero{text-align:center;margin:6px 0 18px}
+.ec-hero h1{margin:6px 0 6px;font-family:'Cormorant Garamond',Georgia,serif;font-size:34px;line-height:1.1;color:#fff3cf}
+.ec-hero p{margin:0 auto;max-width:440px;font-size:17px;line-height:1.5;color:#dfe7ff}
+.ec-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ec-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px 14px;border-radius:20px;border:1px solid rgba(224,173,62,.3);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+.ec-c.off{opacity:.55;border-style:dashed}
+.ec-c b{font-size:17px;line-height:1.25}
+.ec-c span{font-size:13.5px;color:var(--mute)}
+.ec-candle{position:relative;display:block;width:34px;height:84px;margin:8px 0 2px}
+.ec-candle i{position:absolute;bottom:0;left:4px;width:26px;height:56px;border-radius:6px 6px 4px 4px;background:linear-gradient(90deg,#efe6d2,#fffaf0 45%,#d9ccb0)}
+.ec-candle em{position:absolute;left:50%;bottom:54px;width:16px;height:26px;margin-left:-8px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 70%,#fff 0%,#ffe08a 35%,#ff9a2e 70%,rgba(255,120,30,0) 100%);filter:drop-shadow(0 0 10px rgba(255,190,80,.9));animation:ecF 1.6s ease-in-out infinite alternate;transform-origin:50% 90%}
+.ec-candle::after{content:"";position:absolute;left:50%;bottom:40px;width:90px;height:90px;margin-left:-45px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,90,.28),transparent 70%);pointer-events:none}
+.ec-c.off .ec-candle em,.ec-c.off .ec-candle::after{display:none}
+@keyframes ecF{0%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.94,1.06) rotate(1.5deg)}100%{transform:scale(1.04,.96) rotate(-1deg)}}
+.ec-new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:60px;margin:16px 0 6px;border:0;border-radius:99px;font:inherit;font-size:18px;font-weight:900;color:#3b2a05;background:linear-gradient(135deg,var(--gold2),var(--gold));cursor:pointer}
+.ec-note{margin:8px 4px 0;font-size:14.5px;color:var(--mute);line-height:1.5;text-align:center}
+.ec-form label{display:block;margin:14px 0 6px;font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.ec-form input{width:100%;min-height:56px;padding:0 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font:inherit;font-size:19px;box-sizing:border-box}
+.ec-kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ec-kinds button{min-height:56px;padding:8px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;line-height:1.25}
+.ec-kinds button.on{border-color:var(--gold);background:rgba(224,173,62,.16);color:#fff3cf}
+.ec-pray{margin:14px 0;padding:18px;border-radius:20px;background:rgba(224,173,62,.1);border-left:4px solid var(--gold);text-align:left;font-size:19px;line-height:1.6}
+.ec-big .ec-candle{transform:scale(1.7);transform-origin:50% 100%;margin:70px auto 10px}
+.ec-home{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:12px 14px;border-radius:18px;border:1px solid rgba(224,173,62,.35);background:linear-gradient(135deg,rgba(255,190,80,.14),rgba(255,255,255,.03));color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ec-home[hidden]{display:none}
+.ec-home .ec-candle{transform:scale(.62);margin:-14px -4px -12px;flex:none}
+.ec-home b{display:block;font-size:16.5px}.ec-home span{display:block;font-size:14px;color:var(--mute)}
+</style>
+<section class="sb-ov" id="sbOv" role="dialog" aria-modal="true" aria-label="Subscription"><div class="sb-card" id="sbCard"></div></section>
+<section class="ec-ov" id="ecOv" role="dialog" aria-modal="true" aria-label="Eternal Candles"><div class="ec-wrap" id="ecBody"></div></section>
+<script>
+/* =====================================================================
+   ASSINATURAS PEQUENAS (Digistore24) — começam a valer para quem chega a partir de 12/12/2026.
+   Clientes antigos (conta/compra ANTES do corte) continuam com acesso completo, sem pagar nada.
+     Rosary Companion   694845  $4.99/mês  → terço por ligação ilimitado (2 ligações grátis para quem é novo)
+     Prayer Circle Plus 694846  $2.99/mês  → Circle ilimitado + oração nova todo dia para cada pessoa
+     Daily Grace        694847  $3.99/mês  → jornadas completas (3 primeiros dias grátis), a partir de 07/01/2027
+     Eternal Candle     694848  $1.99/mês  → cada assinatura = 1 vela acesa (cliente antigo ganha 1 vela grátis)
+   O servidor (Supabase: sc_subs_status) diz quem é cliente antigo e o que está ativo.
+   ===================================================================== */
+(function(){
+const SUBS_GATE_AT='2026-12-12T03:00:00Z';   /* 12/12/2026 00:00 em Brasília */
+const GRACE_FROM='2027-01-07';               /* Advento e Natal 2026 grátis para todos; depois, 3 dias grátis por jornada */
+const GRACE_FREE_DAYS=3;
+const ROSARY_FREE_CALLS=2;
+const LEGACY_FREE_CANDLES=1;
+const P={
+ rosary:{id:'694845',name:'Rosary Companion',price:'$4.99',emo:'📿',
+  title:'Pray the Rosary with us every day',
+  lead:'Keep praying the Rosary out loud with us, as often as you like. No tokens needed.',
+  pts:['Unlimited Rosary calls, every day','Short 5-minute decade or the full Rosary','Today’s mysteries chosen for you','Cancel anytime in a few taps']},
+ circle:{id:'694846',name:'Prayer Circle Plus',price:'$2.99',emo:'🙏',
+  title:'Keep praying for the people you love',
+  lead:'A brand-new prayer every day, written from Scripture for each person in your circle.',
+  pts:['Add as many people as you want','A new prayer every day for each of them','Your circle’s prayer tree keeps growing','Cancel anytime in a few taps']},
+ grace:{id:'694847',name:'Daily Grace',price:'$3.99',emo:'🕯️',
+  title:'Continue your journey',
+  lead:'Every day of Advent, Christmas, Lent, Easter, Pentecost and more: a verse, a reflection, a prayer and a small step.',
+  pts:['Every day of every seasonal journey','Catch up on any day you missed','New journeys all year long','Cancel anytime in a few taps']},
+ candle:{id:'694848',name:'Eternal Candle',price:'$1.99',emo:'🕯️',
+  title:'Light a candle that keeps burning',
+  lead:'Keep a candle lit every day for someone you love: in loving memory, for healing, or for a special intention.',
+  pts:['Your candle stays lit every day','Their name and a prayer, always with you','Light one for each person you love','Cancel anytime: the candle simply goes out']}
+};
+const K=['rosary','circle','grace','candle'];
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=(n,p)=>{try{window.scTrack&&window.scTrack(n,p)}catch(e){}};
+const toastS=m=>{try{toast(m)}catch(e){}};
+const logged=()=>{try{return typeof loggedIn==='function'&&loggedIn()}catch(e){return false}};
+const sv=()=>{try{save()}catch(e){}};
+
+/* ---------- quem tem o quê ---------- */
+function subLegacy(){
+ if(logged()){
+  const s=S.subs;
+  if(s&&s.legacy===true)return true;
+  if(S.subsGated===false)return true;           /* conta criada antes do corte */
+  if(s&&s.legacy===false)return false;
+  if(S.subsGated===true)return false;
+  return true;                                   /* sem informação ainda: nunca trava cliente antigo por engano */
+ }
+ try{const t=Number(localStorage.getItem('sc-guest-start'))||Date.now();return t<Date.parse(SUBS_GATE_AT)}catch(e){return false}
+}
+function subActive(k){const s=S.subs||{};if(k==='candle')return (Number(s.candles)||0)>0;const u=s[k]?Date.parse(s[k]):0;return u>Date.now()}
+function premOK(){try{return !!(window.premiumOK&&window.premiumOK())}catch(e){return false}}
+function subHas(k){
+ if(subLegacy()||premOK()||subActive(k))return true;
+ if(k==='circle'){try{if(window.circleUntil&&window.circleUntil())return true}catch(e){}try{if(S.prayerSub)return true}catch(e){}}
+ return false;
+}
+function candleSlots(){return (subLegacy()?LEGACY_FREE_CANDLES:0)+(premOK()?1:0)+(Number((S.subs||{}).candles)||0)}
+window.subHas=subHas;window.subActive=subActive;window.subLegacy=subLegacy;
+window.subGraceFrom=GRACE_FROM;window.subGraceFreeDays=GRACE_FREE_DAYS;
+
+/* ---------- status no servidor ---------- */
+let busy=false;
+async function refreshSubs(){
+ if(!logged()||busy)return;busy=true;
+ try{const c=await getSupabase();const {data,error}=await c.rpc('sc_subs_status');
+  if(!error&&data&&typeof data==='object'){S.subs={legacy:!!data.legacy,rosary:data.rosary||null,circle:data.circle||null,grace:data.grace||null,candles:Number(data.candles)||0,at:Date.now()};sv();renderAll()}}catch(e){}
+ busy=false;
+}
+window.refreshSubs=refreshSubs;
+
+/* ---------- tela de oferta ---------- */
+let cur=null,after=null,waiting=false;
+const ov=()=>document.getElementById('sbOv'),card=()=>document.getElementById('sbCard');
+function openSub(k,then,extra){
+ const p=P[k];if(!p)return;cur=k;after=typeof then==='function'?then:null;
+ const tokFn=k==='rosary'?window.__rsTok:null;window.__rsTok=null;
+ T('offer_view',{what:k});
+ card().innerHTML='<button type="button" class="sb-x" id="sbX" aria-label="Close">✕</button>'
+  +'<div class="sb-ico">'+p.emo+'</div><div class="sb-k">'+E(p.name)+'</div><h2>'+E(p.title)+'</h2>'
+  +'<p class="sb-lead">'+E(extra||p.lead)+'</p>'
+  +'<ul class="sb-list">'+p.pts.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul>'
+  +'<div class="sb-price">'+p.price+' <small>/ month</small></div>'
+  +'<p class="sb-fine">Billed monthly by Digistore24 (our payment partner). Cancel anytime.</p>'
+  +'<button type="button" class="sb-go" id="sbGo">Start for '+p.price+'/month</button>'
+  +'<button type="button" class="sb-alt" id="sbPaid" hidden>I already paid · check now</button>'
+  +'<p class="sb-msg" id="sbMsg"></p>'
+  +(tokFn?'<button type="button" class="sb-no" id="sbTok">Or use '+(window.__rsCost||5)+' ✦ for this call</button>':'')
+  +'<button type="button" class="sb-no" id="sbNo">Not now</button>';
+ document.getElementById('sbX').onclick=closeSub;document.getElementById('sbNo').onclick=closeSub;
+ document.getElementById('sbGo').onclick=()=>checkout(k);
+ document.getElementById('sbPaid').onclick=()=>check(true);
+ const tk=document.getElementById('sbTok');if(tk)tk.onclick=()=>{closeSub();tokFn()};
+ ov().classList.add('on');document.body.classList.add('nos');
+}
+function closeSub(){ov().classList.remove('on');if(!document.querySelector('.sj-ov.on,.ec-ov.on,.pl-ov.on,#rsOv.on'))document.body.classList.remove('nos');cur=null;waiting=false}
+function checkout(k){
+ if(!logged()){
+  /* a tela de e-mail fica por baixo das outras telas: esconde tudo e volta depois do login */
+  const a0=after,hid=[...document.querySelectorAll('.rs-ov.on,.sj-ov.on,.ec-ov.on,.pl-ov.on')];
+  closeSub();hid.forEach(x=>x.classList.remove('on'));document.body.classList.remove('nos');
+  try{requireAccount('Enter your email first, so your '+P[k].name+' is linked to your account.',()=>{hid.forEach(x=>x.classList.add('on'));openSub(k,a0);checkout(k)})}catch(e){}
+  return;
+ }
+ T('checkout_click',{what:P[k].name});
+ const em=(S.email||'').trim();
+ const url='https://www.checkout-ds24.com/product/'+P[k].id+(em?('?email='+encodeURIComponent(em)):'');
+ try{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}catch(e){location.href=url}
+ waiting=true;
+ const m=document.getElementById('sbMsg');if(m)m.innerHTML='The secure checkout opened in a new tab. After paying, come back here. It unlocks by itself in about a minute, or tap <b>“I already paid”</b>.';
+ const b=document.getElementById('sbPaid');if(b)b.hidden=false;
+}
+async function check(manual){
+ const k=cur;if(!k)return;
+ await refreshSubs();
+ const ok=k==='candle'?candleSlots()>litCount():subHas(k);
+ if(ok){const a=after;closeSub();try{celebrateSub()}catch(e){}toastS(P[k].name+' is active. Thank you, and God bless you!');T('sub_active',{what:k});if(a)setTimeout(a,250)}
+ else if(manual){const m=document.getElementById('sbMsg');if(m)m.textContent='We haven’t received your payment yet. It can take 1–2 minutes. Please try again shortly, and make sure you paid with the same email you use here.'}
+}
+function celebrateSub(){const w=document.createElement('div');w.className='sj-burst';for(let i=0;i<16;i++){const s=document.createElement('span');s.textContent=i%3?'✦':'✝';s.style.left=(10+Math.random()*80)+'%';s.style.top=(55+Math.random()*30)+'%';s.style.animationDelay=(Math.random()*.5)+'s';w.appendChild(s)}document.body.appendChild(w);setTimeout(()=>w.remove(),2400)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(waiting&&cur)check(false);else if(logged()&&(!S.subs||Date.now()-(S.subs.at||0)>10*60e3))refreshSubs()}});
+window.openSub=openSub;
+
+/* ---------- Rosary: ligações grátis / assinatura / tokens ---------- */
+function rosaryFreeLeft(){if(subHas('rosary'))return Infinity;let n=0;try{n=+(localStorage.getItem('scRosaryFree')||0)}catch(e){}return Math.max(0,ROSARY_FREE_CALLS-n)}
+function rosaryUseFree(){try{localStorage.setItem('scRosaryFree',String((+(localStorage.getItem('scRosaryFree')||0))+1))}catch(e){}}
+window.rosaryGate=function(cost,go,payTokens){
+ if(subHas('rosary')){go();return}
+ if(rosaryFreeLeft()>0){rosaryUseFree();T('rosary_free_call',{left:rosaryFreeLeft()});go();return}
+ window.__rsTok=()=>payTokens();
+ const o=document.getElementById('rsOv');
+ openSub('rosary',()=>{if(o&&!o.classList.contains('on')){o.classList.add('on');document.body.classList.add('nos')}go()},'You’ve used your free calls. Keep praying the Rosary out loud with us, every day, as often as you like.');
+};
+window.rosaryLabel=function(cost){if(subHas('rosary'))return '';if(rosaryFreeLeft()>0)return ' · free';return ' · '+cost+' ✦'};
+
+/* ---------- Eternal Candles ---------- */
+const KINDS=[
+ {k:'memory',l:'In loving memory',p:n=>'Eternal rest grant unto '+n+', O Lord, and let perpetual light shine upon them. May they rest in peace. Lord, thank You for the gift of '+n+'’s life. Keep them in Your love until we meet again. Amen.'},
+ {k:'healing',l:'For healing',p:n=>'Lord Jesus, Divine Physician, I keep this light burning for '+n+'. Touch them with Your healing hand, give strength to their body and peace to their heart. Bless their doctors and all who care for them. Amen.'},
+ {k:'protection',l:'For protection',p:n=>'Heavenly Father, I place '+n+' under Your protection. Send Your holy angels to guard them in all their ways, by day and by night. Keep them safe and close to You. Amen.'},
+ {k:'intention',l:'For a special intention',p:n=>'Lord, You know the intention of my heart for '+n+'. I trust it completely to You. Let this little light be my prayer every day, even when I have no words. Thy will be done. Amen.'}
+];
+function C(){try{return JSON.parse(localStorage.getItem('scCandles')||'[]')||[]}catch(e){return[]}}
+function saveC(a){try{localStorage.setItem('scCandles',JSON.stringify(a))}catch(e){}}
+function litCount(){return C().length}
+const kindOf=k=>KINDS.find(x=>x.k===k)||KINDS[0];
+const eov=()=>document.getElementById('ecOv'),ebody=()=>document.getElementById('ecBody');
+const CANDLE='<span class="ec-candle"><i></i><em></em></span>';
+let estack=[];
+function eshow(v,a,push){if(push!==false){estack.push([v,a]);try{history.pushState({ec:estack.length},'')}catch(e){}}({list,form,one})[v](a);eov().scrollTop=0}
+function openCandles(prefill){estack=[];eov().classList.add('on');document.body.classList.add('nos');T('open',{what:'candles'});eshow('list');if(prefill)eshow('form',prefill)}
+window.openCandles=openCandles;
+window.addEventListener('popstate',()=>{if(!eov().classList.contains('on'))return;estack.pop();if(!estack.length){eov().classList.remove('on');if(!document.querySelector('.sj-ov.on,.pl-ov.on'))document.body.classList.remove('nos');renderHome();return}const t=estack[estack.length-1];eshow(t[0],t[1],false)});
+const bar=t=>'<div class="ec-bar"><button type="button" class="sj-back" id="ecBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><h2>'+E(t)+'</h2><span style="width:60px"></span></div>';
+function bindBack(){const b=document.getElementById('ecBack');if(b)b.onclick=()=>history.back()}
+function list(){
+ const a=C(),slots=candleSlots();
+ ebody().innerHTML=bar('Eternal Candles')
+  +'<div class="ec-hero">'+CANDLE.replace('ec-candle','ec-candle" style="margin:6px auto 0')+'<h1>Eternal Candles</h1><p>A little light that keeps burning every day for someone you love, with their name and a prayer.</p></div>'
+  +(a.length?'<div class="ec-grid">'+a.map((c,i)=>{const on=i<slots;return '<button type="button" class="ec-c'+(on?'':' off')+'" data-ec="'+i+'">'+CANDLE+'<b>'+E(c.name)+'</b><span>'+(on?E(kindOf(c.kind).l):'Candle is out · tap to relight')+'</span></button>'}).join('')+'</div>':'')
+  +'<button type="button" class="ec-new" id="ecNew">🕯️ Light a new candle</button>'
+  +'<p class="ec-note">'+(slots>a.length?'You have '+(slots-a.length)+' candle'+(slots-a.length>1?'s':'')+' ready to light.':'Each candle is '+P.candle.price+'/month and stays lit as long as you keep it. Cancel anytime.')+'</p>';
+ bindBack();
+ document.getElementById('ecNew').onclick=()=>{if(candleSlots()>C().length)eshow('form');else openSub('candle',()=>eshow('form'))};
+ ebody().querySelectorAll('[data-ec]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ec;if(i<candleSlots())eshow('one',i);else openSub('candle',()=>eshow('one',i),'Relight the candle for '+C()[i].name+' and keep it burning every day.')});
+}
+function form(pre){
+ let kind=(pre&&pre.kind)||'memory';
+ ebody().innerHTML=bar('Light a candle')
+  +'<div class="ec-form"><label for="ecName">Who is this candle for?</label><input id="ecName" maxlength="40" placeholder="e.g. Mom, my husband John" value="'+E(pre&&pre.name||'')+'">'
+  +'<label>Why are you lighting it?</label><div class="ec-kinds">'+KINDS.map(x=>'<button type="button" data-k="'+x.k+'" class="'+(x.k===kind?'on':'')+'">'+E(x.l)+'</button>').join('')+'</div>'
+  +'<button type="button" class="ec-new" id="ecLight">🕯️ Light the candle</button></div>';
+ bindBack();
+ ebody().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;ebody().querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b))});
+ document.getElementById('ecLight').onclick=()=>{
+  const n=(document.getElementById('ecName').value||'').trim();if(!n){toastS('Please write a name.');return}
+  if(candleSlots()<=C().length){openSub('candle',()=>document.getElementById('ecLight').click());return}
+  const a=C();a.push({name:n,kind,at:Date.now()});saveC(a);T('candle_lit',{what:kind});celebrateSub();
+  estack.pop();eshow('one',a.length-1,false);estack.push(['one',a.length-1]);renderHome();
+ };
+}
+function one(i){
+ const c=C()[i];if(!c){history.back();return}const k=kindOf(c.kind);
+ ebody().innerHTML=bar(k.l)
+  +'<div class="ec-hero ec-big">'+CANDLE+'<h1>'+E(c.name)+'</h1><p>'+E(k.l)+' · lit on '+new Date(c.at).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+'</p></div>'
+  +'<div class="ec-pray">'+E(k.p(c.name))+'</div>'
+  +'<button type="button" class="ec-new" id="ecAmen">Amen</button>'
+  +'<button type="button" class="sb-no" id="ecDel" style="display:block;margin:6px auto 0">Move this candle to someone else</button>';
+ bindBack();
+ document.getElementById('ecAmen').onclick=()=>{T('candle_pray',{what:c.kind});celebrateSub();toastS('Amen. Your candle for '+c.name+' keeps burning.');history.back()};
+ document.getElementById('ecDel').onclick=()=>{const a=C();a.splice(i,1);saveC(a);toastS('Candle freed. You can light it for someone else.');estack.pop();estack.pop();eshow('form',null,true)};
+}
+function renderHome(){
+ let h=document.getElementById('ecHome');
+ if(!h){const sj=document.getElementById('sjHome');if(!sj)return;h=document.createElement('button');h.type='button';h.className='ec-home';h.id='ecHome';sj.parentNode.insertBefore(h,sj.nextSibling);h.onclick=()=>openCandles()}
+ const a=C(),on=a.slice(0,candleSlots());
+ if(!on.length){h.hidden=true;return}
+ h.hidden=false;h.innerHTML=CANDLE+'<span><b>'+(on.length===1?'Your candle is burning':on.length+' candles are burning')+'</b><span>For '+E(on.map(c=>c.name).slice(0,3).join(', '))+(on.length>3?'…':'')+' · tap to pray</span></span>';
+}
+
+/* ---------- "My subscriptions" no Profile ---------- */
+function renderMine(){
+ const box=document.getElementById('subsBody');if(!box)return;
+ const leg=subLegacy(),s=S.subs||{};
+ const fmt=d=>new Date(d).toLocaleDateString('en-US',{month:'long',day:'numeric'});
+ box.innerHTML='<div class="sb-mine">'+K.map(k=>{const p=P[k];let st,btn='';
+   if(k==='candle'){const n=Number(s.candles)||0;st=n?'<span class="on">'+n+' candle'+(n>1?'s':'')+' active</span>':(leg?'<span class="on">1 candle included with your account</span>':'<span>Not active</span>');btn='<button type="button" data-sbk="candle">'+(n||leg?'Open':'Light one')+'</button>'}
+   else if(subActive(k)){st='<span class="on">Active · renews around '+fmt(s[k])+'</span>'}
+   else if(leg||subHas(k)){st='<span class="on">Included with your account ✓</span>'}
+   else{st='<span>Not active · '+p.price+'/month</span>';btn='<button type="button" data-sbk="'+k+'">Start</button>'}
+   return '<div class="sb-row"><span class="e">'+p.emo+'</span><span class="t"><b>'+E(p.name)+'</b>'+st+'</span>'+btn+'</div>'}).join('')+'</div>'
+  +'<button type="button" class="sb-cancel" id="sbCancelHow">How to cancel a subscription</button>';
+ box.querySelectorAll('[data-sbk]').forEach(b=>b.onclick=()=>{const k=b.dataset.sbk;if(k==='candle')openCandles();else openSub(k)});
+ document.getElementById('sbCancelHow').onclick=()=>{
+  T('tap',{what:'sub_cancel_help'});
+  card().innerHTML='<button type="button" class="sb-x" id="sbX" aria-label="Close">✕</button><div class="sb-ico">💛</div><h2>How to cancel</h2>'
+   +'<p class="sb-lead">Your subscriptions are billed by <b>Digistore24</b>, our payment partner. You can cancel anytime. You keep access until the end of the month you paid for.</p>'
+   +'<ul class="sb-list"><li>Open the email from Digistore24 you received when you subscribed.</li><li>Tap the link to your order, then tap “Cancel subscription”.</li><li>Can’t find the email? Tap below and we’ll cancel it for you.</li></ul>'
+   +'<button type="button" class="sb-go" id="sbHelp">Ask us to cancel it for me</button><button type="button" class="sb-alt" id="sbDs">Open Digistore24 help</button>';
+  document.getElementById('sbX').onclick=closeSub;
+  document.getElementById('sbHelp').onclick=()=>{closeSub();try{const t=document.querySelector('[data-open-support]');if(t)t.click()}catch(e){}};
+  document.getElementById('sbDs').onclick=()=>{try{window.open('https://help.digistore24.com/hc/en-us/articles/27768168637841-How-do-I-cancel-a-subscription-on-Digistore24','_blank','noopener')}catch(e){}};
+  ov().classList.add('on');document.body.classList.add('nos');
+ };
+}
+function renderAll(){try{renderMine()}catch(e){}try{renderHome()}catch(e){}try{window.pcRender&&window.pcRender();window.pcHome&&window.pcHome()}catch(e){}try{window.SJ&&window.SJ.renderHome()}catch(e){}}
+window.subsRender=renderAll;
+function boot(){
+ const mm=document.getElementById('mmLibrary');
+ if(mm&&!document.getElementById('mmCandles')){const b=document.createElement('button');b.type='button';b.className='mm-item';b.id='mmCandles';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 10h6v10H9z"/><path d="M12 3c1.6 2 1.6 3.4 0 5-1.6-1.6-1.6-3 0-5z"/></svg><span>Eternal Candles<small>Keep a candle lit for someone you love</small></span><i>›</i>';b.onclick=()=>{try{mmClose()}catch(e){}openCandles()};mm.parentNode.insertBefore(b,mm.nextSibling)}
+ renderAll();
+ if(logged())refreshSubs();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+setTimeout(()=>{if(logged()&&!(S.subs&&S.subs.at))refreshSubs()},2500);
 })();
 </script>
 
@@ -7087,7 +7403,7 @@ const SJ_SOULS=[
  {t:'All Souls: Praying for Our Dead',v:['It is therefore a holy and wholesome thought to pray for the dead, that they may be loosed from sins.','2 Maccabees 12:46 (Douay-Rheims)'],
   r:'Today the whole Church prays for the faithful departed. Love does not end at the grave. Our prayers can help those we love on their way to the fullness of heaven. This week, we will pray each day for different loved ones who have gone before us. It is one of the most beautiful acts of love we can still offer them.',
   p:'Eternal rest grant unto them, O Lord, and let perpetual light shine upon them. May the souls of all the faithful departed, through the mercy of God, rest in peace. Amen.',
-  a:'Write down the names of all your loved ones who have died, and pray for each one this week.'},
+  a:'Write down the names of all your loved ones who have died, and pray for each one this week. You can also light an Eternal Candle for someone you miss.',candle:1},
  {t:'For Our Parents',v:['In my Father’s house are many mansions: if it were not so, I would have told you. I go to prepare a place for you.','John 14:2'],
   r:'Today we pray for our mothers and fathers who have died. They gave us life, and many gave us faith. Some relationships were tender, some were complicated. Bring all of it to God, the gratitude and the wounds. Ask Him to welcome them into the place Jesus prepared.',
   p:'Lord, I pray for my mother and father. Thank You for the gift of their lives. Forgive their sins, heal what was broken between us, and give them eternal rest. Amen.',
@@ -7281,7 +7597,7 @@ function renderHome(){
  const js=active(t),fs=feastsToday(t);
  if(box){
   box.innerHTML=js.map(j=>{const m=META[j.kind],e=j.days[j.idx].e,done=isDone(j,j.idx),pct=Math.round(100*doneCount(j)/j.days.length);
-   return '<button type="button" class="sj-card" data-sj="'+j.id+'" style="--c1:'+m.c1+';--c2:'+m.c2+'"><span class="sj-emo">'+m.emo+'</span><span class="sj-k">'+E(m.name)+' · Day '+(j.idx+1)+' of '+j.days.length+'</span><b>'+E(e.t)+'</b><span class="sj-s">'+(done?'You prayed today. Come back tomorrow for Day '+(j.idx+2<=j.days.length?j.idx+2:j.days.length)+'.':'Tap for today’s verse, reflection, prayer and small step.')+'</span>'+(done?'<span class="sj-ok">✓ Prayed today</span>':'')+'<span class="sj-prog"><i style="width:'+pct+'%"></i></span></button>'}).join('')
+   return '<button type="button" class="sj-card" data-sj="'+j.id+'" style="--c1:'+m.c1+';--c2:'+m.c2+'"><span class="sj-emo">'+m.emo+'</span><span class="sj-k">'+E(m.name)+' · Day '+(j.idx+1)+' of '+j.days.length+'</span><b>'+E(e.t)+'</b><span class="sj-s">'+(locked(j,j.idx)&&!done?'Continue your journey with Daily Grace.':done?'You prayed today. Come back tomorrow for Day '+(j.idx+2<=j.days.length?j.idx+2:j.days.length)+'.':'Tap for today’s verse, reflection, prayer and small step.')+'</span>'+(done?'<span class="sj-ok">✓ Prayed today</span>':'')+'<span class="sj-prog"><i style="width:'+pct+'%"></i></span></button>'}).join('')
   +fs.map(f=>'<button type="button" class="sj-card feast" data-sjf="'+f.id+'" style="--c1:#3f6fd1;--c2:#1b2f66"><span class="sj-emo">✨</span><span class="sj-k">Today · '+E(f.sub)+'</span><b>'+E(f.t)+'</b><span class="sj-s">A short reading and prayer for today.</span></button>').join('');
   box.querySelectorAll('[data-sj]').forEach(b=>b.onclick=()=>openJ(b.dataset.sj,true));
   box.querySelectorAll('[data-sjf]').forEach(b=>b.onclick=()=>openF(b.dataset.sjf));
@@ -7298,7 +7614,11 @@ function renderHome(){
 
 /* ---------- navegação ---------- */
 let stack=[],skip=0;
-function show(v,arg,push){if(push!==false){stack.push([v,arg]);try{history.pushState({sj:stack.length},'')}catch(e){}}({journey,day,feast})[v](arg);ov().scrollTop=0}
+/* Daily Grace ($3.99/mês): a partir de 07/01/2027, cada jornada tem 3 dias grátis; o resto pede a assinatura (cliente antigo: livre) */
+function locked(j,i){try{if(!window.subHas||i<(window.subGraceFreeDays||3))return false;if(key(j.days[i].date)<(window.subGraceFrom||'2027-01-07'))return false;return !window.subHas('grace')}catch(e){return false}}
+function show(v,arg,push){
+ if(v==='day'){const p=String(arg).split('|'),j=findJ(p[0]),i=+p[1];if(locked(j,i)){window.openSub('grace',()=>show(v,arg,push),'Day '+(i+1)+' of your '+META[j.kind].name+' is ready: “'+j.days[i].e.t+'”. Continue every day of this journey and all the others.');return}}
+ if(push!==false){stack.push([v,arg]);try{history.pushState({sj:stack.length},'')}catch(e){}}({journey,day,feast})[v](arg);ov().scrollTop=0}
 function applyFs(){const o=ov();o.classList.remove('fs-l','fs-x');if(P.fs!=='n')o.classList.add('fs-'+P.fs)}
 function openOv(){stack=[];skip=0;applyFs();ov().classList.add('on');document.body.classList.add('nos')}
 function closeOv(){ov().classList.remove('on');document.body.classList.remove('nos');stack=[];renderHome()}
@@ -7308,6 +7628,8 @@ function openJ(id,direct){const j=findJ(id);openOv();show('journey',id);if(direc
 function openF(fid){openOv();show('feast',fid)}
 window.addEventListener('popstate',()=>{
  if(!ov().classList.contains('on'))return;
+ const hs=history.state||{};if(hs.pl||hs.ec)return;          /* ainda dentro da biblioteca / velas abertas por cima */
+ if(hs.sj&&hs.sj===stack.length)return;                      /* a tela de cima fechou e voltamos para a nossa: nada a desempilhar */
  if(skip>0){skip--;return}
  stack.pop();if(!stack.length){closeOv();return}const t=stack[stack.length-1];show(t[0],t[1],false);
 });
@@ -7329,7 +7651,7 @@ function journey(id){
   +'<p style="margin:14px 4px 0;color:var(--mute);font-size:calc(15.5px*var(--sk));line-height:1.5">'+E(m.intro)+' Missed a day? Tap it below to catch up.</p>'
   +'<p class="sj-sh">All days</p><div class="sj-list">'+j.days.map((x,i)=>{
     const fut=diff(t,x.date)>0,dn=isDone(j,i),td=i===j.idx;
-    return '<button type="button" class="sj-row'+(dn?' done':'')+(td?' is-today':'')+'" '+(fut?'disabled':'data-day="'+i+'"')+'><span class="sj-n">'+(dn?'✓':i+1)+'</span><span class="sj-tx"><b>'+(fut?'Day '+(i+1):E(x.e.t))+'</b><span>'+E(fmt(x.date))+'</span></span><span class="sj-tag">'+(fut?'🔒 Opens '+E(x.date.toLocaleDateString('en-US',{month:'short',day:'numeric'})):td?'Today':dn?'':'Catch up ›')+'</span></button>'}).join('')+'</div>';
+    return '<button type="button" class="sj-row'+(dn?' done':'')+(td?' is-today':'')+'" '+(fut?'disabled':'data-day="'+i+'"')+'><span class="sj-n">'+(dn?'✓':i+1)+'</span><span class="sj-tx"><b>'+(fut?'Day '+(i+1):E(x.e.t))+'</b><span>'+E(fmt(x.date))+'</span></span><span class="sj-tag">'+(fut?'🔒 Opens '+E(x.date.toLocaleDateString('en-US',{month:'short',day:'numeric'})):locked(j,i)?'✦ Daily Grace':td?'Today':dn?'':'Catch up ›')+'</span></button>'}).join('')+'</div>';
  theme(document.getElementById('sjHero'),m);bindCommon();
  h.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>show('day',id+'|'+b.dataset.day));
 }
@@ -7339,7 +7661,7 @@ function reader(o){ /* o:{kick,e,meta,onAmen,done} */
   +'<div class="sj-verse"><p>“'+E(e.v[0])+'”</p><cite>'+E(e.v[1])+' (KJV)</cite></div>'
   +'<p>'+E(e.r)+'</p><h3>Let us pray</h3><p class="sj-pray">'+E(e.p)+'</p>'
   +'<div class="sj-step"><b>Your small step today</b>'+E(e.a)+'</div></article>'
-  +'<div class="sj-acts">'+(e.open||e.rosary?'<button type="button" class="sj-btn full" id="sjOpen">'+(e.rosary?'📞 Pray the Rosary with us':'📖 Open the prayer')+'</button>':'')
+  +'<div class="sj-acts">'+(e.open||e.rosary||e.candle?'<button type="button" class="sj-btn full" id="sjOpen">'+(e.rosary?'📞 Pray the Rosary with us':e.candle?'🕯️ Light an Eternal Candle':'📖 Open the prayer')+'</button>':'')
   +'<button type="button" class="sj-btn" id="sjShare">Share</button><button type="button" class="sj-btn" id="sjCopy">Copy</button>'
   +'<button type="button" class="sj-btn gold full" id="sjAmen">'+(o.done?'✓ Amen — prayed':'Amen — I prayed today')+'</button></div>';
 }
@@ -7350,8 +7672,9 @@ function bindReader(e,onAmen){
  document.getElementById('sjCopy').onclick=()=>{try{navigator.clipboard.writeText(txt);toastS('Copied')}catch(x){}};
  const op=document.getElementById('sjOpen');
  if(op)op.onclick=()=>{
+  if(e.candle&&window.openCandles){T('season_link',{what:'candle'});window.openCandles();return}
   if(e.rosary){T('season_link',{what:'rosary'});const n=stack.length;skip=0;stack=[];history.go(-n);setTimeout(()=>{ov().classList.remove('on');document.body.classList.remove('nos');try{window.openRosary&&window.openRosary()}catch(x){}},350);return}
-  if(window.openPrayerLibrary){T('season_link',{what:e.open});skip++;window.openPrayerLibrary(e.open)}
+  if(window.openPrayerLibrary){T('season_link',{what:e.open});window.openPrayerLibrary(e.open)}
  };
  document.getElementById('sjAmen').onclick=onAmen;
 }
