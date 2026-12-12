@@ -2795,7 +2795,7 @@ if($('#tdMedBtn'))$('#tdMedBtn').onclick=()=>{open(tdMeditation());tdMark('chant
 if($('#tdTokens'))$('#tdTokens').onclick=()=>{go('home');setTimeout(()=>{const o=$('#offer');if(o){o.scrollIntoView({behavior:'smooth',block:'center'});if(canOffer())o.click()}},250)};
 if($('#tdFreezeBtn'))$('#tdFreezeBtn').onclick=buyFreeze;
 const canOffer=()=>S.srvBlock!==today()&&Date.now()-(S.lastTs||0)>=DAY;
-function tickOffer(){const b=$('#offer');if(offerBusy)return;const pill=$('#lightBtn'),td=$('#tdTokens');if(canOffer()){b.disabled=false;b.removeAttribute('aria-disabled');b.dataset.w='';b.classList.add('reward-ready');b.textContent='🎁 Claim your +10 free tokens';if(pill)pill.classList.add('has-free');if(td){td.classList.add('reward-ready');td.textContent='🎁 Claim your +10 free tokens'}}else{b.classList.remove('reward-ready');if(pill)pill.classList.remove('has-free');if(td)td.classList.remove('reward-ready');const r=Math.max(0,DAY-(Date.now()-(S.lastTs||0))),h=Math.floor(r/36e5),m=Math.floor(r%36e5/6e4),s=Math.floor(r%6e4/1e3);b.disabled=true;b.setAttribute('aria-disabled','true');b.dataset.w=1;b.textContent=r>0?'Next offer in '+pad(h)+':'+pad(m)+':'+pad(s):'Already claimed. Come back tomorrow';if(td)td.textContent='✦ Claim your Free tokens'}}
+function tickOffer(){const b=$('#offer');if(offerBusy||!b)return;const pill=$('#lightBtn'),td=$('#tdTokens');if(canOffer()){b.disabled=false;b.removeAttribute('aria-disabled');b.dataset.w='';b.classList.add('reward-ready');b.textContent='🎁 Claim your +10 free tokens';if(pill)pill.classList.add('has-free');if(td){td.classList.add('reward-ready');td.textContent='🎁 Claim your +10 free tokens'}}else{b.classList.remove('reward-ready');if(pill)pill.classList.remove('has-free');if(td)td.classList.remove('reward-ready');const r=Math.max(0,DAY-(Date.now()-(S.lastTs||0))),h=Math.floor(r/36e5),m=Math.floor(r%36e5/6e4),s=Math.floor(r%6e4/1e3);b.disabled=true;b.setAttribute('aria-disabled','true');b.dataset.w=1;b.textContent=r>0?'Next offer in '+pad(h)+':'+pad(m)+':'+pad(s):'Already claimed. Come back tomorrow';if(td)td.textContent='✦ Claim your Free tokens'}}
 setInterval(tickOffer,1000);
 /* notificacoes */
 function notifyReady(){try{if(Notification.permission!=='granted')return;const o={body:'Your light is ready. Come back and claim +10 ✦.',icon:'icon-192.png'};if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification('Sacred Chant',o));else new Notification('Sacred Chant',o)}catch(e){}}
@@ -6903,7 +6903,7 @@ setTimeout(()=>{if(logged()&&!(S.subs&&S.subs.at))refreshSubs()},2500);
 (function(){
 const URL_=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yspbhzwpcvjaeolvrptk.supabase.co')+'/rest/v1/app_events';
 const KEY_=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
-const VER='2026-12-10';
+const VER='2026-12-12'; /* troque a cada versão nova que subir, para comparar nos relatórios */
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 let anon='';try{anon=localStorage.getItem('scAnon')||'';if(!anon){anon='a_'+rid();localStorage.setItem('scAnon',anon)}}catch(e){anon='a_'+rid()}
 const sess='s_'+rid();
@@ -6966,7 +6966,7 @@ document.addEventListener('click',ev=>{
 },true);
 
 /* --- erros do app (ajuda a achar bugs que o cliente não reporta) --- */
-let errN=0;window.addEventListener('error',e=>{if(errN++<5)track('js_error',{what:String(e.message||'').slice(0,120),src:String(e.filename||'').split('/').pop()+':'+e.lineno})});
+let errN=0;window.addEventListener('error',e=>{if(errN++<5)track('js_error',{what:String(e.message||'').slice(0,120),src:String(e.filename||'').split('/').pop().split('?')[0].split('#')[0]+':'+e.lineno})});
 })();
 </script>
 
@@ -7776,13 +7776,13 @@ function journey(id){
  const h=body();
  h.innerHTML=bar(m.name)
   +'<div class="sj-hero" id="sjHero"><div class="sj-emo2">'+m.emo+'</div><h1>'+E(m.name)+'</h1><p>'+E(m.sub)+'</p><div class="sj-stats"><span>Day '+sofar+' of '+j.days.length+'</span><span>✓ '+n+' prayed</span></div></div>'
-  +(j.idx>-1?'<button type="button" class="sj-today" data-day="'+j.idx+'"><small>Today · '+E(fmt(j.days[j.idx].date,true))+'</small><b>'+E(j.days[j.idx].e.t)+'</b><span>'+E(j.days[j.idx].e.v[1])+'</span><em>'+(isDone(j,j.idx)?'✓ Prayed · Read again':'Pray today’s reading')+'</em></button>':'')
+  +(j.idx>-1?'<button type="button" class="sj-today" data-sjday="'+j.idx+'"><small>Today · '+E(fmt(j.days[j.idx].date,true))+'</small><b>'+E(j.days[j.idx].e.t)+'</b><span>'+E(j.days[j.idx].e.v[1])+'</span><em>'+(isDone(j,j.idx)?'✓ Prayed · Read again':'Pray today’s reading')+'</em></button>':'')
   +'<p style="margin:14px 4px 0;color:var(--mute);font-size:calc(15.5px*var(--sk));line-height:1.5">'+E(m.intro)+' Missed a day? Tap it below to catch up.</p>'
   +'<p class="sj-sh">All days</p><div class="sj-list">'+j.days.map((x,i)=>{
     const fut=diff(t,x.date)>0,dn=isDone(j,i),td=i===j.idx;
-    return '<button type="button" class="sj-row'+(dn?' done':'')+(td?' is-today':'')+'" '+(fut?'disabled':'data-day="'+i+'"')+'><span class="sj-n">'+(dn?'✓':i+1)+'</span><span class="sj-tx"><b>'+(fut?'Day '+(i+1):E(x.e.t))+'</b><span>'+E(fmt(x.date))+'</span></span><span class="sj-tag">'+(fut?'🔒 Opens '+E(x.date.toLocaleDateString('en-US',{month:'short',day:'numeric'})):locked(j,i)?'✦ Daily Grace':td?'Today':dn?'':'Catch up ›')+'</span></button>'}).join('')+'</div>';
+    return '<button type="button" class="sj-row'+(dn?' done':'')+(td?' is-today':'')+'" '+(fut?'disabled':'data-sjday="'+i+'"')+'><span class="sj-n">'+(dn?'✓':i+1)+'</span><span class="sj-tx"><b>'+(fut?'Day '+(i+1):E(x.e.t))+'</b><span>'+E(fmt(x.date))+'</span></span><span class="sj-tag">'+(fut?'🔒 Opens '+E(x.date.toLocaleDateString('en-US',{month:'short',day:'numeric'})):locked(j,i)?'✦ Daily Grace':td?'Today':dn?'':'Catch up ›')+'</span></button>'}).join('')+'</div>';
  theme(document.getElementById('sjHero'),m);bindCommon();
- h.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>show('day',id+'|'+b.dataset.day));
+ h.querySelectorAll('[data-sjday]').forEach(b=>b.onclick=()=>show('day',id+'|'+b.dataset.sjday));
 }
 function reader(o){ /* o:{kick,e,meta,onAmen,done} */
  const e=o.e;
