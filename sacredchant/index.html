@@ -1158,6 +1158,7 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
   </div>
   <div class="card bill"><h3>My subscription</h3><p class="lab" style="font-weight:500;margin:4px 0 10px">Your plan, status and next payment.</p>
    <div id="billBody"></div>
+   <button type="button" class="mp-open" id="mpOpenProfile">🧾 My Purchases <small>What you bought · one-time or monthly</small></button>
    <div id="subsBody"></div>
    <p class="bill-note">Light Tokens can take up to 1 minute to appear after a purchase. To manage or cancel your plan, <button type="button" class="lnk" data-open-support>contact us</button>.</p>
    <div class="plan-actions"><button type="button" class="ghost" data-open-support>Manage or cancel my plan</button><button type="button" class="ghost red" id="refundBtn">Request a refund</button></div>
@@ -6869,7 +6870,8 @@ function renderMine(){
    return '<div class="sb-row"><span class="e">'+p.emo+'</span><span class="t"><b>'+E(p.name)+'</b>'+st+'</span>'+btn+'</div>'}).join('')+'</div>'
   +'<button type="button" class="sb-cancel" id="sbCancelHow">How to cancel a subscription</button>';
  box.querySelectorAll('[data-sbk]').forEach(b=>b.onclick=()=>{const k=b.dataset.sbk;if(k==='candle')openCandles();else openSub(k)});
- document.getElementById('sbCancelHow').onclick=()=>{
+ document.getElementById('sbCancelHow').onclick=()=>window.subCancelHelp();
+ window.subCancelHelp=()=>{
   T('tap',{what:'sub_cancel_help'});
   card().innerHTML='<button type="button" class="sb-x" id="sbX" aria-label="Close">✕</button><div class="sb-ico">💛</div><h2>How to cancel</h2>'
    +'<p class="sb-lead">Your subscriptions are billed by <b>Digistore24</b>, our payment partner. You can cancel anytime. You keep access until the end of the month you paid for.</p>'
@@ -6894,6 +6896,128 @@ setTimeout(()=>{if(logged()&&!(S.subs&&S.subs.at))refreshSubs()},2500);
 })();
 </script>
 
+<style>
+/* ===== MY PURCHASES — o que a pessoa comprou: pagamento único ou mensal (reduz confusão de cobrança) ===== */
+.mp-open{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:12px 0 4px;padding:14px 16px;border-radius:16px;border:1px solid rgba(224,173,62,.55);background:rgba(224,173,62,.1);color:#fff3cf;font:inherit;font-size:17.5px;font-weight:800;text-align:left;cursor:pointer}
+.mp-open small{font-size:14px;font-weight:600;color:var(--mute)}
+.mp-ov{position:fixed;inset:0;z-index:9978;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#0f1838 0%,#0b1230 100%);color:var(--ink)}
+.mp-ov.on{display:block}
+.mp-wrap{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 48px)}
+.mp-bar{display:flex;align-items:center;gap:8px;min-height:56px}
+.mp-bar h2{flex:1;margin:0;text-align:center;font-size:18px;font-weight:800}
+.mp-bar .sp{width:84px}
+.mp-h1{margin:6px 0 14px;font-family:'Cormorant Garamond',Georgia,serif;font-size:34px;line-height:1.1;color:#fff3cf;text-align:center}
+.mp-status{margin:0 0 18px;padding:18px;border-radius:20px;font-size:18px;line-height:1.5}
+.mp-status b.big{display:block;margin-bottom:6px;font-size:22px;line-height:1.3}
+.mp-status.ok{background:rgba(80,190,120,.14);border:1.5px solid rgba(110,210,140,.6)}
+.mp-status.ok b.big{color:#a9f0bf}
+.mp-status.mo{background:rgba(224,173,62,.12);border:1.5px solid rgba(224,173,62,.65)}
+.mp-status.mo b.big{color:#ffd98a}
+.mp-status ul{margin:8px 0 4px;padding-left:20px}
+.mp-status .mp-btn{margin-top:12px}
+.mp-sh{margin:18px 4px 8px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.mp-list{display:grid;gap:10px}
+.mp-row{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.mp-row .e{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:rgba(224,173,62,.12)}
+.mp-row .t{flex:1;min-width:0}
+.mp-row .t b{display:block;font-size:17.5px;line-height:1.3}
+.mp-row .t span{display:block;margin-top:3px;font-size:15px;color:var(--mute);line-height:1.4}
+.mp-row .t span.mp-tag,.mp-tag{display:inline-block;width:auto;margin-top:6px;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:800;letter-spacing:.04em}
+.mp-tag.one{background:rgba(80,190,120,.16);color:#a9f0bf}
+.mp-tag.mon{background:rgba(224,173,62,.18);color:#ffd98a}
+.mp-tag.end{background:rgba(255,255,255,.08);color:var(--mute)}
+.mp-note{margin:18px 0 0;padding:16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px dashed rgba(160,185,245,.35);font-size:16px;line-height:1.55}
+.mp-note b{color:#fff3cf}
+.mp-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font:inherit;font-size:16.5px;font-weight:800;cursor:pointer}
+.mp-btn.gold{border:0;color:#3b2a05;background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.mp-btn+.mp-btn{margin-top:10px}
+.mp-empty{text-align:center;color:var(--mute);font-size:17px;line-height:1.5;padding:20px 8px}
+</style>
+<section class="mp-ov" id="mpOv" role="dialog" aria-modal="true" aria-label="My Purchases"><div class="mp-wrap" id="mpBody"></div></section>
+<script>
+/* =====================================================================
+   MY PURCHASES — mostra o que a pessoa comprou, se é PAGAMENTO ÚNICO ou MENSAL,
+   e avisa que o valor no cartão pode ter imposto (sales tax) dependendo do estado.
+   Dados: Supabase → sc_my_purchases()
+   ===================================================================== */
+(function(){
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=(n,p)=>{try{window.scTrack&&window.scTrack(n,p)}catch(e){}};
+const logged=()=>{try{return typeof loggedIn==='function'&&loggedIn()}catch(e){return false}};
+const ov=()=>document.getElementById('mpOv'),body=()=>document.getElementById('mpBody');
+const fmt=d=>{try{return new Date(d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}catch(e){return ''}};
+const BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const EMO=n=>/Rosary/.test(n)?'📿':/Candle/.test(n)?'🕯️':/Circle|Prayer for You/.test(n)?'🙏':/Grace/.test(n)?'✨':/Health/.test(n)?'💚':/Token/.test(n)?'✦':/Premium/.test(n)?'👑':'✝️';
+let pushed=false;
+function open(){
+ ov().classList.add('on');document.body.classList.add('nos');
+ try{history.pushState({mp:1},'');pushed=true}catch(e){}
+ T('open',{what:'purchases'});render(null);load();
+}
+function close(){ov().classList.remove('on');if(!document.querySelector('.sj-ov.on,.ec-ov.on,.pl-ov.on'))document.body.classList.remove('nos')}
+window.addEventListener('popstate',()=>{if(ov().classList.contains('on')){pushed=false;close()}});
+function back(){if(pushed)history.back();else close()}
+window.openPurchases=open;
+
+async function load(){
+ if(!logged()){render('guest');return}
+ try{
+  const c=await getSupabase();const {data,error}=await c.rpc('sc_my_purchases');
+  if(error)throw error;render(Array.isArray(data)?data:[]);
+ }catch(e){render('error')}
+}
+function head(){return '<div class="mp-bar"><button type="button" class="sj-back" id="mpBack">'+BACK+'Back</button><h2>My Purchases</h2><span class="sp"></span></div>'}
+const NOTE='<div class="mp-note"><b>About the amount on your card:</b> your bank statement usually shows the charge from <b>DIGISTORE24</b>, our payment partner. The amount may be <b>slightly higher than the listed price</b>, because <b>sales tax may be added, depending on your state</b>. For the exact amount of each order, please see the receipt email you received from Digistore24.</div>';
+function helpBtns(){return '<div style="margin-top:16px"><button type="button" class="mp-btn" id="mpHelp">Questions about a charge? Contact us</button></div>'}
+function bind(){
+ const b=document.getElementById('mpBack');if(b)b.onclick=back;
+ const h=document.getElementById('mpHelp');if(h)h.onclick=()=>{T('tap',{what:'purchases_help'});back();setTimeout(()=>{try{const t=document.querySelector('[data-open-support]');if(t)t.click()}catch(e){}},300)};
+ const c=document.getElementById('mpCancel');if(c)c.onclick=()=>{T('tap',{what:'purchases_cancel_help'});if(window.subCancelHelp)window.subCancelHelp();else{const t=document.querySelector('[data-open-support]');if(t)t.click()}};
+ const l=document.getElementById('mpLogin');if(l)l.onclick=()=>{back();setTimeout(()=>{try{requireAccount('Sign in with the email you used to buy, to see your purchases.',()=>open())}catch(e){}},300)};
+ const r=document.getElementById('mpRetry');if(r)r.onclick=()=>{render(null);load()};
+}
+function render(d){
+ let h=head()+'<h1 class="mp-h1">My Purchases</h1>';
+ if(d===null){h+='<p class="mp-empty">Checking your purchases…</p>'}
+ else if(d==='guest'){h+='<div class="mp-status mo"><b class="big">Please sign in first</b>Sign in with the email you used to buy, and we will show everything you purchased.<button type="button" class="mp-btn gold" id="mpLogin">Sign in with my email</button></div>'+NOTE+helpBtns()}
+ else if(d==='error'){h+='<div class="mp-status mo"><b class="big">We couldn’t load your purchases right now</b>Please check your internet connection and try again.<button type="button" class="mp-btn gold" id="mpRetry">Try again</button></div>'+NOTE+helpBtns()}
+ else{
+  const monthly=d.filter(x=>x.kind==='monthly'&&x.active);
+  if(!monthly.length){
+   h+='<div class="mp-status ok"><b class="big">✓ No monthly charges</b>Everything you bought was a <b>one-time payment</b>. You will <b>not</b> be charged again for these purchases.</div>';
+  }else{
+   h+='<div class="mp-status mo"><b class="big">You have '+monthly.length+' monthly plan'+(monthly.length>1?'s':'')+'</b>These renew every month until you cancel:<ul>'+monthly.map(x=>'<li>'+E(x.name)+'</li>').join('')+'</ul>Everything else on this page was a one-time payment.<button type="button" class="mp-btn" id="mpCancel">How to cancel a monthly plan</button></div>';
+  }
+  h+='<p class="mp-sh">What you have</p>';
+  if(!d.length)h+='<p class="mp-empty">We couldn’t find purchases linked to this email yet. If you bought with a different email, sign in with that one.</p>';
+  h+='<div class="mp-list">'+d.map(x=>{
+   let tag,info;
+   if(x.kind==='one_time'){
+    tag='<span class="mp-tag one">One-time payment</span>';
+    info=x.until&&/Circle/.test(x.name)?(x.active?'Included until '+fmt(x.until):'Ended on '+fmt(x.until)):(x.since?'Purchased '+fmt(x.since)+' · yours to keep':'Yours to keep');
+    if(x.active===false&&!x.until){tag='<span class="mp-tag end">Refunded / not active</span>';info='No charges'}
+   }else if(x.active){
+    tag='<span class="mp-tag mon">Monthly</span>';
+    const next=x.until?new Date(Date.parse(x.until)-3*864e5):null;
+    info=(next?'Active · next charge around '+fmt(next):'Active · renews monthly')+(x.payments?' · '+x.payments+' payment'+(x.payments>1?'s':'')+' so far':'');
+   }else{
+    tag='<span class="mp-tag end">Ended</span>';info='Cancelled or ended · no more charges';
+   }
+   return '<div class="mp-row"><span class="e">'+EMO(x.name)+'</span><span class="t"><b>'+E(x.name)+'</b>'+tag+'<span>'+info+'</span></span></div>'}).join('')+'</div>';
+  h+='<p style="margin:12px 4px 0;font-size:14.5px;color:var(--mute);line-height:1.5">This page shows the purchases linked to your account in the app. Your Digistore24 receipt emails list every order.</p>';
+  h+=NOTE+helpBtns();
+ }
+ body().innerHTML=h;ov().scrollTop=0;bind();
+}
+function boot(){
+ const p=document.getElementById('mpOpenProfile');if(p)p.onclick=open;
+ const mm=document.getElementById('mmCandles')||document.getElementById('mmLibrary');
+ if(mm&&!document.getElementById('mmPurchases')){const b=document.createElement('button');b.type='button';b.className='mm-item';b.id='mmPurchases';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>My Purchases<small>What you bought · one-time or monthly</small></span><i>›</i>';b.onclick=()=>{try{mmClose()}catch(e){}open()};mm.parentNode.insertBefore(b,mm.nextSibling)}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
+})();
+</script>
+
 <script>
 /* =====================================================================
    REGISTRO DE EVENTOS (comportamento do cliente) → Supabase, tabela public.app_events
@@ -6903,7 +7027,7 @@ setTimeout(()=>{if(logged()&&!(S.subs&&S.subs.at))refreshSubs()},2500);
 (function(){
 const URL_=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yspbhzwpcvjaeolvrptk.supabase.co')+'/rest/v1/app_events';
 const KEY_=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
-const VER='2026-12-12'; /* troque a cada versão nova que subir, para comparar nos relatórios */
+const VER='2026-12-15'; /* troque a cada versão nova que subir, para comparar nos relatórios */
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 let anon='';try{anon=localStorage.getItem('scAnon')||'';if(!anon){anon='a_'+rid();localStorage.setItem('scAnon',anon)}}catch(e){anon='a_'+rid()}
 const sess='s_'+rid();
