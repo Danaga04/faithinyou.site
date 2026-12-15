@@ -4910,7 +4910,7 @@ body.mm-open #supportFab,body.mm-open .help-fab{display:none!important}
 .tab[data-t=circle] svg{stroke-width:1.9}
 .mm-ov{position:fixed;inset:0;z-index:9500;display:none;background:rgba(5,8,24,.55);backdrop-filter:blur(2px)}
 .mm-ov.on{display:block}
-.mm-sheet{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:#171d42;border-top:1px solid var(--line);box-shadow:0 -12px 40px rgba(0,0,0,.45);animation:mmUp .22s ease-out}
+.mm-sheet{position:absolute;left:0;right:0;bottom:0;max-width:560px;max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 auto;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:#171d42;border-top:1px solid var(--line);box-shadow:0 -12px 40px rgba(0,0,0,.45);animation:mmUp .22s ease-out}
 @keyframes mmUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .mm-grab{width:44px;height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin:2px auto 12px}
 .mm-sheet h3{font-size:15px;color:var(--mute);font-weight:700;margin:0 4px 10px}
@@ -5707,6 +5707,7 @@ document.addEventListener('visibilitychange',()=>{try{if(document.visibilityStat
 window.premApply=premApply;window.premiumOK=premiumOK;window.premLockBA=premLockBA;window.openPremium=openPremium;window.refreshPremium=refreshPremium;
 function mmOpen(){$('#mmOv').classList.add('on');document.body.classList.add('mm-open')}
 function mmClose(){$('#mmOv').classList.remove('on');document.body.classList.remove('mm-open')}
+window.mmClose=mmClose; /* usado pelos módulos novos (velas, compras, jornadas, suplementos) */
 $('#tabMenu').onclick=e=>{e.stopPropagation();mmOpen()};
 $('#mmClose').onclick=mmClose;
 try{$('#mmLibrary').onclick=()=>{mmClose();openPrayerLibrary()}}catch(e){}
@@ -6589,6 +6590,10 @@ window.openPrayerLibrary=open;window.__pl={D,ALL};
 })();
 </script>
 
+<script>
+/* Abre link externo em nova aba. NÃO usar window.open: o app tem uma função global open() (sessão de canto) que substitui o window.open. */
+function openExternal(url){try{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}catch(e){location.href=url}}
+</script>
 <style>
 /* ===== ASSINATURAS PEQUENAS (dez/2026) — ofertas, velas, "My subscriptions" ===== */
 .sb-ov{position:fixed;inset:0;z-index:9995;display:none;align-items:flex-end;justify-content:center;background:rgba(4,8,24,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
@@ -6879,7 +6884,7 @@ function renderMine(){
    +'<button type="button" class="sb-go" id="sbHelp">Ask us to cancel it for me</button><button type="button" class="sb-alt" id="sbDs">Open Digistore24 help</button>';
   document.getElementById('sbX').onclick=closeSub;
   document.getElementById('sbHelp').onclick=()=>{closeSub();try{const t=document.querySelector('[data-open-support]');if(t)t.click()}catch(e){}};
-  document.getElementById('sbDs').onclick=()=>{try{window.open('https://help.digistore24.com/hc/en-us/articles/27768168637841-How-do-I-cancel-a-subscription-on-Digistore24','_blank','noopener')}catch(e){}};
+  document.getElementById('sbDs').onclick=()=>{openExternal('https://help.digistore24.com/hc/en-us/articles/27768168637841-How-do-I-cancel-a-subscription-on-Digistore24')};
   ov().classList.add('on');document.body.classList.add('nos');
  };
 }
@@ -7015,6 +7020,98 @@ function boot(){
  if(mm&&!document.getElementById('mmPurchases')){const b=document.createElement('button');b.type='button';b.className='mm-item';b.id='mmPurchases';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>My Purchases<small>What you bought · one-time or monthly</small></span><i>›</i>';b.onclick=()=>{try{mmClose()}catch(e){}open()};mm.parentNode.insertBefore(b,mm.nextSibling)}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
+})();
+</script>
+
+<style>
+/* ===== HEALTHY AGING PICKS — suplementos recomendados (afiliado Digistore24, ID Danaga) ===== */
+.nu-box{margin:22px 0 8px;padding:16px;border-radius:20px;border:1px solid rgba(110,210,140,.35);background:linear-gradient(135deg,rgba(80,190,120,.10),rgba(255,255,255,.03))}
+.nu-k{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#a9f0bf}
+.nu-box h3{text-transform:none;letter-spacing:0;font-weight:700;margin:4px 0 4px;font-family:'Cormorant Garamond',Georgia,serif;font-size:25px;line-height:1.15;color:#fff3cf}
+.nu-box>p{margin:0 0 12px;font-size:15.5px;line-height:1.45;color:#dfe7ff}
+.nu-list{display:grid;gap:10px}
+.nu-card{display:flex;gap:12px;align-items:center;width:100%;padding:12px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.nu-card .e{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:rgba(110,210,140,.14)}
+.nu-card .t{flex:1;min-width:0}
+.nu-card .t b{display:block;font-size:17px;line-height:1.25}
+.nu-card .t span{display:block;margin-top:2px;font-size:14.5px;line-height:1.4;color:var(--mute)}
+.nu-card .go{flex:none;padding:8px 12px;border-radius:99px;background:linear-gradient(135deg,#bff3cf,#7fd99c);color:#0c3a1c;font-size:14px;font-weight:800}
+.nu-fine{margin:12px 2px 0;font-size:12.5px;line-height:1.5;color:var(--mute)}
+.nu-one{margin:22px 0 6px}
+.nu-ov{position:fixed;inset:0;z-index:9976;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#0f1838 0%,#0b1230 100%);color:var(--ink)}
+.nu-ov.on{display:block}
+.nu-wrap{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 48px)}
+.nu-bar{display:flex;align-items:center;gap:8px;min-height:56px}
+.nu-bar h2{flex:1;margin:0;text-align:center;font-size:18px;font-weight:800}
+</style>
+<section class="nu-ov" id="nuOv" role="dialog" aria-modal="true" aria-label="Healthy Aging Picks"><div class="nu-wrap" id="nuBody"></div></section>
+<script>
+/* =====================================================================
+   HEALTHY AGING PICKS — produtos de afiliado (Digistore24, afiliado "Danaga").
+   Link: https://www.digistore24.com/redir/<PRODUTO>/Danaga/<campanha>
+   A campanha mostra de onde veio a venda (relatórios da Digistore → por "campaign key").
+   Regras: só afirmações de "apoio" (nunca cura), aviso de comissão e de FDA, compra separada.
+   ===================================================================== */
+(function(){
+const AFF='Danaga';
+const P=[
+ {id:'memory',pid:'599473',emo:'🧠',name:'Advanced Memory Formula',line:'Supports memory, focus and mental clarity as we age.',more:'With Bacopa, Ginkgo Biloba and Phosphatidylserine.'},
+ {id:'collagen',pid:'576442',emo:'🦴',name:'Advanced Collagen Plus',line:'Supports comfortable joints and healthy skin, hair and nails.',more:'A daily collagen formula for healthy aging.'},
+ {id:'amino',pid:'472943',emo:'💪',name:'Advanced Amino Formula',line:'Supports muscle strength and everyday mobility as we age.',more:'Essential amino acids to help you stay active.'},
+ {id:'circo2',pid:'538695',emo:'❤️',name:'CircO2',line:'Supports healthy circulation and natural energy.',more:'A nitric oxide support lozenge.'}
+];
+/* oração da Prayer Library → produto relacionado (só necessidades leves; nunca em luto, morte, cirurgia) */
+const BY_PRAYER={memory:'memory',oldage:'amino',pain:'collagen',patience:null};
+const FINE='<p class="nu-fine">We may earn a small commission if you buy through these links, at no extra cost to you. This is a <b>separate purchase from another company</b> (Advanced Bionutritionals), not part of Sacred Chant. These statements have not been evaluated by the Food and Drug Administration. These products are not intended to diagnose, treat, cure, or prevent any disease. Please talk to your doctor before taking any supplement, especially if you take medication.</p>';
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=(n,p)=>{try{window.scTrack&&window.scTrack(n,p)}catch(e){}};
+const link=(p,where)=>'https://www.digistore24.com/redir/'+p.pid+'/'+AFF+'/app_'+where;
+function card(p,where){return '<button type="button" class="nu-card" data-nu="'+p.id+'" data-nuw="'+where+'"><span class="e">'+p.emo+'</span><span class="t"><b>'+E(p.name)+'</b><span>'+E(p.line)+'</span></span><span class="go">Learn more</span></button>'}
+function box(title,lead,list,where){return '<div class="nu-box"><div class="nu-k">Healthy aging · recommended</div><h3>'+E(title)+'</h3><p>'+E(lead)+'</p><div class="nu-list">'+list.map(p=>card(p,where)).join('')+'</div>'+FINE+'</div>'}
+function bind(root){root.querySelectorAll('[data-nu]').forEach(b=>{if(b.__nu)return;b.__nu=1;b.onclick=e=>{e.stopPropagation();const p=P.find(x=>x.id===b.dataset.nu);if(!p)return;T('nutra_click',{what:p.id,where:b.dataset.nuw});openExternal(link(p,b.dataset.nuw))}})}
+function seen(where,ids){const k='nuSeen-'+where+'-'+new Date().toDateString();try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}T('nutra_view',{where,what:ids})}
+
+/* 1) Aba Health: bloco no fim */
+function addHealth(){
+ const el=document.getElementById('healthBody');if(!el||el.querySelector('.nu-box'))return;
+ if(!el.children.length)return;
+ el.insertAdjacentHTML('beforeend',box('Take care of your body, too','You may also like these daily supplements for healthy aging.',P,'health'));
+ bind(el);seen('health','all');
+}
+try{const orig=window.renderHealth;if(typeof orig==='function'){window.renderHealth=function(){const r=orig.apply(this,arguments);try{addHealth()}catch(e){}return r}}}catch(e){}
+try{const s=document.getElementById('s-health');if(s)new MutationObserver(()=>{try{addHealth()}catch(e){}}).observe(s,{childList:true,subtree:true})}catch(e){}
+
+/* 2) Prayer Library: 1 produto relacionado embaixo de certas orações */
+function addLibrary(){
+ const body=document.getElementById('plBody');if(!body||!window.__pl)return;
+ const h=body.querySelector('h1');if(!h||body.querySelector('.nu-one'))return;
+ const it=(window.__pl.ALL||[]).find(x=>x.t===h.textContent.trim());if(!it)return;
+ const pid=BY_PRAYER[it.id];const p=P.find(x=>x.id===pid);if(!p)return;
+ body.insertAdjacentHTML('beforeend','<div class="nu-one">'+box('A little help for your body','Along with prayer, you may like this for healthy aging:',[p],'lib_'+it.id).replace('nu-box','nu-box')+'</div>');
+ bind(body);seen('lib_'+it.id,p.id);
+}
+try{const b=document.getElementById('plBody');if(b)new MutationObserver(()=>{try{addLibrary()}catch(e){}}).observe(b,{childList:true})}catch(e){}
+
+/* 3) Página própria no ☰ More */
+let pushed=false;
+function open(){
+ const ov=document.getElementById('nuOv');ov.classList.add('on');document.body.classList.add('nos');try{history.pushState({nu:1},'');pushed=true}catch(e){}
+ document.getElementById('nuBody').innerHTML='<div class="nu-bar"><button type="button" class="sj-back" id="nuBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><h2>Healthy Aging</h2><span style="width:84px"></span></div>'
+  +'<h1 style="margin:6px 0 6px;font-family:\'Cormorant Garamond\',Georgia,serif;font-size:32px;line-height:1.1;color:#fff3cf;text-align:center">Healthy Aging Picks</h1>'
+  +'<p style="margin:0 auto 4px;max-width:440px;text-align:center;font-size:16.5px;line-height:1.5;color:#dfe7ff">“Beloved, I wish above all things that thou mayest prosper and be in health.” (3 John 1:2)</p>'
+  +box('Daily supplements for healthy aging','Caring for the body God gave us. Tap any product to learn more on the maker’s website.',P,'more');
+ document.getElementById('nuBack').onclick=()=>{if(pushed)history.back();else close()};
+ bind(document.getElementById('nuBody'));seen('more','all');T('open',{what:'nutra'});
+}
+function close(){document.getElementById('nuOv').classList.remove('on');if(!document.querySelector('.sj-ov.on,.ec-ov.on,.pl-ov.on,.mp-ov.on'))document.body.classList.remove('nos')}
+window.addEventListener('popstate',()=>{const ov=document.getElementById('nuOv');if(ov&&ov.classList.contains('on')){pushed=false;close()}});
+window.openHealthyAging=open;
+function boot(){
+ const ref=document.getElementById('mmPurchases')||document.getElementById('mmLibrary');
+ if(ref&&!document.getElementById('mmHealthy')){const b=document.createElement('button');b.type='button';b.className='mm-item';b.id='mmHealthy';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg><span>Healthy Aging Picks<small>Daily supplements for healthy aging</small></span><i>›</i>';b.onclick=()=>{try{mmClose()}catch(e){}open()};ref.parentNode.insertBefore(b,ref)}
+ try{addHealth()}catch(e){}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,0));else setTimeout(boot,10);
 })();
 </script>
 
