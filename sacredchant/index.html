@@ -3952,7 +3952,15 @@ async function doLogin(rawEmail, error, button, silent) {
       if (up.error) {
         // Conta criada pelo login antigo (link magico), sem esta senha
         if (/already registered|already exists|user already/i.test(up.error.message || '')) {
-          error.textContent = 'This email was created with the old login. Please contact us through the chat button to reset it.';
+          // Conta do login antigo: o servidor passa a conta para o login novo e entramos de novo, sem o cliente ver erro.
+          let fixed = false;
+          try { const r = await client.rpc('sc_fix_old_login', { p_email: email }); fixed = !r.error && r.data === true; } catch (e) {}
+          if (fixed) {
+            const again = await client.auth.signInWithPassword({ email, password });
+            if (!again.error) return; // entrou: o onAuthStateChange (SIGNED_IN) continua daqui
+          }
+          try { window.scTrack && window.scTrack('login_old_fail', { fixed }); } catch (e) {}
+          error.textContent = 'We couldn\u2019t open this account automatically. Please tap the chat button and we\u2019ll help you right away.';
         } else {
           throw up.error;
         }
@@ -3961,7 +3969,11 @@ async function doLogin(rawEmail, error, button, silent) {
 
       // Sem sessao = "Confirm email" ainda esta LIGADO no Supabase
       if (!up.data || !up.data.session) {
-        error.textContent = 'Almost ready. In Supabase, turn OFF "Confirm email" (Authentication \u2192 Providers \u2192 Email) so people enter instantly.';
+        // Conta criada mas ainda "não confirmada": o servidor confirma e entramos direto.
+        try { await client.rpc('sc_fix_old_login', { p_email: email }); } catch (e) {}
+        const again = await client.auth.signInWithPassword({ email, password });
+        if (!again.error) return;
+        error.textContent = 'We couldn\u2019t open this account automatically. Please tap the chat button and we\u2019ll help you right away.';
         return;
       }
     }
