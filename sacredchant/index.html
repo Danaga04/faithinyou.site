@@ -751,17 +751,48 @@ html[data-fs="x"]{zoom:1.38}
 .hp-qrow.current.playing .hp-qeq i:nth-child(2){animation-delay:.25s}
 .hp-qrow.current.playing .hp-qeq i:nth-child(3){animation-delay:.5s}
 @keyframes hqeq{0%,100%{height:5px}50%{height:15px}}
-#a2hs{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(10,20,50,.55)}
+#a2hs{position:fixed;inset:0;z-index:9990;display:none;align-items:flex-end;justify-content:center;background:rgba(8,14,34,.72)}
 #a2hs.on{display:flex}
-#a2hs .sheet{background:linear-gradient(160deg,#fffdf5,#eaf2ff);color:#1c2a4a;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:24px 20px calc(26px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(10,20,50,.3);animation:a2up .3s ease}
+#a2hs.top{align-items:flex-start}
+#a2hs .sheet{position:relative;background:linear-gradient(160deg,#fffdf5,#eaf2ff);color:#1c2a4a;width:100%;max-width:520px;max-height:calc(100% - 110px);overflow-y:auto;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(10,20,50,.3);animation:a2up .3s ease}
+#a2hs.top .sheet{border-radius:0 0 22px 22px;padding-top:calc(20px + env(safe-area-inset-top,0px));animation:a2down .3s ease}
 @keyframes a2up{from{transform:translateY(100%)}to{transform:translateY(0)}}
-#a2hs h3{font-size:22px;margin:0 0 6px;text-align:center;color:#1c2a4a}
-#a2hs p.sub{color:#5a6c91;text-align:center;margin:0 0 16px;font-size:16px}
-#a2hs .a2step{display:flex;gap:12px;align-items:flex-start;margin:0 0 13px;font-size:18px;color:#1c2a4a}
-#a2hs .a2step .n{flex:none;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#7aa6f5,#4378de);color:#fff;display:grid;place-items:center;font-size:16px;font-weight:800}
-#a2hs .a2step b{color:#1c2a4a}
-#a2hs .a2btn{display:block;width:100%;text-align:center;background:linear-gradient(135deg,#f7dc92,#e0ad3e);color:#3b2a05;font-weight:800;font-size:19px;border:0;border-radius:99px;padding:16px;margin-top:8px}
-#a2hs .a2later{display:block;width:100%;text-align:center;background:none;border:0;color:#5a6c91;font-weight:700;font-size:16px;padding:14px 0 2px;margin-top:2px}
+@keyframes a2down{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+#a2hs .a2x{position:absolute;top:8px;right:10px;width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1;color:#7a88a8}
+#a2hs.top .a2x{top:calc(8px + env(safe-area-inset-top,0px))}
+#a2hs .a2k{font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#b07d14;text-align:center;margin:0 30px 4px}
+#a2hs h3{font-size:23px;line-height:1.2;margin:0 0 6px;text-align:center;color:#1c2a4a;text-transform:none;letter-spacing:0}
+#a2hs p.sub{color:#4a5c81;text-align:center;margin:0 0 14px;font-size:17px;line-height:1.4}
+#a2hs .a2steps{margin:4px 0 8px}
+#a2hs .a2s{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px;font-size:19px;line-height:1.4;color:#1c2a4a}
+#a2hs .a2s .n{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#7aa6f5,#4378de);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:800;margin-top:1px}
+#a2hs .a2s b,#a2hs .a2tip b,#a2hs p.sub b{color:#1c2a4a}
+#a2hs .a2ic{display:inline-grid;place-items:center;width:34px;height:34px;vertical-align:middle;margin:-4px 2px 0;background:#fff;border:1px solid #d6deef;border-radius:9px;box-shadow:0 1px 3px rgba(20,40,90,.12)}
+#a2hs .a2ic svg{width:22px;height:22px}
+#a2hs .a2tip{font-size:16px;line-height:1.45;color:#4a5c81;background:rgba(67,120,222,.08);border-radius:12px;padding:10px 12px;margin:6px 0 10px}
+#a2hs .a2btn{display:block;width:100%;text-align:center;background:linear-gradient(135deg,#f7dc92,#e0ad3e);color:#3b2a05;font-weight:800;font-size:20px;border:0;border-radius:99px;padding:17px;margin:10px 0 4px;box-shadow:0 6px 18px rgba(224,173,62,.35)}
+#a2hs .a2btn2{display:block;width:100%;text-align:center;background:#fff;color:#1c2a4a;font-weight:800;font-size:18px;border:1.5px solid #c9d5ee;border-radius:99px;padding:14px;margin:8px 0 0}
+#a2hs .a2more{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+#a2hs .a2lnk{background:rgba(67,120,222,.1);border:0;border-radius:99px;color:#2f5fbf;font-weight:800;font-size:16px;padding:11px 14px}
+#a2hs .a2savebox{margin-top:4px}
+#a2hs .a2later{display:block;width:100%;text-align:center;background:none;border:0;color:#6a7a9b;font-weight:700;font-size:16px;padding:14px 0 2px;margin-top:4px}
+.a2arrow{position:fixed;z-index:9991;pointer-events:none;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.a2arrow svg{width:46px;height:62px}
+.a2arrow .lbl{background:#e0ad3e;color:#2b1d02;font-weight:900;font-size:16px;border-radius:99px;padding:5px 12px;margin:0 0 4px;white-space:nowrap}
+.a2arrow.bottom-center{left:50%;bottom:calc(4px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);animation:a2bd 1s ease-in-out infinite}
+.a2arrow.bottom-right{right:6px;bottom:calc(4px + env(safe-area-inset-bottom,0px));animation:a2bd2 1s ease-in-out infinite}
+.a2arrow.top-right{right:6px;top:calc(4px + env(safe-area-inset-top,0px));flex-direction:column-reverse;animation:a2bu 1s ease-in-out infinite}
+.a2arrow.top-right svg{transform:rotate(180deg)}
+.a2arrow.top-right .lbl{margin:4px 0 0}
+@keyframes a2bd{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,10px)}}
+@keyframes a2bd2{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+@keyframes a2bu{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.a2band{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:13px 14px;border-radius:18px;border:1.5px solid rgba(224,173,62,.75);background:linear-gradient(135deg,rgba(247,220,146,.22),rgba(90,134,230,.16));color:var(--ink,#fff);font:inherit;text-align:left;cursor:pointer;box-shadow:0 6px 20px rgba(224,173,62,.18)}
+.a2band .i{font-size:28px;flex:none}
+.a2band .t{flex:1;font-size:17px;line-height:1.25}
+.a2band .t small{display:block;font-size:14.5px;font-weight:600;opacity:.82;margin-top:2px}
+.a2band .g{font-size:28px;opacity:.8;flex:none}
+#iosCard{display:none!important}
 .dms-card{background:linear-gradient(160deg,#fffdf5,#eaf2ff);border:1.5px solid var(--gold);border-radius:18px;padding:18px;text-align:center;box-shadow:0 8px 22px rgba(224,173,62,.18)}
 .dms-read{max-width:640px;margin:0 auto}
 .dms-read .dms-hero{text-align:center;margin:0 0 18px}
@@ -2837,43 +2868,223 @@ function updateInstall(){
  }
 }
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;updateInstall();const s=$('#a2hs');if(s&&s.classList.contains('on'))a2Render()});
-addEventListener('appinstalled',()=>{dip=null;const c=$('#iosCard');if(c)c.style.display='none';const s=$('#a2hs');if(s)s.classList.remove('on');toast('Added to your home screen 🙏')});
-if($('#installBtn'))$('#installBtn').onclick=async()=>{
- if(dip){try{dip.prompt();const r=await dip.userChoice;if(r&&r.outcome==='accepted')toast('Installing… 🙏');}catch(e){}dip=null;updateInstall();return}
- const steps=$('#iosSteps');if(steps){steps.style.display='';steps.scrollIntoView({behavior:'smooth',block:'center'});steps.animate&&steps.animate([{opacity:.4},{opacity:1}],{duration:600})}
-};
+addEventListener('appinstalled',()=>{dip=null;try{localStorage.setItem('sc-a2',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('sc-a2')||'{}'),{done:Date.now()})))}catch(e){}try{window.scTrack&&window.scTrack('a2_installed',{})}catch(e){}const c=$('#iosCard');if(c)c.style.display='none';const s=$('#a2hs');if(s)s.classList.remove('on');try{a2Arrow(null);a2Banner()}catch(e){}toast('Added to your home screen 🙏')});
 updateInstall();
-/* ===== Janela "Adicionar a tela inicial": aparece sozinha, caminho mais facil por aparelho ===== */
-const isSafariIOS=()=>isiOS&&/safari/i.test(navigator.userAgent)&&!/crios|fxios|edgios|gsa|fbav|fban|fbios|instagram|line|micromessenger|edg/i.test(navigator.userAgent);
-function a2Render(){
- const body=$('#a2hsBody');if(!body)return;let html='';
- if(dip){
-  html='<h3>📲 Add Sacred Chant to your phone</h3><p class="sub">One tap and it sits on your home screen, like any app.</p>'
-   +'<button type="button" class="a2btn" id="a2do">Add to Home Screen</button>'
-   +'<button type="button" class="a2later" id="a2later">Maybe later</button>';
- }else if(isiOS){
-  html='<h3>📲 Add Sacred Chant to your iPhone</h3><p class="sub">It takes just a moment:</p>'
-   +'<div class="a2step"><span class="n">1</span><span>Tap the <b>Share</b> button <b>⬆️</b> at the bottom of the screen.</span></div>'
-   +'<div class="a2step"><span class="n">2</span><span>Scroll down and tap <b>Add to Home Screen</b>.</span></div>'
-   +'<div class="a2step"><span class="n">3</span><span>Tap <b>Add</b> — done! The icon appears on your screen.</span></div>'
-   +(isSafariIOS()?'':'<p class="sub" style="margin-top:12px">Don\'t see the Share button? Open this page in <b>Safari</b> first.</p>')
-   +'<button type="button" class="a2btn" id="a2ok">Got it</button>';
- }else{
-  html='<h3>📲 Add Sacred Chant to your phone</h3><p class="sub">Open this page in your phone\'s browser — <b>Safari</b> on iPhone, <b>Chrome</b> on Android — then choose <b>Add to Home Screen</b> from the menu.</p>'
-   +'<button type="button" class="a2btn" id="a2ok">Got it</button>';
+/* ===== "Keep the app on your phone" — guia automático por aparelho (iPhone, Android, Samsung, Facebook/Gmail etc.) =====
+   Aparece sozinho na 1ª entrada em cada aparelho novo, com seta apontando o botão certo do navegador.
+   Se a pessoa disser "depois", volta em 2 dias (até 4 vezes). Some para sempre quando o app já está na tela inicial. */
+const A2K='sc-a2';
+function a2Get(){try{return JSON.parse(localStorage.getItem(A2K)||'{}')||{}}catch(e){return {}}}
+function a2Set(o){try{localStorage.setItem(A2K,JSON.stringify(Object.assign(a2Get(),o)))}catch(e){}}
+const A2_URL=location.origin+location.pathname;
+const A2UA=navigator.userAgent||'';
+function a2Plat(){
+ const ua=A2UA,iPad=/ipad/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const inapp=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|MicroMessenger|Snapchat|musical_ly|BytedanceWebview|TikTok|Pinterest|LinkedInApp|Twitter|GSA\/|YahooMobile|\bwv\)/i.test(ua);
+ const appName=/Instagram/i.test(ua)?'Instagram':/Messenger/i.test(ua)?'Messenger':/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)?'Facebook':/GSA\//i.test(ua)?'the Google app':/TikTok|musical_ly|Bytedance/i.test(ua)?'TikTok':/YahooMobile/i.test(ua)?'Yahoo Mail':'another app';
+ if(isiOS){
+  if(inapp)return{k:'ios-inapp',app:appName};
+  if(/CriOS/i.test(ua))return{k:'ios-chrome'};
+  if(/FxiOS|EdgiOS|OPiOS/i.test(ua))return{k:'ios-other'};
+  const v=parseInt((ua.match(/Version\/(\d+)/)||[])[1]||'0',10);
+  if(iPad)return{k:'ipad',v};
+  return{k:v>=26?'ios26':'ios',v};
  }
- body.innerHTML=html;
- const d=$('#a2do');if(d)d.onclick=async()=>{a2Close();if(dip){try{dip.prompt();await dip.userChoice}catch(e){}dip=null;updateInstall()}};
- const ok=$('#a2ok');if(ok)ok.onclick=a2Close;
- const lt=$('#a2later');if(lt)lt.onclick=a2Close;
+ if(/android/i.test(ua)){
+  if(inapp)return{k:'and-inapp',app:appName};
+  if(dip)return{k:'and-native'};
+  if(/SamsungBrowser/i.test(ua))return{k:'samsung'};
+  if(/Firefox/i.test(ua))return{k:'and-firefox'};
+  if(/Chrome/i.test(ua)&&!/OPR|EdgA|YaBrowser|UCBrowser|MiuiBrowser|HuaweiBrowser/i.test(ua))return{k:'and-chrome'};
+  return{k:'and-other'};
+ }
+ if(dip)return{k:'desk-native'};
+ return{k:'desktop'};
 }
-function a2Open(){if(isStandalone()||!$('#a2hs'))return;a2Render();$('#a2hs').classList.add('on')}
-if($('#installBtn2'))$('#installBtn2').onclick=()=>{if(isStandalone()){toast('It\'s already on your home screen 🙏');return}if(!$('#a2hs'))return;a2Render();$('#a2hs').classList.add('on')};
-function a2Close(){const s=$('#a2hs');if(s)s.classList.remove('on');S.a2At=Date.now();save()}
+const A2I={ /* ícones iguais aos que a pessoa vê no navegador */
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="#2a6df4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>',
+ dots:'<svg viewBox="0 0 24 24" fill="#2a6df4"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg>',
+ vdots:'<svg viewBox="0 0 24 24" fill="#333"><circle cx="12" cy="5" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="19" r="2.1"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
+ burger:'<svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>',
+ compass:'<svg viewBox="0 0 24 24" fill="none" stroke="#2a6df4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
+ phone:'<svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>'
+};
+const ic=k=>'<span class="a2ic">'+A2I[k]+'</span>';
+const st=(n,h)=>'<div class="a2s"><span class="n">'+n+'</span><span>'+h+'</span></div>';
+/* passos por aparelho: arrow = onde fica o botão do navegador (top-right / bottom-center / bottom-right) */
+function a2Steps(p){
+ switch(p.k){
+  case 'ios':return{arrow:'bottom-center',t:'Put Sacred Chant on your iPhone',s:[
+   st(1,'Tap the <b>Share</b> button '+ic('share')+' at the <b>bottom</b> of the screen (where the arrow points).'),
+   st(2,'Slide the list up and tap <b>Add to Home Screen</b> '+ic('plus')),
+   st(3,'Tap <b>Add</b> at the top right. Done! 🙏')],tip:'Don\'t see the Share button? Tap the very bottom of the screen once and it will appear.'};
+  case 'ios26':return{arrow:'bottom-right',t:'Put Sacred Chant on your iPhone',s:[
+   st(1,'Tap the <b>three dots</b> '+ic('dots')+' at the <b>bottom right</b> (where the arrow points).'),
+   st(2,'Tap <b>Share</b> '+ic('share')),
+   st(3,'Slide the list up, tap <b>More</b> if you need to, then <b>Add to Home Screen</b> '+ic('plus')),
+   st(4,'Tap <b>Add</b>. Done! 🙏')],tip:'If you see a switch called “Open as Web App”, turn it <b>off</b> so your prayers and progress stay with you.'};
+  case 'ipad':return{arrow:'top-right',t:'Put Sacred Chant on your iPad',s:[
+   st(1,'Tap the <b>Share</b> button '+ic('share')+' at the <b>top right</b> (if you only see '+ic('dots')+', tap it first).'),
+   st(2,'Tap <b>Add to Home Screen</b> '+ic('plus')),
+   st(3,'Tap <b>Add</b>. Done! 🙏')]};
+  case 'ios-chrome':return{arrow:'top-right',t:'Put Sacred Chant on your iPhone',s:[
+   st(1,'Tap the <b>Share</b> button '+ic('share')+' at the <b>top right</b>, next to the web address.'),
+   st(2,'Slide the list up and tap <b>Add to Home Screen</b> '+ic('plus')),
+   st(3,'Tap <b>Add</b>. Done! 🙏')],tip:'Can\'t find it? Open <b>faithinyou.site/sacredchant</b> in <b>Safari</b> (the blue compass '+ic('compass')+') and try there.'};
+  case 'ios-other':return{arrow:null,t:'Put Sacred Chant on your iPhone',s:[
+   st(1,'Tap <b>Copy my link</b> below.'),
+   st(2,'Open <b>Safari</b> '+ic('compass')+', tap the address bar and <b>paste</b>.'),
+   st(3,'Come back to this guide there — it will show you the next taps.')],copy:true};
+  case 'ios-inapp':return{arrow:'top-right',t:'One small step first',lead:'This page opened inside <b>'+p.app+'</b>. To keep the app on your phone, it must be opened in <b>Safari</b>.',s:[
+   st(1,'Tap <b>Open in Safari</b> below.'),
+   st(2,'If nothing happens: tap the '+ic('dots')+' at the top right and choose <b>Open in browser</b> (or <b>Open in Safari</b>).'),
+   st(3,'In Safari, this guide will show you the last steps.')],open:'safari',copy:true};
+  case 'and-native':return{arrow:null,native:true,t:'Put Sacred Chant on your phone',lead:'One tap and the app sits on your home screen, like any other app.'};
+  case 'and-chrome':return{arrow:'top-right',t:'Put Sacred Chant on your phone',s:[
+   st(1,'Tap the <b>three dots</b> '+ic('vdots')+' at the <b>top right</b> (where the arrow points).'),
+   st(2,'Tap <b>Add to Home screen</b> or <b>Install app</b> '+ic('phone')),
+   st(3,'Tap <b>Install</b> or <b>Add</b>. Done! 🙏')]};
+  case 'samsung':return{arrow:'bottom-right',t:'Put Sacred Chant on your phone',s:[
+   st(1,'Tap the <b>menu</b> '+ic('burger')+' at the <b>bottom right</b> (where the arrow points).'),
+   st(2,'Tap <b>Add page to</b>.'),
+   st(3,'Tap <b>Home screen</b>, then <b>Add</b>. Done! 🙏')]};
+  case 'and-firefox':return{arrow:'top-right',t:'Put Sacred Chant on your phone',s:[
+   st(1,'Tap the <b>three dots</b> '+ic('vdots')+' (top right or bottom right).'),
+   st(2,'Tap <b>Add to Home screen</b> or <b>Install</b> '+ic('phone')),
+   st(3,'Tap <b>Add</b>. Done! 🙏')]};
+  case 'and-inapp':return{arrow:'top-right',t:'One small step first',lead:'This page opened inside <b>'+p.app+'</b>. To keep the app on your phone, it must be opened in <b>Chrome</b>.',s:[
+   st(1,'Tap <b>Open in Chrome</b> below.'),
+   st(2,'If nothing happens: tap the '+ic('vdots')+' at the top right and choose <b>Open in Chrome</b> (or <b>Open in browser</b>).'),
+   st(3,'In Chrome, this guide will show you the last step.')],open:'chrome',copy:true};
+  case 'and-other':return{arrow:'top-right',t:'Put Sacred Chant on your phone',s:[
+   st(1,'Open your browser\'s <b>menu</b> ('+ic('vdots')+' or '+ic('burger')+').'),
+   st(2,'Tap <b>Add to Home screen</b> or <b>Install app</b>.'),
+   st(3,'Tap <b>Add</b>. Done! 🙏')],tip:'Easiest of all: open this page in <b>Chrome</b>.'};
+  case 'desk-native':return{arrow:null,native:true,t:'Keep Sacred Chant on your computer',lead:'One click and it opens like a normal program.'};
+  default:return{arrow:null,t:'Keep Sacred Chant handy',s:[
+   st(1,'Press <b>Ctrl + D</b> (or <b>⌘ + D</b> on a Mac) to save this page in your favorites.'),
+   st(2,'Or tap <b>Email me my link</b> below, so you always have it.')]};
+ }
+}
+function a2Copy(){
+ const done=()=>toast('Link copied ✓ Now paste it in your browser');
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(A2_URL).then(done).catch(fb);return}}catch(e){}
+ fb();
+ function fb(){try{const t=document.createElement('textarea');t.value=A2_URL;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,999);document.execCommand('copy');t.remove();done()}catch(e){toast('Your link: '+A2_URL)}}
+}
+function a2OpenBrowser(kind){
+ try{window.scTrack&&window.scTrack('a2_open_browser',{kind})}catch(e){}
+ if(kind==='chrome'){location.href='intent://'+A2_URL.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(A2_URL)+';end';return}
+ location.href='x-safari-'+A2_URL;
+ setTimeout(()=>{if(!document.hidden)toast('If Safari didn\'t open, use the ••• at the top right 👆')},1600);
+}
+function a2SaveLink(via){
+ try{window.scTrack&&window.scTrack('a2_save',{via})}catch(e){}
+ const em=(S&&S.email)||'';
+ const body='Here is my Sacred Chant prayer app. Tap to open it any time:\n\n'+A2_URL+(em?'\n\nMy login email: '+em:'');
+ if(via==='email'){location.href='mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent('My Sacred Chant app link 🙏')+'&body='+encodeURIComponent(body);return}
+ if(via==='sms'){location.href='sms:'+(isiOS?'&':'?')+'body='+encodeURIComponent(body);return}
+ a2Copy();
+}
+function a2Arrow(pos){
+ let a=$('#a2arrow');
+ if(!pos){if(a)a.remove();return}
+ if(!a){a=document.createElement('div');a.id='a2arrow';document.body.appendChild(a)}
+ a.className='a2arrow '+pos;
+ a.innerHTML='<span class="lbl">Tap here</span><svg viewBox="0 0 60 80"><path d="M30 4v58M10 44l20 22 20-22" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 4v58M10 44l20 22 20-22" fill="none" stroke="#e0ad3e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function a2Render(){
+ const ov=$('#a2hs'),body=$('#a2hsBody');if(!ov||!body)return;
+ const p=a2Plat(),g=a2Steps(p);ov.dataset.plat=p.k;
+ const pos=g.arrow;ov.classList.toggle('top',pos==='bottom-center'||pos==='bottom-right');
+ let h='<button type="button" class="a2x" id="a2x" aria-label="Close">×</button>'
+  +'<div class="a2k">So you never lose your prayers</div><h3>'+g.t+'</h3>'
+  +(g.lead?'<p class="sub">'+g.lead+'</p>':'<p class="sub">It takes about 20 seconds. Follow the steps:</p>');
+ if(g.native)h+='<button type="button" class="a2btn" id="a2do">📲 Add to Home Screen</button>';
+ if(g.open)h+='<button type="button" class="a2btn" id="a2open">Open in '+(g.open==='chrome'?'Chrome':'Safari')+'</button>';
+ if(g.s)h+='<div class="a2steps">'+g.s.join('')+'</div>';
+ if(g.tip)h+='<p class="a2tip">'+g.tip+'</p>';
+ if(g.copy)h+='<button type="button" class="a2btn2" id="a2copy">🔗 Copy my link</button>';
+ if(!g.native&&!g.open&&p.k!=='desktop'&&p.k!=='ios-other')h+='<button type="button" class="a2btn" id="a2yes">✓ I did it</button>'
+  +'<p class="a2tip" style="text-align:center">From now on, open Sacred Chant by tapping its <b>icon</b> on your screen.'+(S&&S.email?' If it asks, type the same email: <b>'+String(S.email).replace(/[<>&"]/g,'')+'</b>':'')+'</p>';
+ h+='<div class="a2more">'
+  +'<button type="button" class="a2lnk" id="a2vid">▶ Watch a short video</button>'
+  +'<button type="button" class="a2lnk" id="a2save">✉️ Save my link instead</button>'
+  +'</div><div class="a2savebox" id="a2savebox" hidden>'
+  +'<button type="button" class="a2btn2" data-a2s="email">✉️ Email me my link</button>'
+  +'<button type="button" class="a2btn2" data-a2s="sms">💬 Text me my link</button>'
+  +'<button type="button" class="a2btn2" data-a2s="copy">🔗 Copy my link</button></div>'
+  +'<button type="button" class="a2later" id="a2later">Maybe later</button>';
+ body.innerHTML=h;
+ a2Arrow(ov.classList.contains('on')||ov.dataset.opening?pos:null);
+ const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
+ on('a2x',()=>a2Close('x'));on('a2later',()=>a2Close('later'));
+ on('a2do',async()=>{if(!dip){a2Render();return}try{dip.prompt();const r=await dip.userChoice;window.scTrack&&window.scTrack('a2_native',{outcome:r&&r.outcome});if(r&&r.outcome==='accepted'){a2Set({done:Date.now()});a2Close('installed');a2Banner();toast('Installing… 🙏')}}catch(e){}dip=null;updateInstall();if($('#a2hs').classList.contains('on'))a2Render()});
+ on('a2open',()=>a2OpenBrowser(g.open));on('a2copy',a2Copy);
+ on('a2yes',()=>{a2Set({done:Date.now()});try{window.scTrack&&window.scTrack('a2_done',{p:p.k})}catch(e){}a2Close('done');updateInstall();a2Banner();toast('Wonderful! Your app is on your phone 🙏')});
+ on('a2vid',()=>{try{window.scTrack&&window.scTrack('a2_video',{p:p.k})}catch(e){}a2Close('video');try{openBonus('install')}catch(e){}});
+ on('a2save',()=>{const b=$('#a2savebox');if(b){b.hidden=!b.hidden;if(!b.hidden)b.scrollIntoView({block:'nearest',behavior:'smooth'})}});
+ $$('#a2savebox [data-a2s]').forEach(b=>b.onclick=()=>a2SaveLink(b.dataset.a2s));
+}
+function a2Open(src){
+ if(isStandalone()||!$('#a2hs'))return;
+ a2Tag();const ov=$('#a2hs');ov.dataset.opening='1';a2Render();delete ov.dataset.opening;ov.classList.add('on');
+ try{window.scTrack&&window.scTrack('a2_show',{p:ov.dataset.plat,src:src||'button',n:a2Get().n||0})}catch(e){}
+}
+function a2Close(why){
+ const s=$('#a2hs');if(s)s.classList.remove('on');a2Arrow(null);if(why!=='done')a2Untag();
+ if(why==='later'||why==='x'){a2Set({at:Date.now()});try{window.scTrack&&window.scTrack('a2_later',{p:s&&s.dataset.plat,why})}catch(e){}}
+}
+if($('#installBtn2'))$('#installBtn2').onclick=()=>{if(isStandalone()){toast('It\'s already on your home screen 🙏');return}a2Open('profile')};
+if($('#installBtn'))$('#installBtn').onclick=()=>a2Open('home_card');
+/* faixa fixa no topo do Início até a pessoa colocar o app na tela */
+function a2Mobile(){return isiOS||/android/i.test(A2UA)}
+function a2Banner(){
+ const home=$('#s-home');if(!home)return;let b=$('#a2band');
+ const show=a2Mobile()&&!isStandalone()&&!a2Get().done;
+ if(!show){if(b)b.remove();const c=$('#iosCard');if(c&&(a2Get().done||isStandalone()))c.style.display='none';return}
+ if(!b){b=document.createElement('button');b.type='button';b.id='a2band';b.className='a2band';home.insertBefore(b,home.firstChild);b.onclick=()=>a2Open('band')}
+ b.innerHTML='<span class="i">📲</span><span class="t"><b>Keep this app on your phone</b><small>So you never lose access · tap to see how</small></span><span class="g">›</span>';
+}
+/* abre sozinho: 1ª entrada em cada aparelho; se "depois", volta em 2 dias (até 4 vezes) */
+function a2Mark(){
+ try{const q=new URLSearchParams(location.search);
+  if(q.get('home')==='1'){let nt='navigate';try{nt=(performance.getEntriesByType('navigation')[0]||{}).type||'navigate'}catch(e){}
+   if(nt==='navigate'&&!a2Get().done){a2Set({done:Date.now()});window.scTrack&&window.scTrack('a2_from_icon',{})}q.delete('home');history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
+ if(isStandalone()&&!a2Get().done)a2Set({done:Date.now()});
+}
+function a2Tag(){ /* no iPhone o ícone guarda o endereço atual: marcamos para saber quando a pessoa abrir pelo ícone */
+ try{if(!isiOS||isStandalone())return;const q=new URLSearchParams(location.search);if(q.get('home')==='1')return;q.set('home','1');history.replaceState(history.state,'',location.pathname+'?'+q+location.hash)}catch(e){}
+}
+let a2Timer=null;
 function maybeA2(){
- // Aviso automático desativado — o "Add to Home Screen" só aparece se a pessoa tocar nos botões manuais.
- return;
+ a2Mark();a2Banner();
+ if(isStandalone()||a2Get().done||!a2Mobile())return;
+ const st0=a2Get(),n=st0.n||0;if(n>=4)return;
+ if(n>0&&st0.at&&Date.now()-st0.at<2*864e5)return;
+ if(a2Timer)return;let tries=0;
+ a2Timer=setInterval(()=>{ /* espera a pessoa estar no Início, sem nenhuma outra janela aberta */
+  tries++;if(tries>60){clearInterval(a2Timer);a2Timer=null;return}
+  const home=$('#s-home'),busy=document.body.classList.contains('nos')||document.body.classList.contains('auth-lock')||($('#auth')&&$('#auth').classList.contains('on'))||!!document.querySelector('.ov.on,.mm-ov.on,#mmOv.on,#a2hs.on');
+  if(!home||!home.classList.contains('on')||busy||document.hidden)return;
+  clearInterval(a2Timer);a2Timer=null;
+  if(a2Get().done||isStandalone())return;
+  a2Set({n:(a2Get().n||0)+1,at:Date.now()});a2Open('auto');
+ },3000);
 }
+function a2Untag(){try{const q=new URLSearchParams(location.search);if(q.get('home')!=='1')return;q.delete('home');history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}}
+setTimeout(()=>{try{maybeA2()}catch(e){}},1500);
+/* item no menu ☰ More */
+function a2Menu(){
+ if(isStandalone()||document.getElementById('mmA2'))return;
+ const ref=document.getElementById('mmPurchases')||document.getElementById('mmLibrary');if(!ref)return;
+ const b=document.createElement('button');b.type='button';b.className='mm-item';b.id='mmA2';
+ b.innerHTML='<svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/></svg><span>Add to Home Screen<small>Keep the app one tap away</small></span><i>›</i>';
+ b.onclick=()=>{try{window.mmClose&&window.mmClose()}catch(e){}setTimeout(()=>a2Open('menu'),250)};
+ ref.parentNode.insertBefore(b,ref.nextSibling);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(a2Menu,300));else setTimeout(a2Menu,300);
 /* Service worker: mantem o app sempre atualizado (busca a versao nova e recarrega sozinho) */
 if('serviceWorker' in navigator){
  let reloaded=false;
@@ -7136,7 +7347,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 const URL_=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yspbhzwpcvjaeolvrptk.supabase.co')+'/rest/v1/app_events';
 const KEY_=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
-const VER='2026-12-15'; /* troque a cada versão nova que subir, para comparar nos relatórios */
+const VER='2026-12-21'; /* troque a cada versão nova que subir, para comparar nos relatórios */
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 let anon='';try{anon=localStorage.getItem('scAnon')||'';if(!anon){anon='a_'+rid();localStorage.setItem('scAnon',anon)}}catch(e){anon='a_'+rid()}
 const sess='s_'+rid();
