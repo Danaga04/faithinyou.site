@@ -150,7 +150,9 @@ body.auth-lock .auth-skip{display:none!important}
 #keepBar[hidden]{display:none}
 #keepBar p{flex:1 1 200px;margin:0}
 #keepBar button{flex:0 0 auto;background:#e0ad3e;color:#1a1408;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800}
-.cert{display:none;position:fixed;inset:0;z-index:25;background:rgba(10,20,50,.6);place-items:center;padding:20px}.cert.on{display:grid}
+.cert{display:none;position:fixed;inset:0;z-index:25;background:rgba(10,20,50,.6);place-items:start center;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(90px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}.cert.on{display:grid}.cert>div{margin:auto 0}
+#refund{z-index:9000}
+.rf-skip{display:block;margin:10px auto 0;background:none;border:0;color:#b43b36;font-weight:800;font-size:16px;text-decoration:underline;padding:8px}
 #baEarly{z-index:120} /* acima do Blessings Accelerator (.ba z-index:30) pra não abrir atrás */
 .cert>div{background:linear-gradient(160deg,#fffdf5,#e9f2ff);color:#1c2a4a;border:3px double #e0ad3e;border-radius:20px;padding:28px 22px;text-align:center;max-width:400px;width:100%}
 .cert h2{font-size:22px}.cert .nm{font-size:26px;font-weight:800;color:#4378de;margin:8px 0}
@@ -2549,6 +2551,7 @@ function openRefund(){
   '<p class="rf-warn">⚠️</p>'+
   '<h2>Before you go…</h2>'+
   '<p style="margin-top:6px">We never want to stand between you and your money. But first — look at how far you\'ve already come:</p>'+
+  '<button type="button" class="rf-skip" id="refSkip">Skip — I still want a refund ›</button>'+
   '<div class="rf-stats">'+
    '<div class="rf-stat"><span>Days with Sacred Chant</span><b>'+days+'</b></div>'+
    (st>0?'<div class="rf-stat"><span>Your prayer streak</span><b>'+st+' day'+(st===1?'':'s')+'</b></div>':'')+
@@ -2561,6 +2564,8 @@ function openRefund(){
   '<div class="low-actions"><button class="btn gold" id="refStay">Keep my access'+(giftAvail?' & claim my gift':'')+'</button><button class="ghost red" id="refGo">No, I still want a refund</button></div>';
  $('#refStay').onclick=refundStay;
  $('#refGo').onclick=refundStep2;
+ const rs=$('#refSkip');if(rs)rs.onclick=refundStep2;
+ try{$('#refund').scrollTop=0}catch(e){}
  $('#refund').classList.add('on');
 }
 function refundStay(){
@@ -2587,6 +2592,7 @@ function refundStep2(){
   '<p style="font-size:14px;margin:8px 0">Our team is happy to help, and purchases are covered by our money-back guarantee. To request your refund, send us a message and we\'ll take care of it'+((S.email)?' (we\'ll use <b>'+S.email+'</b>)':'')+':</p>'+
   '<div class="low-actions"><a class="btn red" href="'+mailto+'" id="refMail">Email support to request my refund</a><button class="btn gold" id="refBack">Keep my access instead</button></div>';
  $('#refBack').onclick=()=>openRefund();
+ try{$('#refund').scrollTop=0}catch(e){}
  const rm=$('#refMail');if(rm)rm.addEventListener('click',()=>{try{toast('Opening your email…')}catch(e){}});
  $('#refund').classList.add('on');
 }
@@ -7347,7 +7353,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 const URL_=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yspbhzwpcvjaeolvrptk.supabase.co')+'/rest/v1/app_events';
 const KEY_=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
-const VER='2026-12-21'; /* troque a cada versão nova que subir, para comparar nos relatórios */
+const VER='2026-12-22'; /* troque a cada versão nova que subir, para comparar nos relatórios */
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 let anon='';try{anon=localStorage.getItem('scAnon')||'';if(!anon){anon='a_'+rid();localStorage.setItem('scAnon',anon)}}catch(e){anon='a_'+rid()}
 const sess='s_'+rid();
