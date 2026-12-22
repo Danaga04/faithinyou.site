@@ -1052,7 +1052,7 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
     <path d="M60 164c20-6 36 2 55 0s36-6 56 0c14 4 26-2 34 4H20c6-6 24-2 40-4z" fill="#fff" opacity=".95"/>
    </svg>
    </div>
-   <p class="lab"><span id="greet">Tonight</span>, <b id="uname">Guest</b></p>
+   <p class="lab"><span id="greet">Tonight</span>, <b id="uname">Guest</b><button type="button" class="un-ed" id="unEdit" aria-label="Change your name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button></p>
    <p style="margin-top:16px"><button class="btn gold" id="offer">✦ Get 10 free credits</button></p>
   </div>
   <div id="sjHome" class="sj-home"></div>
@@ -7353,7 +7353,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 const URL_=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yspbhzwpcvjaeolvrptk.supabase.co')+'/rest/v1/app_events';
 const KEY_=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
-const VER='2026-12-23'; /* troque a cada versão nova que subir, para comparar nos relatórios */
+const VER='2026-12-24'; /* troque a cada versão nova que subir, para comparar nos relatórios */
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 let anon='';try{anon=localStorage.getItem('scAnon')||'';if(!anon){anon='a_'+rid();localStorage.setItem('scAnon',anon)}}catch(e){anon='a_'+rid()}
 const sess='s_'+rid();
@@ -8648,5 +8648,50 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSay()})
 })();
 </script>
 
+<style>
+/* ===== lápis para trocar o nome ("Tonight, Guest ✎") ===== */
+.un-ed{display:inline-grid;place-items:center;width:34px;height:34px;margin:-6px 0 -6px 6px;vertical-align:middle;border-radius:50%;border:1px solid var(--line,rgba(160,185,245,.25));background:rgba(255,255,255,.07);color:var(--gold2,#f7dc92);cursor:pointer;padding:0}
+.un-ed svg{width:17px;height:17px}
+.un-ov{position:fixed;inset:0;z-index:9992;display:none;align-items:flex-end;justify-content:center;background:rgba(4,8,24,.7)}
+.un-ov.on{display:flex}
+.un-box{width:100%;max-width:520px;padding:24px 20px calc(env(safe-area-inset-bottom,0px) + 22px);border-radius:24px 24px 0 0;background:linear-gradient(180deg,#17224a,#0d1534);border:1px solid rgba(224,173,62,.4);border-bottom:0;color:#eaf1ff;animation:unup .22s ease}
+@keyframes unup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.un-box h3{margin:0 0 4px;font-size:22px;text-align:center;text-transform:none;letter-spacing:0;color:#fff3cf}
+.un-box p{margin:0 0 14px;text-align:center;color:#bccbe9;font-size:16px}
+.un-box input{display:block;width:100%;box-sizing:border-box;min-height:58px;padding:0 18px;border-radius:16px;border:1.5px solid rgba(224,173,62,.6);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:21px;font-weight:700;outline:none}
+.un-box input:focus{border-color:#f7dc92;background:rgba(255,255,255,.1)}
+.un-box .row{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:14px}
+.un-box button{min-height:54px;border-radius:99px;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.un-box .no{border:1px solid rgba(160,185,245,.3);background:rgba(255,255,255,.06);color:#eaf1ff}
+.un-box .ok{border:0;background:linear-gradient(135deg,#f7dc92,#e0ad3e);color:#3b2a05}
+</style>
+<div class="un-ov" id="unOv" role="dialog" aria-modal="true" aria-label="Change your name"><div class="un-box">
+ <h3>What should we call you?</h3><p>Your name appears on your home screen and your prayers.</p>
+ <input id="unIn" maxlength="30" autocomplete="given-name" autocapitalize="words" placeholder="Your first name">
+ <div class="row"><button type="button" class="no" id="unNo">Cancel</button><button type="button" class="ok" id="unOk">Save</button></div>
+</div></div>
+<script>
+(function(){
+ const ov=document.getElementById('unOv'),inp=document.getElementById('unIn');
+ function openUn(){inp.value=(typeof S!=='undefined'&&S.name)||'';ov.classList.add('on');setTimeout(()=>{try{inp.focus();inp.select()}catch(e){}},250)}
+ function closeUn(){ov.classList.remove('on');try{inp.blur()}catch(e){}}
+ async function saveUn(){
+  const n=inp.value.replace(/\s+/g,' ').trim().slice(0,30);
+  if(!n){try{toast('Please type your name')}catch(e){}inp.focus();return}
+  S.name=n;try{save()}catch(e){}try{render()}catch(e){}
+  const ni=document.getElementById('nIn');if(ni)ni.value=n;
+  closeUn();try{toast('Nice to meet you, '+n.split(' ')[0]+' \u{1F64F}')}catch(e){}
+  try{window.scTrack&&window.scTrack('name_change',{})}catch(e){}
+  try{const c=await getSupabase();const {data}=await c.auth.getUser();if(data&&data.user)await c.auth.updateUser({data:{full_name:n}})}catch(e){}  /* para o nome não voltar ao entrar de novo */
+ }
+ document.getElementById('unEdit').onclick=e=>{e.stopPropagation();openUn()};
+ document.getElementById('uname').style.cursor='pointer';document.getElementById('uname').onclick=openUn;
+ document.getElementById('unNo').onclick=closeUn;
+ document.getElementById('unOk').onclick=saveUn;
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveUn()}});
+ setTimeout(()=>{try{const u=document.getElementById('uname');if(u&&typeof S!=='undefined'&&S.name&&u.textContent==='Guest')u.textContent=S.name}catch(e){}},300);
+ ov.addEventListener('click',e=>{if(e.target===ov)closeUn()});
+})();
+</script>
 </body>
 </html>
