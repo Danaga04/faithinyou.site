@@ -789,11 +789,21 @@ html[data-fs="x"]{zoom:1.38}
 @keyframes a2bd{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,10px)}}
 @keyframes a2bd2{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
 @keyframes a2bu{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-.a2band{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:13px 14px;border-radius:18px;border:1.5px solid rgba(224,173,62,.75);background:linear-gradient(135deg,rgba(247,220,146,.22),rgba(90,134,230,.16));color:var(--ink,#fff);font:inherit;text-align:left;cursor:pointer;box-shadow:0 6px 20px rgba(224,173,62,.18)}
-.a2band .i{font-size:28px;flex:none}
-.a2band .t{flex:1;font-size:17px;line-height:1.25}
-.a2band .t small{display:block;font-size:14.5px;font-weight:600;opacity:.82;margin-top:2px}
-.a2band .g{font-size:28px;opacity:.8;flex:none}
+.a2band{margin:0 0 10px;border-radius:14px;border:1px solid rgba(224,173,62,.45);background:rgba(224,173,62,.08);color:var(--ink,#fff);overflow:hidden}
+.a2band .a2h{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 12px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.a2band .i{font-size:19px;flex:none}
+.a2band .t{flex:1;font-size:15.5px;font-weight:700;line-height:1.25}
+.a2band .g{flex:none;font-size:14.5px;font-weight:800;color:#f7dc92;padding:5px 11px;border-radius:99px;background:rgba(224,173,62,.16)}
+.a2band .a2p{display:none;padding:2px 14px 12px}
+.a2band.open .a2p{display:block}
+.a2band .a2s{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:16px;line-height:1.4}
+.a2band .a2s .n{flex:none;width:26px;height:26px;border-radius:50%;background:#4378de;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800}
+.a2band .a2ic{display:inline-grid;place-items:center;width:26px;height:26px;vertical-align:middle;margin:-3px 2px 0;background:#fff;border-radius:7px}
+.a2band .a2ic svg{width:17px;height:17px}
+.a2band .a2l{margin:6px 0;font-size:14.5px;line-height:1.4;color:var(--mute,#bccbe9)}
+.a2band .a2go{display:block;width:100%;min-height:46px;margin:6px 0;border:0;border-radius:99px;background:linear-gradient(135deg,#f7dc92,#e0ad3e);color:#3b2a05;font:inherit;font-size:16.5px;font-weight:800}
+.a2band .a2r{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.a2band .a2k{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line,rgba(160,185,245,.3));background:rgba(255,255,255,.05);color:var(--ink,#fff);font:inherit;font-size:14.5px;font-weight:700}
 #iosCard{display:none!important}
 .dms-card{background:linear-gradient(160deg,#fffdf5,#eaf2ff);border:1.5px solid var(--gold);border-radius:18px;padding:18px;text-align:center;box-shadow:0 8px 22px rgba(224,173,62,.18)}
 .dms-read{max-width:640px;margin:0 auto}
@@ -2922,11 +2932,11 @@ const st=(n,h)=>'<div class="a2s"><span class="n">'+n+'</span><span>'+h+'</span>
 function a2Steps(p){
  switch(p.k){
   case 'ios':return{arrow:'bottom-center',t:'Put Sacred Chant on your iPhone',s:[
-   st(1,'Tap the <b>Share</b> button '+ic('share')+' at the <b>bottom</b> of the screen (where the arrow points).'),
+   st(1,'Tap the <b>Share</b> button '+ic('share')+' at the <b>bottom</b> of the screen.'),
    st(2,'Slide the list up and tap <b>Add to Home Screen</b> '+ic('plus')),
    st(3,'Tap <b>Add</b> at the top right. Done! 🙏')],tip:'Don\'t see the Share button? Tap the very bottom of the screen once and it will appear.'};
   case 'ios26':return{arrow:'bottom-right',t:'Put Sacred Chant on your iPhone',s:[
-   st(1,'Tap the <b>three dots</b> '+ic('dots')+' at the <b>bottom right</b> (where the arrow points).'),
+   st(1,'Tap the <b>three dots</b> '+ic('dots')+' at the <b>bottom right</b>.'),
    st(2,'Tap <b>Share</b> '+ic('share')),
    st(3,'Slide the list up, tap <b>More</b> if you need to, then <b>Add to Home Screen</b> '+ic('plus')),
    st(4,'Tap <b>Add</b>. Done! 🙏')],tip:'If you see a switch called “Open as Web App”, turn it <b>off</b> so your prayers and progress stay with you.'};
@@ -2948,11 +2958,11 @@ function a2Steps(p){
    st(3,'In Safari, this guide will show you the last steps.')],open:'safari',copy:true};
   case 'and-native':return{arrow:null,native:true,t:'Put Sacred Chant on your phone',lead:'One tap and the app sits on your home screen, like any other app.'};
   case 'and-chrome':return{arrow:'top-right',t:'Put Sacred Chant on your phone',s:[
-   st(1,'Tap the <b>three dots</b> '+ic('vdots')+' at the <b>top right</b> (where the arrow points).'),
+   st(1,'Tap the <b>three dots</b> '+ic('vdots')+' at the <b>top right</b>.'),
    st(2,'Tap <b>Add to Home screen</b> or <b>Install app</b> '+ic('phone')),
    st(3,'Tap <b>Install</b> or <b>Add</b>. Done! 🙏')]};
   case 'samsung':return{arrow:'bottom-right',t:'Put Sacred Chant on your phone',s:[
-   st(1,'Tap the <b>menu</b> '+ic('burger')+' at the <b>bottom right</b> (where the arrow points).'),
+   st(1,'Tap the <b>menu</b> '+ic('burger')+' at the <b>bottom right</b>.'),
    st(2,'Tap <b>Add page to</b>.'),
    st(3,'Tap <b>Home screen</b>, then <b>Add</b>. Done! 🙏')]};
   case 'and-firefox':return{arrow:'top-right',t:'Put Sacred Chant on your phone',s:[
@@ -3033,10 +3043,19 @@ function a2Render(){
  on('a2save',()=>{const b=$('#a2savebox');if(b){b.hidden=!b.hidden;if(!b.hidden)b.scrollIntoView({block:'nearest',behavior:'smooth'})}});
  $$('#a2savebox [data-a2s]').forEach(b=>b.onclick=()=>a2SaveLink(b.dataset.a2s));
 }
-function a2Open(src){
- if(isStandalone()||!$('#a2hs'))return;
- a2Tag();const ov=$('#a2hs');ov.dataset.opening='1';a2Render();delete ov.dataset.opening;ov.classList.add('on');
- try{window.scTrack&&window.scTrack('a2_show',{p:ov.dataset.plat,src:src||'button',n:a2Get().n||0})}catch(e){}
+function a2Open(src){ /* sem janela de tela inteira: abre a faixa pequena do Início com os passos */
+ if(isStandalone()){try{toast('It\'s already on your home screen 🙏')}catch(e){}return}
+ try{if(!$('#s-home').classList.contains('on'))go('home')}catch(e){}
+ a2Banner(true);const b=$('#a2band');if(!b)return;
+ if(src==='band'&&dip){a2Native();return}
+ b.classList.add('open');a2Tag();
+ try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}
+ try{window.scTrack&&window.scTrack('a2_show',{p:a2Plat().k,src:src||'button'})}catch(e){}
+}
+async function a2Native(){
+ if(!dip){a2Open('band2');return}
+ try{dip.prompt();const r=await dip.userChoice;window.scTrack&&window.scTrack('a2_native',{outcome:r&&r.outcome});if(r&&r.outcome==='accepted'){a2Set({done:Date.now()});a2Banner();toast('Installing… 🙏')}}catch(e){}
+ dip=null;try{updateInstall()}catch(e){}
 }
 function a2Close(why){
  const s=$('#a2hs');if(s)s.classList.remove('on');a2Arrow(null);if(why!=='done')a2Untag();
@@ -3046,12 +3065,23 @@ if($('#installBtn2'))$('#installBtn2').onclick=()=>{if(isStandalone()){toast('It
 if($('#installBtn'))$('#installBtn').onclick=()=>a2Open('home_card');
 /* faixa fixa no topo do Início até a pessoa colocar o app na tela */
 function a2Mobile(){return isiOS||/android/i.test(A2UA)}
-function a2Banner(){
+function a2Banner(force){
  const home=$('#s-home');if(!home)return;let b=$('#a2band');
- const show=a2Mobile()&&!isStandalone()&&!a2Get().done;
+ const show=(a2Mobile()||force)&&!isStandalone()&&!a2Get().done;
  if(!show){if(b)b.remove();const c=$('#iosCard');if(c&&(a2Get().done||isStandalone()))c.style.display='none';return}
- if(!b){b=document.createElement('button');b.type='button';b.id='a2band';b.className='a2band';home.insertBefore(b,home.firstChild);b.onclick=()=>a2Open('band')}
- b.innerHTML='<span class="i">📲</span><span class="t"><b>Keep this app on your phone</b><small>So you never lose access · tap to see how</small></span><span class="g">›</span>';
+ if(!b){b=document.createElement('div');b.id='a2band';b.className='a2band';home.insertBefore(b,home.firstChild)}
+ const p=a2Plat(),g=a2Steps(p),open=b.classList.contains('open');
+ b.innerHTML='<button type="button" class="a2h" id="a2bh"><span class="i">📲</span><span class="t">Add the app to your phone</span><span class="g">'+(open?'×':'How?')+'</span></button>'
+  +'<div class="a2p">'+(g.lead?'<p class="a2l">'+g.lead+'</p>':'')
+  +(g.native?'<button type="button" class="a2go" id="a2bn">Add now</button>':'')
+  +(g.open?'<button type="button" class="a2go" id="a2bo">Open in '+(g.open==='chrome'?'Chrome':'Safari')+'</button>':'')
+  +(g.s?g.s.join(''):'')+(g.tip?'<p class="a2l">'+g.tip+'</p>':'')
+  +'<div class="a2r">'+(g.copy?'<button type="button" class="a2k" id="a2bc">Copy my link</button>':'')
+  +'<button type="button" class="a2k" id="a2by">✓ I already did it</button></div></div>';
+ const on=(id,f)=>{const e=b.querySelector('#'+id);if(e)e.onclick=f};
+ on('a2bh',()=>{if(!b.classList.contains('open')&&dip){a2Native();return}b.classList.toggle('open');if(b.classList.contains('open')){a2Tag();try{window.scTrack&&window.scTrack('a2_show',{p:p.k,src:'band'})}catch(e){}}else a2Untag();a2Banner()});
+ on('a2bn',a2Native);on('a2bo',()=>a2OpenBrowser(g.open));on('a2bc',a2Copy);
+ on('a2by',()=>{a2Set({done:Date.now()});try{window.scTrack&&window.scTrack('a2_done',{p:p.k})}catch(e){}a2Banner();toast('Wonderful! Open Sacred Chant from its icon 🙏')});
 }
 /* abre sozinho: 1ª entrada em cada aparelho; se "depois", volta em 2 dias (até 4 vezes) */
 function a2Mark(){
@@ -3063,22 +3093,7 @@ function a2Mark(){
 function a2Tag(){ /* no iPhone o ícone guarda o endereço atual: marcamos para saber quando a pessoa abrir pelo ícone */
  try{if(!isiOS||isStandalone())return;const q=new URLSearchParams(location.search);if(q.get('home')==='1')return;q.set('home','1');history.replaceState(history.state,'',location.pathname+'?'+q+location.hash)}catch(e){}
 }
-let a2Timer=null;
-function maybeA2(){
- a2Mark();a2Banner();
- if(isStandalone()||a2Get().done||!a2Mobile())return;
- const st0=a2Get(),n=st0.n||0;if(n>=4)return;
- if(n>0&&st0.at&&Date.now()-st0.at<2*864e5)return;
- if(a2Timer)return;let tries=0;
- a2Timer=setInterval(()=>{ /* espera a pessoa estar no Início, sem nenhuma outra janela aberta */
-  tries++;if(tries>60){clearInterval(a2Timer);a2Timer=null;return}
-  const home=$('#s-home'),busy=document.body.classList.contains('nos')||document.body.classList.contains('auth-lock')||($('#auth')&&$('#auth').classList.contains('on'))||!!document.querySelector('.ov.on,.mm-ov.on,#mmOv.on,#a2hs.on');
-  if(!home||!home.classList.contains('on')||busy||document.hidden)return;
-  clearInterval(a2Timer);a2Timer=null;
-  if(a2Get().done||isStandalone())return;
-  a2Set({n:(a2Get().n||0)+1,at:Date.now()});a2Open('auto');
- },3000);
-}
+function maybeA2(){a2Mark();a2Banner()}  /* sem janela automática: só a faixa pequena */
 function a2Untag(){try{const q=new URLSearchParams(location.search);if(q.get('home')!=='1')return;q.delete('home');history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}}
 setTimeout(()=>{try{maybeA2()}catch(e){}},1500);
 /* item no menu ☰ More */
@@ -7353,7 +7368,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 const URL_=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yspbhzwpcvjaeolvrptk.supabase.co')+'/rest/v1/app_events';
 const KEY_=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
-const VER='2026-12-24'; /* troque a cada versão nova que subir, para comparar nos relatórios */
+const VER='2026-12-25'; /* troque a cada versão nova que subir, para comparar nos relatórios */
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 let anon='';try{anon=localStorage.getItem('scAnon')||'';if(!anon){anon='a_'+rid();localStorage.setItem('scAnon',anon)}}catch(e){anon='a_'+rid()}
 const sess='s_'+rid();
