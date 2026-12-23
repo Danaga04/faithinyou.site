@@ -7368,7 +7368,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 const URL_=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yspbhzwpcvjaeolvrptk.supabase.co')+'/rest/v1/app_events';
 const KEY_=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
-const VER='2026-12-25'; /* troque a cada versão nova que subir, para comparar nos relatórios */
+const VER='2026-12-26'; /* troque a cada versão nova que subir, para comparar nos relatórios */
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 let anon='';try{anon=localStorage.getItem('scAnon')||'';if(!anon){anon='a_'+rid();localStorage.setItem('scAnon',anon)}}catch(e){anon='a_'+rid()}
 const sess='s_'+rid();
@@ -7441,7 +7441,7 @@ let errN=0;window.addEventListener('error',e=>{if(errN++<5)track('js_error',{wha
 .sj-home:empty{display:none}
 .sj-card{position:relative;display:block;width:100%;text-align:left;border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:18px 18px 16px;color:#fff;font:inherit;cursor:pointer;overflow:hidden;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 10px 28px rgba(0,0,0,.28)}
 .sj-card::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,200,.35),transparent 70%);pointer-events:none}
-.sj-k{display:block;font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.92}
+.sj-k{display:block;font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.92;padding-right:48px}
 .sj-card b{display:block;margin:6px 0 4px;font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;line-height:1.12;font-weight:700;color:#fff8e2;padding-right:44px}
 .sj-s{display:block;font-size:15.5px;line-height:1.4;opacity:.95}
 .sj-prog{display:block;height:7px;margin-top:12px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}
@@ -8706,6 +8706,66 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSay()})
  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveUn()}});
  setTimeout(()=>{try{const u=document.getElementById('uname');if(u&&typeof S!=='undefined'&&S.name&&u.textContent==='Guest')u.textContent=S.name}catch(e){}},300);
  ov.addEventListener('click',e=>{if(e.target===ov)closeUn()});
+})();
+</script>
+<style>
+/* ===== Tema de Natal automático: 24, 25 e 26/12 (some sozinho no dia 27). Prévia: ?xmas=1 ===== */
+.xm-snow{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;display:none}
+html.xmas .xm-snow{display:block}
+.xm-snow i{position:absolute;top:-12px;color:#fff;opacity:.75;font-style:normal;animation:xmfall linear infinite;text-shadow:0 0 6px rgba(255,255,255,.6)}
+@keyframes xmfall{0%{transform:translate(0,-10px) rotate(0)}100%{transform:translate(28px,105vh) rotate(240deg)}}
+@media(prefers-reduced-motion:reduce){.xm-snow{display:none!important}}
+.xm-hat{display:none}
+html.xmas .xm-hat{display:inline}
+html.xmas .xm-halo{transform:translateY(-12px)}
+html.xmas .xm-halo-s{transform:translateY(-5px)}
+html.xmas #greet{color:#ffd0c8}
+</style>
+<div class="xm-snow" id="xmSnow" aria-hidden="true"></div>
+<script>
+(function(){
+ function isXmas(){
+  try{const q=new URLSearchParams(location.search);if(q.get('xmas')==='1')return true;if(q.get('xmas')==='0')return false}catch(e){}
+  const d=new Date();return d.getMonth()===11&&d.getDate()>=24&&d.getDate()<=26;  /* 24, 25 e 26 de dezembro */
+ }
+ const NS='http://www.w3.org/2000/svg';
+ function hat(svg,html,haloSel,haloCls){
+  if(!svg||svg.querySelector('.xm-hat'))return;
+  const h=svg.querySelector(haloSel);if(h){h.classList.add(haloCls);h.style.transition='transform .4s';h.style.transformBox='fill-box'}
+  const g=document.createElementNS(NS,'g');g.setAttribute('class','xm-hat');g.innerHTML=html;svg.appendChild(g);
+ }
+ let on=false,snowT=null;
+ function snow(){
+  const box=document.getElementById('xmSnow');if(!box||box.childElementCount)return;
+  const fl=['❄','❅','•','❆','•'];
+  for(let i=0;i<22;i++){const s=document.createElement('i');s.textContent=fl[i%fl.length];
+   s.style.left=(Math.random()*100)+'%';s.style.fontSize=(9+Math.random()*12)+'px';
+   s.style.animationDuration=(9+Math.random()*10)+'s';s.style.animationDelay=(-Math.random()*18)+'s';s.style.opacity=(.35+Math.random()*.45).toFixed(2);
+   box.appendChild(s)}
+ }
+ function greet(){
+  const g=document.getElementById('greet');if(!g||!on)return;const d=new Date().getDate();
+  const t=(new Date().getMonth()===11&&d===24)?'Blessed Christmas Eve':'Merry Christmas';
+  if(g.textContent!==t)g.textContent=t;
+ }
+ function apply(){
+  const want=isXmas();
+  if(want===on)return;on=want;
+  document.documentElement.classList.toggle('xmas',on);
+  if(!on){try{if(typeof render==='function')render()}catch(e){}return}
+  /* chapéu no anjo grande do Início */
+  hat(document.querySelector('#angelStage svg.angel'),
+   '<path d="M95 49c2-14 13-24 27-24 10 0 19 4 26 9l-6 6c-6-4-11-5-16-4 3 5 4 9 4 13z" fill="#d6293b"/>'
+   +'<path d="M95 49c2-14 13-24 27-24" fill="none" stroke="#a81c2c" stroke-width="1.5" opacity=".6"/>'
+   +'<rect x="92" y="44" width="46" height="10" rx="5" fill="#fff"/>'
+   +'<circle cx="147" cy="38" r="6" fill="#fff"/>','ellipse[cy="34"]','xm-halo');
+  snow();greet();
+  try{const g=document.getElementById('greet');if(g&&!g.__xmObs){g.__xmObs=new MutationObserver(greet);g.__xmObs.observe(g,{childList:true,characterData:true,subtree:true})}}catch(e){}
+  try{window.scTrack&&window.scTrack('xmas_theme',{})}catch(e){}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+ setInterval(apply,10*60*1000);   /* se o app ficar aberto na virada do dia 27, o tema sai sozinho */
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)apply()});
 })();
 </script>
 </body>
