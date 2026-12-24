@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>(1) Video</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+        }
+
+        /* Faixa Superior Principal */
+        .main-header {
+            background-color: #bd1414;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+            height: 56px;
+            box-sizing: border-box;
+        }
+
+        .header-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-family: inherit;
+        }
+
+        .header-btn svg {
+            width: 22px;
+            height: 22px;
+            margin-bottom: 2px;
+            fill: currentColor;
+        }
+
+        .logo-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .logo-box img {
+            max-height: 44px;
+            display: block;
+        }
+
+        /* Segunda Faixa (Sub-header) */
+        .sub-header {
+            background-color: #bd1414;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 12px;
+            border-bottom: 4px solid #f4f4f4;
+            box-sizing: border-box;
+        }
+
+        .radio-vaticana-tag {
+            background-color: white;
+            color: #bd1414;
+            font-weight: bold;
+            font-size: 11px;
+            padding: 5px 8px;
+            border-radius: 2px;
+            border: 1px solid #9c0e0e;
+            text-decoration: none;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+        }
+
+        .news-title {
+            color: white;
+            font-weight: bold;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-grow: 1;
+            margin-left: 12px;
+        }
+
+        .news-title svg {
+            width: 14px;
+            height: 14px;
+            fill: white;
+        }
+
+        .right-icons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .right-icons svg {
+            width: 16px;
+            height: 16px;
+            fill: white;
+        }
+
+        /* Container da sua VSL */
+        .vsl-section {
+            margin: 25px auto;
+            padding: 0 15px;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* ===== OFFER SECTION STYLES ===== */
+        .offer-section {
+            font-family: 'Poppins', Arial, Helvetica, sans-serif;
+            text-align: center;
+            background: #ffffff;
+        }
+
+        .offer-section .special-text {
+            margin-top: 15px;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #111;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .offer-section .special-text strong {
+            color: #e5392d;
+        }
+
+        .offer-section .countdown-bar {
+            background: #e5392d;
+            color: #fff;
+            padding: 20px 10px;
+        }
+
+        .offer-section .countdown-bar h1 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .offer-section .countdown-box {
+            background: #000;
+            display: inline-flex;
+            padding: 20px 30px;
+            border-radius: 5px;
+            gap: 40px;
+        }
+
+        .offer-section .time {
+            text-align: center;
+        }
+
+        .offer-section .time span {
+            display: block;
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .offer-section .label {
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .offer-section .container {
+            padding: 20px 10px;
+        }
+
+        .offer-section .price-old {
+            font-size: 28px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .offer-section .price-old span {
+            color: red;
+            text-decoration: line-through;
+        }
+
+        .offer-section .price-new {
+            font-size: 26px;
+            margin-top: 5px;
+        }
+
+        .offer-section .price-new span {
+            color: #2fae8f;
+            font-weight: bold;
+        }
+
+        .offer-section .payments {
+            margin-top: 15px;
+        }
+
+        .offer-section .payments img {
+            height: 28px;
+        }
+
+        .offer-section .secure {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        /* Estilos da Seção de Comentários */
+        .fb-comments-section {
+            background-color: #fff;
+            max-width: 100%;
+            width: 800px;
+            margin: 30px auto;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+        }
+
+        .fb-header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ced0d4;
+            padding-bottom: 10px;
+        }
+
+        .fb-count-text {
+            color: #65676b;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .fb-comment-container {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .fb-reply-thread {
+            margin-left: 50px;
+            border-left: 2px solid #f0f2f5;
+            padding-left: 5px;
+        }
+
+        .fb-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .fb-reply-thread .fb-avatar {
+            width: 32px;
+            height: 32px;
+        }
+
+        .fb-comment-bubble-wrapper {
+            max-width: 90%;
+            position: relative;
+        }
+
+        .fb-comment-bubble {
+            background-color: #f0f2f5;
+            border-radius: 18px;
+            padding: 10px 14px;
+            color: #050505;
+            font-size: 15px;
+            line-height: 1.4;
+            position: relative;
+        }
+
+        .fb-author {
+            font-weight: 700;
+            font-size: 13px;
+            color: #050505;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 2px;
+            cursor: default;
+            text-decoration: none;
+        }
+
+        .verified-badge {
+            width: 14px;
+            height: 14px;
+            fill: #1877f2;
+        }
+
+        .fb-comment-actions {
+            display: flex;
+            gap: 12px;
+            margin-left: 14px;
+            margin-top: 4px;
+            font-size: 12px;
+            color: #65676b;
+            font-weight: 700;
+        }
+
+        .fb-action-link { cursor: pointer; text-decoration: none; color: #65676b; }
+        .fb-action-link:hover { text-decoration: underline; }
+
+        .fb-reaction-badge {
+            position: absolute;
+            bottom: -8px;
+            right: -5px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            padding: 2px 6px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            z-index: 2;
+            font-size: 14px;
+        }
+
+        .fb-reaction-count {
+            font-size: 12px;
+            color: #65676b;
+            margin-left: 4px;
+            font-weight: 400;
+        }
+
+        /* Facebook Reaction Icons */
+        .fb-reaction-icon {
+            width: 18px;
+            height: 18px;
+            display: inline-block;
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+        .fb-reaction-icon + .fb-reaction-icon {
+            margin-left: -4px;
+        }
+
+        .fb-load-more {
+            font-weight: 700;
+            color: #65676b;
+            cursor: pointer;
+            padding: 15px 0;
+            display: block;
+            font-size: 15px;
+            text-align: left;
+        }
+
+        .footer {
+            background-color: #f5f5f5;
+            text-align: center;
+            font-family: "Roboto", sans-serif;
+            font-size: 13px;
+            color: #777;
+            padding: 25px 10px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .fb-comments-section { width: 95%; margin: 20px auto; }
+            .fb-reply-thread { margin-left: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Facebook Reaction Gradients (global defs) -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <linearGradient id="fb-like-grad" x1="50%" x2="50%" y1="0%" y2="100%">
+      <stop offset="0%" stop-color="#18AFFF"/>
+      <stop offset="100%" stop-color="#0062DF"/>
+    </linearGradient>
+    <linearGradient id="fb-love-grad" x1="50%" x2="50%" y1="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF6680"/>
+      <stop offset="100%" stop-color="#E6001A"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+    <div class="vsl-section">
+
+<vturb-smartplayer id="ab-6ac1763f0c349e20d18a078e" style="display: block; margin: 0 auto; width: 100%; "></vturb-smartplayer> <script type="text/javascript"> var s=document.createElement("script"); s.src="https://scripts.converteai.net/80d0b89d-7901-4c62-bf15-807e2dab2483/ab-test/6ac1763f0c349e20d18a078e/player.js", s.async=!0,document.head.appendChild(s); </script>
+
+        <script>!function(i,n){i._plt=i._plt||(n&&n.timeOrigin?n.timeOrigin+n.now():Date.now())}(window,performance);</script>
+<link rel="preload" href="https://scripts.converteai.net/80d0b89d-7901-4c62-bf15-807e2dab2483/ab-test/6ac1763f0c349e20d18a078e/player.js" as="script">
+<link rel="preload" href="https://scripts.converteai.net/lib/js/smartplayer-wc/v4/smartplayer.js" as="script">
+<link rel="dns-prefetch" href="https://cdn.converteai.net">
+<link rel="dns-prefetch" href="https://scripts.converteai.net">
+<link rel="dns-prefetch" href="https://images.converteai.net">
+<link rel="dns-prefetch" href="https://m3u8.vturb.net">
+<link rel="dns-prefetch" href="https://license.vturb.com">
+        
+
+    </div>
+
+
+<div style="display:flex;justify-content:center;align-items:center;width:100%;margin-top:20px;margin-bottom:20px;">
+            <p style="font-family:'Poppins',sans-serif;font-size:18px;color:#000;text-align:center;">
+                <span id="number"></span> people watching now
+            </p>
+        </div>
+
+        <script>
+            let number;
+            function add(){number+=Math.floor((Math.random()*6)+1);document.getElementById("number").innerHTML=number;setTimeout(add,10000);}
+            function generate(){number=Math.floor(Math.random()*1143)+1578;document.getElementById("number").innerHTML=number;add();}
+            generate();
+        </script>
+
+
+
+<!-- IMAGEM ABAIXO DA VSL -->
+<div style="width:100%; display:flex; justify-content:center; padding:10px 15px 0; box-sizing:border-box;">
+    <img
+        src="https://i.postimg.cc/hPSNXyNs/b3cbd72.webp"
+        alt=""
+        style="
+            width:100%;
+            max-width:400px;
+            height:auto;
+            display:block;
+            border-radius:8px;
+        "
+    >
+</div>
+
+
+
+<!-- ===== COMENTÁRIOS ===== -->
+
+<div class="fb-comments-section">
+    <div class="fb-header-info">
+        <span class="fb-count-text">Showing 26 of 322 comments</span>
+    </div>
+
+    <!-- COMMENT 1 -->
+    <div class="fb-comment-container">
+        <img src="https://randomuser.me/api/portraits/women/52.jpg" class="fb-avatar" alt="Meredith Fields">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Meredith Fields</span>
+                Guys, is this the video where the Pope reveals the missing part of the Our Father? I saw a clip on TikTok of a woman saying she started praying it and her whole life changed…
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">13</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>3 h</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPLY -->
+    <div class="fb-comment-container fb-reply-thread">
+        <img src="https://randomuser.me/api/portraits/women/55.jpg" class="fb-avatar" alt="Abigail Clark">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Abigail Clark</span>
+                Yesss, it's this one... on TikTok there's only a short clip but this video explains everything from the beginning, including Mark Wahlberg's story
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg><svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-love-grad)"/><path d="M9 13.7l-.55-.5C5.7 10.7 4 9.15 4 7.28 4 5.72 5.22 4.5 6.75 4.5c.87 0 1.7.4 2.25 1.04A3.07 3.07 0 0 1 11.25 4.5C12.78 4.5 14 5.72 14 7.28c0 1.87-1.7 3.42-4.45 5.92L9 13.7z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">15</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>1 h</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPLY -->
+    <div class="fb-comment-container fb-reply-thread">
+        <img src="https://randomuser.me/api/portraits/women/58.jpg" class="fb-avatar" alt="Sarah Walker">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Sarah Walker</span>
+                I think it's so unfair what the cardinals did to Pope Leo for trying to share this with us
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">15</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>58 m</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPLY -->
+    <div class="fb-comment-container fb-reply-thread">
+        <img src="https://randomuser.me/api/portraits/women/61.jpg" class="fb-avatar" alt="Emma Johnson">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Emma Johnson</span>
+                Mark explains in the middle of the video why the Our Father we know is incomplete. When you understand what was removed, everything makes sense. I cried.
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-love-grad)"/><path d="M9 13.7l-.55-.5C5.7 10.7 4 9.15 4 7.28 4 5.72 5.22 4.5 6.75 4.5c.87 0 1.7.4 2.25 1.04A3.07 3.07 0 0 1 11.25 4.5C12.78 4.5 14 5.72 14 7.28c0 1.87-1.7 3.42-4.45 5.92L9 13.7z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">15</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>50 m</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMENT 2 -->
+    <div class="fb-comment-container">
+        <img src="https://randomuser.me/api/portraits/women/64.jpg" class="fb-avatar" alt="Victoria Smith">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Victoria Smith</span>
+                Is this another law of attraction thing? Because I've tried everything and nothing ever worked for me 🤬
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">9</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>1 h</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPLY -->
+    <div class="fb-comment-container fb-reply-thread">
+        <img src="https://randomuser.me/api/portraits/men/52.jpg" class="fb-avatar" alt="Chris Garcia">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Chris Garcia</span>
+                Nooooo, this has nothing to do with law of attraction. These are the 7 original prayers written by Jesus in Aramaic. The Pope himself took them from a vault in the Vatican 🙏✨
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg><svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-love-grad)"/><path d="M9 13.7l-.55-.5C5.7 10.7 4 9.15 4 7.28 4 5.72 5.22 4.5 6.75 4.5c.87 0 1.7.4 2.25 1.04A3.07 3.07 0 0 1 11.25 4.5C12.78 4.5 14 5.72 14 7.28c0 1.87-1.7 3.42-4.45 5.92L9 13.7z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">15</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>1 h</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPLY -->
+    <div class="fb-comment-container fb-reply-thread">
+        <img src="https://randomuser.me/api/portraits/men/55.jpg" class="fb-avatar" alt="Matthew Barkley">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Matthew Barkley</span>
+                Exactly. The law of attraction was hijacked by charlatans. This is BIBLICAL. These are the actual words Jesus wrote with His own hand. That's why they were locked away for 2,000 years.
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">15</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>59 m</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMENT 3 -->
+    <div class="fb-comment-container">
+        <img src="https://randomuser.me/api/portraits/men/58.jpg" class="fb-avatar" alt="Lucas Petry">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Lucas Petry</span>
+                I saw in the news today that Pope Leo XIV is being pressured by cardinals for revealing the complete Our Father. They're calling him a heretic!
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">2</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>15 m</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMENT 4 -->
+    <div class="fb-comment-container">
+        <img src="https://randomuser.me/api/portraits/men/61.jpg" class="fb-avatar" alt="Frank Wilson">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Frank Wilson</span>
+                😭😭 I've been praying the 7 Amens every morning at 5:30 AM for my mother's glaucoma. Day 3, the healing prayer. She went to the doctor yesterday and he said the pressure in her eyes dropped significantly. First time in 6 years. I have faith she will be fully healed! 🙏
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-love-grad)"/><path d="M9 13.7l-.55-.5C5.7 10.7 4 9.15 4 7.28 4 5.72 5.22 4.5 6.75 4.5c.87 0 1.7.4 2.25 1.04A3.07 3.07 0 0 1 11.25 4.5C12.78 4.5 14 5.72 14 7.28c0 1.87-1.7 3.42-4.45 5.92L9 13.7z" fill="#fff"/></svg><svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">18</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>26 m</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMENT 5 -->
+    <div class="fb-comment-container">
+        <img src="https://randomuser.me/api/portraits/women/67.jpg" class="fb-avatar" alt="Ruth Perry">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Ruth Perry</span>
+                Do you need to be very religious for this to work? I believe in God, but I haven't been to church in years. Can the 7 prayers still help someone like me?
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">5</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>19 m</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPLY -->
+    <div class="fb-comment-container fb-reply-thread">
+        <img src="https://randomuser.me/api/portraits/women/70.jpg" class="fb-avatar" alt="Maria Crandall">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Maria Crandall</span>
+                Ruth, Mark says it in the video — Jesus didn't teach this prayer to priests or bishops. He taught it to fishermen and tax collectors sitting on the ground. I don't go to church either, and on day 5 I got a job offer out of nowhere 🙏
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-love-grad)"/><path d="M9 13.7l-.55-.5C5.7 10.7 4 9.15 4 7.28 4 5.72 5.22 4.5 6.75 4.5c.87 0 1.7.4 2.25 1.04A3.07 3.07 0 0 1 11.25 4.5C12.78 4.5 14 5.72 14 7.28c0 1.87-1.7 3.42-4.45 5.92L9 13.7z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">15</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>1 h</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPLY -->
+    <div class="fb-comment-container fb-reply-thread">
+        <img src="https://randomuser.me/api/portraits/men/64.jpg" class="fb-avatar" alt="Ernest Siaulys">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Ernest Siaulys</span>
+                You don't need a church to connect with God. These 7 prayers were meant for the people. The corrupt ones inside the Vatican removed them and kept them locked in a vault for 2,000 years!
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">15</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>1 h</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMENT 6 -->
+    <div class="fb-comment-container">
+        <img src="https://randomuser.me/api/portraits/men/67.jpg" class="fb-avatar" alt="William Brown">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">William Brown</span>
+                Wait… is that actually Mark Wahlberg?? And the POPE?? 😱😱
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">9</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>17 m</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPLY -->
+    <div class="fb-comment-container fb-reply-thread">
+        <img src="https://randomuser.me/api/portraits/women/73.jpg" class="fb-avatar" alt="Betty Escher">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Betty Escher</span>
+                It's him. He built a chapel in his own house. He's the real deal.
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">15</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>2 m</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPLY -->
+    <div class="fb-comment-container fb-reply-thread">
+        <img src="https://randomuser.me/api/portraits/men/70.jpg" class="fb-avatar" alt="Vince Gallagher">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Vince Gallagher</span>
+                It's him. I just checked Vatican News and there's a report about Pope Leo XIV facing internal pressure over a "soul-saving project." This has to be connected to the 7 prayers he mentions
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg><svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-love-grad)"/><path d="M9 13.7l-.55-.5C5.7 10.7 4 9.15 4 7.28 4 5.72 5.22 4.5 6.75 4.5c.87 0 1.7.4 2.25 1.04A3.07 3.07 0 0 1 11.25 4.5C12.78 4.5 14 5.72 14 7.28c0 1.87-1.7 3.42-4.45 5.92L9 13.7z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">15</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>1 h</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMENT 7 -->
+    <div class="fb-comment-container">
+        <img src="https://randomuser.me/api/portraits/men/73.jpg" class="fb-avatar" alt="Robert Blanco">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Robert Blanco</span>
+                I got goosebumps from beginning to end. When they showed Jonathan Roumie reciting the Our Father in Aramaic, I literally started crying. You can feel something shift inside you...
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-love-grad)"/><path d="M9 13.7l-.55-.5C5.7 10.7 4 9.15 4 7.28 4 5.72 5.22 4.5 6.75 4.5c.87 0 1.7.4 2.25 1.04A3.07 3.07 0 0 1 11.25 4.5C12.78 4.5 14 5.72 14 7.28c0 1.87-1.7 3.42-4.45 5.92L9 13.7z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">15</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>1 h</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMENT 8 -->
+    <div class="fb-comment-container">
+        <img src="https://randomuser.me/api/portraits/women/76.jpg" class="fb-avatar" alt="Carol Sinek">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Carol Sinek</span>
+                Folks, I know this may sound silly but I've been praying for financial help for years. I did the 7 Amens, day 5 the prosperity prayer. 18 days later my credit was approved for a car I never thought I could afford. I can't even believe it... 😭🙏❤️
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-love-grad)"/><path d="M9 13.7l-.55-.5C5.7 10.7 4 9.15 4 7.28 4 5.72 5.22 4.5 6.75 4.5c.87 0 1.7.4 2.25 1.04A3.07 3.07 0 0 1 11.25 4.5C12.78 4.5 14 5.72 14 7.28c0 1.87-1.7 3.42-4.45 5.92L9 13.7z" fill="#fff"/></svg><svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">10</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>13 m</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMENT 9 -->
+    <div class="fb-comment-container">
+        <img src="https://randomuser.me/api/portraits/women/79.jpg" class="fb-avatar" alt="Amelia Markle">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Amelia Markle</span>
+                I was skeptical at first but the number of comments from people saying it worked is hard to ignore. And Mark Wahlberg is not someone who would put his name on something fake. I'm going to try it...
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">4</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>1 h</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMENT 10 -->
+    <div class="fb-comment-container">
+        <img src="https://randomuser.me/api/portraits/women/82.jpg" class="fb-avatar" alt="Emily Johnson">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Emily Johnson</span>
+                I've been unemployed for two months, sending resumes everywhere and nobody calls back. Could the prosperity prayer on day 5 help with that?
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">15</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>50 m</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPLY -->
+    <div class="fb-comment-container fb-reply-thread">
+        <img src="https://randomuser.me/api/portraits/women/85.jpg" class="fb-avatar" alt="Sarah Williams">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Sarah Williams</span>
+                Emily, I was in the exact same situation, unemployed with 2 daughters to raise. I prayed all 7 in order, every morning before 7 AM. On day 9 I got a call offering me a management position at an insurance company. I couldn't even stand up 😍
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-love-grad)"/><path d="M9 13.7l-.55-.5C5.7 10.7 4 9.15 4 7.28 4 5.72 5.22 4.5 6.75 4.5c.87 0 1.7.4 2.25 1.04A3.07 3.07 0 0 1 11.25 4.5C12.78 4.5 14 5.72 14 7.28c0 1.87-1.7 3.42-4.45 5.92L9 13.7z" fill="#fff"/></svg><svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">15</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>37 m</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMENT 11 -->
+    <div class="fb-comment-container">
+        <img src="https://randomuser.me/api/portraits/men/76.jpg" class="fb-avatar" alt="Bryan Mallins">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Bryan Mallins</span>
+                I'm praying the 7 Amens every morning at 5:45 AM exactly as Mark teaches. Today I got the news that my lung tumor has regressed. The doctor couldn't explain it. Need more proof than that? 🙏❤️
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-love-grad)"/><path d="M9 13.7l-.55-.5C5.7 10.7 4 9.15 4 7.28 4 5.72 5.22 4.5 6.75 4.5c.87 0 1.7.4 2.25 1.04A3.07 3.07 0 0 1 11.25 4.5C12.78 4.5 14 5.72 14 7.28c0 1.87-1.7 3.42-4.45 5.92L9 13.7z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">41</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>3 m</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMENT 12 -->
+    <div class="fb-comment-container">
+        <img src="https://randomuser.me/api/portraits/women/88.jpg" class="fb-avatar" alt="Samantha White">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Samantha White</span>
+                This video is worth every second! The part where Mark talks about his mother and the dream he had after praying... I was sobbing. These prayers are the real thing. Jesus is our savior!
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg><svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-love-grad)"/><path d="M9 13.7l-.55-.5C5.7 10.7 4 9.15 4 7.28 4 5.72 5.22 4.5 6.75 4.5c.87 0 1.7.4 2.25 1.04A3.07 3.07 0 0 1 11.25 4.5C12.78 4.5 14 5.72 14 7.28c0 1.87-1.7 3.42-4.45 5.92L9 13.7z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">11</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>1 h</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMENT 13 -->
+    <div class="fb-comment-container">
+        <img src="https://randomuser.me/api/portraits/women/91.jpg" class="fb-avatar" alt="Lisa Taylor">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Lisa Taylor</span>
+                so you're saying the Our Father we've been praying our whole lives is INCOMPLETE?? how is that possible?
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">12</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>11 m</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPLY -->
+    <div class="fb-comment-container fb-reply-thread">
+        <img src="https://randomuser.me/api/portraits/women/93.jpg" class="fb-avatar" alt="Jennifer Wilson">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Jennifer Wilson</span>
+                There are 4 lines after "deliver us from evil" that were removed before the Amen. The Pope explains that powerful people did this on purpose to keep us dependent
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">15</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>4 m</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPLY -->
+    <div class="fb-comment-container fb-reply-thread">
+        <img src="https://randomuser.me/api/portraits/women/95.jpg" class="fb-avatar" alt="Melissa Thomas">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">Melissa Thomas</span>
+                And if you open your Bible to Matthew 6 and then to Luke 11, you'll see the Our Father is written differently in each one. Something was clearly cut. Mark explains this in the video.
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg><svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-love-grad)"/><path d="M9 13.7l-.55-.5C5.7 10.7 4 9.15 4 7.28 4 5.72 5.22 4.5 6.75 4.5c.87 0 1.7.4 2.25 1.04A3.07 3.07 0 0 1 11.25 4.5C12.78 4.5 14 5.72 14 7.28c0 1.87-1.7 3.42-4.45 5.92L9 13.7z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">45</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>1 m</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMENT 14 -->
+    <div class="fb-comment-container">
+        <img src="https://randomuser.me/api/portraits/men/79.jpg" class="fb-avatar" alt="David Miller">
+        <div class="fb-comment-bubble-wrapper">
+            <div class="fb-comment-bubble">
+                <span class="fb-author">David Miller</span>
+                I've done novenas, prayer chains, fasted, attended every service. I prayed and prayed and nothing ever changed. I was honestly getting tired of asking God... Until I saw this video and the Pope opened my eyes. I started the 7 Amens, all 7 days, before 7 AM. Today I'm running my own business, my marriage is good again, and I finally feel like God is listening. The complete Our Father changed everything ❤️🙏🙏
+            </div>
+            <div class="fb-reaction-badge">
+                <svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-love-grad)"/><path d="M9 13.7l-.55-.5C5.7 10.7 4 9.15 4 7.28 4 5.72 5.22 4.5 6.75 4.5c.87 0 1.7.4 2.25 1.04A3.07 3.07 0 0 1 11.25 4.5C12.78 4.5 14 5.72 14 7.28c0 1.87-1.7 3.42-4.45 5.92L9 13.7z" fill="#fff"/></svg><svg class="fb-reaction-icon" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="url(#fb-like-grad)"/><path d="M5.22 12.6h1.4V8.1h-1.4v4.5zm7.66-4.26c0-.41-.34-.74-.76-.74h-2.4l.36-1.72.01-.12a.56.56 0 0 0-.17-.4l-.4-.39-2.5 2.48a.73.73 0 0 0-.22.53v3.72c0 .41.34.74.76.74h3.42c.31 0 .58-.19.69-.46l1.14-2.63c.03-.09.05-.18.05-.28V8.4l-.01-.01.02-.05z" fill="#fff"/></svg>
+                <span class="fb-reaction-count">6</span>
+            </div>
+            <div class="fb-comment-actions">
+                <span class="fb-action-link">Like</span>
+                <span class="fb-action-link">Reply</span>
+                <span>2 m</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="fb-load-more">
+        View more comments
+    </div>
+</div>
+
+
+
+
+<footer class="footer">
+  <p>
+    This site is not part of Facebook or Meta Platforms, Inc. Furthermore, this site is not endorsed by Facebook in any way.
+    Facebook is a registered trademark of Meta Platforms, Inc.
+  </p>
+  <p>&copy; 2025 7 Amens Before Dawn — All rights reserved.</p>
+</footer>
+
+<script
+  src="https://cdn.utmify.com.br/scripts/utms/latest.js"
+  data-utmify-prevent-xcod-sck
+  data-utmify-prevent-subids
+  async
+  defer
+></script>
+
+
+
+        <!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1076409168203573');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1076409168203573&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
+
+        <!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1039978362316346');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1039978362316346&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
+
+        <!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1639326231236824');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1639326231236824&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
+    <!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1782396639395724');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1782396639395724&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
+
+
+           <!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1624956859263188');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1624956859263188&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
+
+        <!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '3204031886456089');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=3204031886456089&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
+
+            <!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1088435143970071');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1088435143970071&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
+
+                <!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '2005593523465025');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=2005593523465025&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
+
+<script>
+  const link = 'https://sacredchantguide.site/backred/';
+
+  function setBackRedirect(url) {
+    let urlBackRedirect = url;
+    urlBackRedirect = urlBackRedirect =
+      urlBackRedirect.trim() +
+      (urlBackRedirect.indexOf('?') > 0 ? '&' : '?') +
+      document.location.search.replace('?', '').toString();
+
+    history.pushState({}, '', location.href);
+    history.pushState({}, '', location.href);
+    history.pushState({}, '', location.href);
+
+    window.addEventListener('popstate', () => {
+      console.log('onpopstate', urlBackRedirect);
+      setTimeout(() => {
+        location.href = urlBackRedirect;
+      }, 1);
+    });
+  }
+
+  setBackRedirect(link);
+</script>
+
+
+</body>
+</html>
