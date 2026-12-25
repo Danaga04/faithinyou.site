@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://i.postimg.cc" crossorigin>
+<link rel="preconnect" href="https://videos.faithinyou.site">
+<link rel="preconnect" href="https://i.postimg.cc">
 <title>Sacred Chant</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#7aa6f5">
@@ -805,9 +806,26 @@ html[data-fs="x"]{zoom:1.38}
 .a2band .a2r{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .a2band .a2k{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line,rgba(160,185,245,.3));background:rgba(255,255,255,.05);color:var(--ink,#fff);font:inherit;font-size:14.5px;font-weight:700}
 #iosCard{display:none!important}
-.sv-v{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
-.sv-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;border:0;background:linear-gradient(135deg,#f7dc92,#e0ad3e);color:#3b2a05;display:grid;place-items:center;box-shadow:0 8px 28px rgba(0,0,0,.5);cursor:pointer}
-.sv-play[hidden]{display:none}.sv-play svg{width:46px;height:46px}
+.sv{position:absolute;inset:0;overflow:hidden;border-radius:18px;background:linear-gradient(160deg,#1b2a5c,#0b1230);box-shadow:inset 0 0 0 1.5px rgba(224,173,62,.55);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sv::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid rgba(224,173,62,.55);pointer-events:none;z-index:4}
+.sv-v{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-touch-callout:none}
+.sv-play{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:78px;height:78px;border-radius:50%;border:3px solid rgba(255,255,255,.9);background:linear-gradient(135deg,#f7dc92,#e0ad3e);color:#3b2a05;display:grid;place-items:center;padding:0;box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 0 10px rgba(224,173,62,.22);cursor:pointer}
+.sv-play[hidden],.sv-spin[hidden]{display:none}.sv-play svg{width:42px;height:42px}
+.sv-spin{position:absolute;z-index:2;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#f7dc92;animation:svspin .9s linear infinite;pointer-events:none}
+@keyframes svspin{to{transform:rotate(360deg)}}
+.sv-bar{position:absolute;z-index:3;left:0;right:0;bottom:0;display:none;align-items:center;gap:2px;padding:26px 8px 6px;background:linear-gradient(transparent,rgba(6,10,28,.88));color:#fff;transition:opacity .25s}
+.sv.began .sv-bar{display:flex}
+.sv.idle .sv-bar{opacity:0;pointer-events:none}.sv.idle{cursor:none}
+.sv-b{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
+.sv-b svg{width:27px;height:27px}.sv-b:active{background:rgba(255,255,255,.18)}
+.sv-r{flex:1;min-width:40px;height:44px;margin:0 6px;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;--p:0%}
+.sv-r::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,#f7dc92,#e0ad3e) 0/var(--p) 100% no-repeat,rgba(255,255,255,.3)}
+.sv-r::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:#fff3cf;border:3px solid #e0ad3e;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.sv-r::-moz-range-track{height:6px;border-radius:9px;background:rgba(255,255,255,.3)}
+.sv-r::-moz-range-progress{height:6px;border-radius:9px;background:#e0ad3e}
+.sv-r::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#fff3cf;border:3px solid #e0ad3e}
+.sv-t{flex:none;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sv:fullscreen{border-radius:0;background:#000}.sv:fullscreen::after{display:none}
 .dms-card{background:linear-gradient(160deg,#fffdf5,#eaf2ff);border:1.5px solid var(--gold);border-radius:18px;padding:18px;text-align:center;box-shadow:0 8px 22px rgba(224,173,62,.18)}
 .dms-read{max-width:640px;margin:0 auto}
 .dms-read .dms-hero{text-align:center;margin:0 0 18px}
@@ -1075,7 +1093,7 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
   <button type="button" class="more-banner" id="moreBtn"><span class="more-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v7H4zM13 14h7v7h-7z"/></svg></span><span class="more-txt"><b>Daily blessings</b><span>Daily reward, Bible quiz, giveaway &amp; novena</span></span><span class="more-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
   <p class="sh">Support &amp; blessings</p><p>Start here, request a prayer, or reach our team.</p>
   <div class="tiles" id="tSup"></div>
-  <button type="button" class="mark-card" data-mod="mark" aria-label="Open chat with Mark"><img src="img/bubblen6oy3a5sh6q.avif" data-alt="https://i.postimg.cc/8kFQyKv5/bubblen6oy3a5sh6q.avif" onerror="if(!this.dataset.tried){this.dataset.tried=1;this.src=this.dataset.alt}else{this.onerror=null;this.style.visibility='hidden'}" alt="Mark" width="88" height="88" loading="lazy"><span class="mark-copy"><strong>Talk with Mark</strong><span>Your spiritual companion for prayer, reflection, and encouragement.</span><span class="mark-free">3 CREDITS / MESSAGE</span></span></button>
+  <button type="button" class="mark-card" data-mod="mark" aria-label="Open chat with Mark"><img src="https://i.postimg.cc/8kFQyKv5/bubblen6oy3a5sh6q.avif" data-mark="1" onerror="imgFail(this)" alt="Mark" width="88" height="88" loading="lazy"><span class="mark-copy"><strong>Talk with Mark</strong><span>Your spiritual companion for prayer, reflection, and encouragement.</span><span class="mark-free">3 CREDITS / MESSAGE</span></span></button>
   <p class="sh">My products</p><p>The programs you have purchased.</p>
   <div class="tiles" id="tPrd"></div>
   <p class="sh">Exclusive bonuses</p><p>Extra gifts for members.</p>
@@ -1154,7 +1172,7 @@ body.big .qz-q{font-size:25px}body.big .qz-opt{font-size:19px}
   <button class="mark-x" type="button" data-mark-back aria-label="Close chat">✕</button>
   <div class="mark-chat" role="region" aria-label="Chat with Mark">
    <div class="mark-chat-head">
-    <img src="img/bubblen6oy3a5sh6q.avif" data-alt="https://i.postimg.cc/8kFQyKv5/bubblen6oy3a5sh6q.avif" onerror="if(!this.dataset.tried){this.dataset.tried=1;this.src=this.dataset.alt}else{this.onerror=null;this.style.visibility='hidden'}" alt="Mark" width="48" height="48">
+    <img src="https://i.postimg.cc/8kFQyKv5/bubblen6oy3a5sh6q.avif" data-mark="1" onerror="imgFail(this)" alt="Mark" width="48" height="48">
     <div><strong>Mark</strong><small><span class="mark-online"></span>Spiritual companion · 3 credits (✦) per message</small></div>
    </div>
    <div class="mark-messages" id="markMessages" aria-live="polite" aria-label="Conversation with Mark"></div>
@@ -3154,8 +3172,9 @@ const FAQ=`<h2 class="h" style="font-size:20px">Good to know</h2>
 <h3>4. Is this a subscription?</h3><p>Using the app is <b>free</b> — you are on the free plan. You received <b>60 Light Tokens at no cost</b>, and nothing is billed automatically. The optional plans (Essential, Blessed and Sacred Premium) are <b>monthly subscriptions</b>: you are only charged if you choose one, it renews each month, and you can <b>cancel anytime</b> through the support chat.</p>
 <p style="margin:16px 0 8px">Need help? Our support team is here for you.</p><p><button type="button" class="btn" data-open-support>Contact support</button></p>`;
 /* ===== IMAGENS: 1º tenta a pasta img/ do seu site; se não existir, o postimg; se os dois falharem, desenha uma capa com o título ===== */
-const IMG_DIR='img/';
-function imgLocal(u){return (u&&/i\.postimg\.cc\//.test(u))?IMG_DIR+u.split('/').pop():u}
+/* capas que já estão no Cloudflare; as outras abrem direto do endereço original, sem tentativa perdida */
+const IMG_BASE='https://videos.faithinyou.site/',IMG_OWN=new Set(["7-Amins-Antes-do-Amanhecer","7-Oracoes-do-Salmo-91","A-Oracao-do-Senhor-em-Plenitude","Oracao-do-Senhor-em-Aramaico","bubble05in98uhsoa","bubble38q3omld08m","bubble48v40e50igy","bubble52oiiabnrdk","bubble5hea12mql54","bubble5lbfjbv2yow","bubble6egmpmx7fr","bubble89datxlw09j","bubble9jn735hqphu","bubblec7gbichscy","bubbledfdx8pv8d1s","bubbleeuxh38ag20e","bubbleidg55myq2ja","bubbleihnx7qigrao","bubbleik5jxj4k5ob","bubblekux8bkjlgei","bubblemui1jnlvgef","bubblep4xeyqmtqtp","bubbleqh0yu6ob3nj","bubblerebh42rlplf","bubblerhg1cad0kt","bubblerz48b7z1u7","bubbles5i62b6q0wh","bubbletmw31124tck","bubblew9mjxdduvlg","bubbleyp6b74txkh","bubblezacfbp2ywkm","bubblezcxht5rszk"]);
+function imgLocal(u){const m=/i\.postimg\.cc\/.*\/([^\/]+)\.\w+$/.exec(u||'');return m&&IMG_OWN.has(m[1])?IMG_BASE+m[1]+'.webp':u}
 function imgCover(label){let hsh=0;for(const c of String(label))hsh=(hsh*31+c.charCodeAt(0))|0;const pal=[['#1d2a66','#5a86e6'],['#3a1f5c','#7b3f8f'],['#3b1d10','#b8642a'],['#0f2d2a','#2a7a68'],['#3d0f1e','#9c2f4a'],['#0d1a3e','#2c4f8f']][Math.abs(hsh)%6];
  const w=String(label||'').split(' '),L=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>14){L.push(c.trim());c=x}else c+=' '+x});if(c.trim())L.push(c.trim());const ls=L.slice(0,4);
  const e=s=>s.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
@@ -3732,18 +3751,40 @@ function vturbInto(box,id){
 function playInto(box,id){
  const name=VFILE[id];if(!name)return vturbInto(box,id);
  const tr=(n,p)=>{try{window.scTrack&&window.scTrack(n,Object.assign({v:name},p||{}))}catch(e){}};
- box.innerHTML='<video class="sv-v" controls playsinline webkit-playsinline preload="metadata" controlslist="nodownload"></video><button type="button" class="sv-play" aria-label="Play video"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>';
- const v=box.querySelector('video'),b=box.querySelector('.sv-play');let ready=false,gone=false,mark=0,began=false;
+ const I={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8C8.9 3.900 8 4.400 8 5.200z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.200" height="14" rx="1.400"/><rect x="13.800" y="5" width="4.200" height="14" rx="1.400"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 12a7.500 7.500 0 107.500-7.500H7"/><path d="M9.500 1.800L6.800 4.500l2.700 2.700"/><text x="12" y="15.300" text-anchor="middle" font-size="7.500" font-weight="800" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></svg>',
+  full:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'};
+ box.innerHTML='<div class="sv"><video class="sv-v" playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noremoteplayback noplaybackrate"></video><div class="sv-spin" hidden></div>'
+  +'<button type="button" class="sv-play" aria-label="Play video">'+I.play+'</button>'
+  +'<div class="sv-bar"><button type="button" class="sv-b" data-k="pp" aria-label="Play or pause">'+I.play+'</button><button type="button" class="sv-b" data-k="back" aria-label="Back 10 seconds">'+I.back+'</button>'
+  +'<input type="range" class="sv-r" min="0" max="1000" value="0" step="1" aria-label="Video position"><span class="sv-t">0:00</span><button type="button" class="sv-b" data-k="full" aria-label="Full screen">'+I.full+'</button></div></div>';
+ const w=box.querySelector('.sv'),v=w.querySelector('video'),b=w.querySelector('.sv-play'),sp=w.querySelector('.sv-spin'),pp=w.querySelector('[data-k=pp]'),rg=w.querySelector('.sv-r'),tm=w.querySelector('.sv-t');
+ let ready=false,gone=false,mark=0,began=false,hideT=null,drag=false;
+ const fm=x=>{x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+ const paint=()=>{if(!v.duration)return;const q=drag?rg.value/1000:v.currentTime/v.duration;if(!drag)rg.value=Math.round(q*1000);rg.style.setProperty('--p',(q*100)+'%');tm.textContent=fm(q*v.duration)+' / '+fm(v.duration)};
+ const awake=()=>{w.classList.remove('idle');clearTimeout(hideT);if(!v.paused)hideT=setTimeout(()=>{if(!v.paused&&!drag)w.classList.add('idle')},3000)};
+ const play=()=>{const r=v.play();if(r&&r.catch)r.catch(()=>{sp.hidden=true;b.hidden=false})};
  const fall=why=>{if(gone||ready||!v.isConnected)return;gone=true;tr('video_fallback',{why});vturbInto(box,id)};
  const t=setTimeout(()=>fall('timeout'),12000);
- v.addEventListener('loadedmetadata',()=>{ready=true;clearTimeout(t)});
+ v.addEventListener('loadedmetadata',()=>{ready=true;clearTimeout(t);paint()});
  v.addEventListener('error',()=>{clearTimeout(t);fall('error')});
- v.addEventListener('playing',()=>{b.hidden=true;if(!began){began=true;tr('video_play')}});
- v.addEventListener('timeupdate',()=>{if(!v.duration)return;const q=Math.floor(v.currentTime/v.duration*4)*25;if(q>mark&&q<100){mark=q;tr('video_progress',{pct:q})}});
- v.addEventListener('ended',()=>{b.hidden=false;tr('video_progress',{pct:100})});
- b.onclick=()=>{const r=v.play();if(r&&r.catch)r.catch(()=>{})};
- v.src=VBASE+name+'.mp4';
- const r=v.play();if(r&&r.catch)r.catch(()=>{}); /* se o celular não deixar tocar sozinho, fica o botão grande */
+ v.addEventListener('waiting',()=>{if(!v.paused)sp.hidden=false});
+ v.addEventListener('canplay',()=>{sp.hidden=true});
+ v.addEventListener('playing',()=>{b.hidden=true;sp.hidden=true;w.classList.add('began');pp.innerHTML=I.pause;awake();if(!began){began=true;tr('video_play')}});
+ v.addEventListener('pause',()=>{pp.innerHTML=I.play;b.hidden=false;sp.hidden=true;awake()});
+ v.addEventListener('timeupdate',()=>{paint();if(!v.duration)return;const q=Math.floor(v.currentTime/v.duration*4)*25;if(q>mark&&q<100){mark=q;tr('video_progress',{pct:q})}});
+ v.addEventListener('ended',()=>tr('video_progress',{pct:100}));
+ rg.addEventListener('input',()=>{drag=true;awake();paint()});
+ rg.addEventListener('change',()=>{if(v.duration)v.currentTime=rg.value/1000*v.duration;drag=false;awake()});
+ b.onclick=play;pp.onclick=()=>v.paused?play():v.pause();
+ w.querySelector('[data-k=back]').onclick=()=>{v.currentTime=Math.max(0,v.currentTime-10);awake()};
+ w.querySelector('[data-k=full]').onclick=()=>{try{
+  if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+  if(w.requestFullscreen)w.requestFullscreen().catch(()=>{if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()});else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else if(w.webkitRequestFullscreen)w.webkitRequestFullscreen()}catch(e){}};
+ v.addEventListener('click',()=>{if(!began){play();return}if(w.classList.contains('idle'))awake();else if(v.paused)play();else v.pause()});
+ w.addEventListener('contextmenu',e=>e.preventDefault()); /* sem "Salvar vídeo" ao segurar o dedo ou clicar com o botão direito */
+ v.src=VBASE+name+'.mp4#t=0.1'; /* #t mostra a primeira imagem do vídeo em vez de tela preta */
+ play();
 }
 function showVid(id,title,top,bottom,back,vert){vBackTo=back||'home';$('#vT').textContent=title;$('#vTop').innerHTML=top||'';$('#vTx').innerHTML=bottom||basicDesc(title);
  const pad=vert?'133.33%':'56.25%';const ws='position:relative;padding:'+pad+' 0 0 0'+(vert?';max-width:360px;margin:0 auto':'');
@@ -7393,7 +7434,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 const URL_=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yspbhzwpcvjaeolvrptk.supabase.co')+'/rest/v1/app_events';
 const KEY_=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
-const VER='2026-12-27'; /* troque a cada versão nova que subir, para comparar nos relatórios */
+const VER='2026-12-29'; /* troque a cada versão nova que subir, para comparar nos relatórios */
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 let anon='';try{anon=localStorage.getItem('scAnon')||'';if(!anon){anon='a_'+rid();localStorage.setItem('scAnon',anon)}}catch(e){anon='a_'+rid()}
 const sess='s_'+rid();
