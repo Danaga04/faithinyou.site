@@ -805,6 +805,9 @@ html[data-fs="x"]{zoom:1.38}
 .a2band .a2r{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .a2band .a2k{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line,rgba(160,185,245,.3));background:rgba(255,255,255,.05);color:var(--ink,#fff);font:inherit;font-size:14.5px;font-weight:700}
 #iosCard{display:none!important}
+.sv-v{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
+.sv-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;border:0;background:linear-gradient(135deg,#f7dc92,#e0ad3e);color:#3b2a05;display:grid;place-items:center;box-shadow:0 8px 28px rgba(0,0,0,.5);cursor:pointer}
+.sv-play[hidden]{display:none}.sv-play svg{width:46px;height:46px}
 .dms-card{background:linear-gradient(160deg,#fffdf5,#eaf2ff);border:1.5px solid var(--gold);border-radius:18px;padding:18px;text-align:center;box-shadow:0 8px 22px rgba(224,173,62,.18)}
 .dms-read{max-width:640px;margin:0 auto}
 .dms-read .dms-hero{text-align:center;margin:0 0 18px}
@@ -2026,11 +2029,10 @@ function baProcessing(w){
  const MSGS=["Reading your answers…","Aligning your 7 Codes of Solomon…","Identifying the best days and hours for your prayers…","Removing spiritual blockages from your path…","Calibrating your blessings accelerator…","Finalizing your personalized alignment…"];
  /* Vídeo de boas-vindas (o mesmo do "Start here") toca enquanto a análise roda. */
  const BA_WELCOME_VID='6b155c3199bc50f77794d70a'; /* vídeo exclusivo do quiz de boas-vindas (NÃO é o do Start here) */
- const vsrc='https://scripts.converteai.net/'+ACC+'/players/'+BA_WELCOME_VID+'/v4/embed.html'+(location.search||'?')+'&vl='+encodeURIComponent(location.href);
- const vid='<div class="ba-welcome-vid"><div style="position:relative;padding:56.25% 0 0 0"><iframe id="baWelcomeFrame" frameborder="0" allowfullscreen allow="autoplay;fullscreen" referrerpolicy="origin" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:14px" src="'+vsrc+'"></iframe></div></div>';
- if(!window.__sdkWelcome){window.__sdkWelcome=true;const s=document.createElement('script');s.src='https://scripts.converteai.net/lib/js/smartplayer-wc/v4/sdk.js';s.async=true;document.head.appendChild(s)}
+ const vid='<div class="ba-welcome-vid"><div id="baWelcomeBox" style="position:relative;padding:56.25% 0 0 0;border-radius:14px;overflow:hidden"></div></div>';
  /* Sem trava: X visível, botão voltar livre, e o botão de continuar aparece logo. */
  w.innerHTML='<p class="ba-eyebrow">Welcome</p><p class="ba-subt" style="margin:0 auto 12px">While we prepare your personal prayer plan, here’s a short welcome.</p>'+vid+'<div class="ba-proc-row"><div class="ba-ring" style="width:54px;height:54px"><svg width="54" height="54" viewBox="0 0 120 120" class="ba-star"><g fill="none" stroke="#D4AF37" stroke-width="2.4"><circle cx="60" cy="60" r="48"/><polygon points="'+baStarPts(60,60,48,22,7)+'"/></g></svg></div><p class="ba-proc-msg" id="baMsg" style="margin:0;text-align:left;min-height:0">'+MSGS[0]+'</p></div><div id="baReveal"></div>';
+ playInto($('#baWelcomeBox'),BA_WELCOME_VID);
  let i=0;baMsgTimer=setInterval(()=>{i=(i+1)%MSGS.length;const m=$('#baMsg');if(m)m.textContent=MSGS[i]},1800);
  const goPlan=()=>{clearTimeout(baProcTimer);clearInterval(baMsgTimer);if(baRenewing||!S.ba||!S.ba.report)baSeal();baSet(BA_CONF)};
  baProcTimer=setTimeout(()=>{
@@ -3718,12 +3720,35 @@ function mod(id){
   const doOpen=()=>{if(id==='jesus'){if(!S.jesStart){S.jesStart=Date.now();save()}return jesPage()}return openPaid('solomon',()=>{if(!S.solStart){S.solStart=Date.now();save()}solPage()})};
   return doOpen();
  }}
-let vBackTo='home',sdkOk=false;
+let vBackTo='home';
+/* ===== VÍDEOS PRÓPRIOS (Cloudflare R2). Se um vídeo não abrir, o player antigo (VTurb) entra no lugar sozinho. ===== */
+const VBASE='https://videos.faithinyou.site/';
+const VFILE={"6aedc011882703ca9fa640e5":"start-here","6ada1db657b486888a640681":"prayer-for-you","6af30b5c47143931c6968808":"install-tutorial","6b155c3199bc50f77794d70a":"welcome-quiz","6a85f435b0cfb8150862ca29":"jesus-day1","6a85f4019a632b5ff40808b9":"jesus-day2","6a85f3c9a3935d4b3a2f71d9":"jesus-day3","6a85f48d81442c1498f4af17":"jesus-day4","6a85f461a8175abc1bdacadf":"jesus-day5","6a85f39ea3935d4b3a2f70d6":"jesus-day6","6a85f36da8175abc1bdac728":"jesus-day7","6ac5727dd17532a40e2f8c05":"solomon-day1","6ac571cf19321ad59e33ac4c":"solomon-day2","6ac572ca8f7efc03346ac441":"solomon-day3","6ac572a519321ad59e33accd":"solomon-day4","6ac5721f89a7c3c050dfb7ab":"solomon-day5","6ac572467c5ee2efdfa9070c":"solomon-day6","6ac571f770f85db8dfe0eb3e":"solomon-day7","6b04b8ba8d205e1128e9e574":"amen-1-our-father","6b04b87254b20ef21194f7e1":"amen-2-forgiveness","6b04b8642c4dc05d8da03310":"amen-3-healing","6b04b8932c4dc05d8da03332":"amen-4-deliverance","6b04b85050062cf468f1d33b":"amen-5-prosperity","6b04b88273aced2c71c8bf23":"amen-6-peace","6b04b8a7c7ae969980aaa61f":"amen-7-covenant","6b131b4819b00dcdd2722275":"ps91-day1-shelter","6b131aad004fc92b19203269":"ps91-day2-deliverance","6b131aefbe6f09bfb0520571":"ps91-day3-courage","6b131ad97ba8d10b87d8a8fa":"ps91-day4-protection","6b131ac199bc50f7779399de":"ps91-day5-home","6b131b09748427e7709bffe9":"ps91-day6-angels","6b131b326eee23a21da2840b":"ps91-day7-promise"};
+function vturbInto(box,id){
+ if(!window.__vtSdk){window.__vtSdk=true;const s=document.createElement('script');s.src='https://scripts.converteai.net/lib/js/smartplayer-wc/v4/sdk.js';s.async=true;document.head.appendChild(s)}
+ box.innerHTML='<iframe frameborder="0" allowfullscreen allow="autoplay;fullscreen" referrerpolicy="origin" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>';
+ box.firstChild.src='https://scripts.converteai.net/'+ACC+'/players/'+id+'/v4/embed.html'+(location.search||'?')+'&vl='+encodeURIComponent(location.href);
+}
+function playInto(box,id){
+ const name=VFILE[id];if(!name)return vturbInto(box,id);
+ const tr=(n,p)=>{try{window.scTrack&&window.scTrack(n,Object.assign({v:name},p||{}))}catch(e){}};
+ box.innerHTML='<video class="sv-v" controls playsinline webkit-playsinline preload="metadata" controlslist="nodownload"></video><button type="button" class="sv-play" aria-label="Play video"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>';
+ const v=box.querySelector('video'),b=box.querySelector('.sv-play');let ready=false,gone=false,mark=0,began=false;
+ const fall=why=>{if(gone||ready||!v.isConnected)return;gone=true;tr('video_fallback',{why});vturbInto(box,id)};
+ const t=setTimeout(()=>fall('timeout'),12000);
+ v.addEventListener('loadedmetadata',()=>{ready=true;clearTimeout(t)});
+ v.addEventListener('error',()=>{clearTimeout(t);fall('error')});
+ v.addEventListener('playing',()=>{b.hidden=true;if(!began){began=true;tr('video_play')}});
+ v.addEventListener('timeupdate',()=>{if(!v.duration)return;const q=Math.floor(v.currentTime/v.duration*4)*25;if(q>mark&&q<100){mark=q;tr('video_progress',{pct:q})}});
+ v.addEventListener('ended',()=>{b.hidden=false;tr('video_progress',{pct:100})});
+ b.onclick=()=>{const r=v.play();if(r&&r.catch)r.catch(()=>{})};
+ v.src=VBASE+name+'.mp4';
+ const r=v.play();if(r&&r.catch)r.catch(()=>{}); /* se o celular não deixar tocar sozinho, fica o botão grande */
+}
 function showVid(id,title,top,bottom,back,vert){vBackTo=back||'home';$('#vT').textContent=title;$('#vTop').innerHTML=top||'';$('#vTx').innerHTML=bottom||basicDesc(title);
- if(!sdkOk){sdkOk=true;const s=document.createElement('script');s.src='https://scripts.converteai.net/lib/js/smartplayer-wc/v4/sdk.js';s.async=true;document.head.appendChild(s)}
  const pad=vert?'133.33%':'56.25%';const ws='position:relative;padding:'+pad+' 0 0 0'+(vert?';max-width:360px;margin:0 auto':'');
- $('#vBox').innerHTML='<div style="'+ws+'"><iframe frameborder="0" allowfullscreen allow="autoplay;fullscreen" referrerpolicy="origin" style="position:absolute;inset:0;width:100%;height:100%"></iframe></div>';
- $('#vBox iframe').src='https://scripts.converteai.net/'+ACC+'/players/'+id+'/v4/embed.html'+(location.search||'?')+'&vl='+encodeURIComponent(location.href);go('vid')}
+ $('#vBox').innerHTML='<div style="'+ws+'"></div>';
+ go('vid');playInto($('#vBox').firstChild,id)}
 /* quiz */
 const QZ=[{q:'What is weighing on you most right now?',h:'Choose the one that feels closest to your heart.',o:[['❤️','Love & relationships'],['✦','Money & career'],['☾','Health & energy'],['⚷','My life purpose']]},
 {q:'Which symbol pulls you in?',h:'Do not overthink it. Trust the first one your eyes land on.',o:[['✝️','The Cross'],['🕊️','The Dove'],['👼','The Angel'],['🕯️','The Candle'],['📿','The Rosary'],['⭐','The Star']]},
@@ -7368,7 +7393,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 const URL_=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yspbhzwpcvjaeolvrptk.supabase.co')+'/rest/v1/app_events';
 const KEY_=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
-const VER='2026-12-26'; /* troque a cada versão nova que subir, para comparar nos relatórios */
+const VER='2026-12-27'; /* troque a cada versão nova que subir, para comparar nos relatórios */
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 let anon='';try{anon=localStorage.getItem('scAnon')||'';if(!anon){anon='a_'+rid();localStorage.setItem('scAnon',anon)}}catch(e){anon='a_'+rid()}
 const sess='s_'+rid();
