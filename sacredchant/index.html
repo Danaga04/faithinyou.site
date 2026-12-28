@@ -3089,7 +3089,7 @@ function a2Banner(force){
  const home=$('#s-home');if(!home)return;let b=$('#a2band');
  const show=(a2Mobile()||force)&&!isStandalone()&&!a2Get().done;
  if(!show){if(b)b.remove();const c=$('#iosCard');if(c&&(a2Get().done||isStandalone()))c.style.display='none';return}
- if(!b){b=document.createElement('div');b.id='a2band';b.className='a2band';home.insertBefore(b,home.firstChild)}
+ if(!b){b=document.createElement('div');b.id='a2band';b.className='a2band';{const sl=document.getElementById('slBar');home.insertBefore(b,sl?sl.nextSibling:home.firstChild)}}
  const p=a2Plat(),g=a2Steps(p),open=b.classList.contains('open');
  b.innerHTML='<button type="button" class="a2h" id="a2bh"><span class="i">📲</span><span class="t">Add the app to your phone</span><span class="g">'+(open?'×':'How?')+'</span></button>'
   +'<div class="a2p">'+(g.lead?'<p class="a2l">'+g.lead+'</p>':'')
@@ -7325,7 +7325,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 const URL_=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yspbhzwpcvjaeolvrptk.supabase.co')+'/rest/v1/app_events';
 const KEY_=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
-const VER='2026-12-30'; /* troque a cada versão nova que subir, para comparar nos relatórios */
+const VER='2026-12-31'; /* troque a cada versão nova que subir, para comparar nos relatórios */
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 let anon='';try{anon=localStorage.getItem('scAnon')||'';if(!anon){anon='a_'+rid();localStorage.setItem('scAnon',anon)}}catch(e){anon='a_'+rid()}
 const sess='s_'+rid();
@@ -8720,6 +8720,72 @@ html.xmas #greet{color:#ffd0c8}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
  setInterval(apply,10*60*1000);   /* se o app ficar aberto na virada do dia 27, o tema sai sozinho */
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)apply()});
+})();
+</script>
+<!-- ===== Link sagrado: linha sutil no topo do Início (28/12/2026) ===== -->
+<style>
+.sl-bar{margin:4px 0 8px;color:var(--mute,#bccbe9)}
+.sl-row{display:flex;align-items:center;gap:2px}
+.sl-main{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:2px 0;border:0;background:none;color:inherit;font:inherit;font-size:14.5px;line-height:1.3;text-align:left;cursor:pointer}
+.sl-main svg{flex:none;width:15px;height:15px;opacity:.85}
+.sl-main b{font-weight:700;color:var(--ink,#fff);text-decoration:underline;text-decoration-color:rgba(224,173,62,.75);text-underline-offset:3px;white-space:nowrap}
+.sl-x{flex:none;width:40px;height:44px;border:0;background:none;color:inherit;opacity:.65;font:inherit;font-size:19px;line-height:1;cursor:pointer}
+.sl-more{padding:12px 6px 10px;text-align:center;font-size:15px;line-height:1.45}
+.sl-more p{margin:0 0 8px}
+.sl-more .sl-ok{color:var(--ink,#fff);font-weight:700}
+.sl-url{font-weight:700;color:var(--ink,#fff);overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.sl-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.sl-btns button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line,rgba(160,185,245,.3));background:none;color:var(--ink,#fff);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+</style>
+<script>
+(function(){
+const URL_='https://faithinyou.site/sacredchant/',KEY='scSacredLink',WEEK=7*864e5;
+const T=(n,p)=>{try{window.scTrack&&window.scTrack(n,p||{})}catch(e){}};
+const get=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
+const set=o=>{try{localStorage.setItem(KEY,JSON.stringify(Object.assign(get(),o)))}catch(e){}};
+/* quem abre pelo ícone da tela inicial não precisa do aviso */
+const inApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const due=()=>{const g=get();return !inApp()&&!g.saved&&!(g.later&&Date.now()-g.later<WEEK)};
+const LINK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 006.4 0l3-3A4.5 4.5 0 0013 4.600l-1 1"/><path d="M14 10a4.500 4.500 0 00-6.400 0l-3 3A4.500 4.500 0 0011 19.400l1-1"/></svg>';
+function put(txt,cb){
+ const old=()=>{let ok=false;try{const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,999);ok=document.execCommand('copy');t.remove()}catch(e){}cb(ok)};
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>cb(true)).catch(old);return}}catch(e){}
+ old();
+}
+function mail(){
+ const me=(()=>{try{return (typeof S!=='undefined'&&S&&S.email)||''}catch(e){return ''}})();
+ const body='This is my sacred link. It opens my prayers:\n\n'+URL_+'\n\nI sign in with the same email I used to buy. No password needed.';
+ set({saved:Date.now()});T('sacred_link',{what:'email'});
+ location.href='mailto:'+encodeURIComponent(me).replace('%40','@')+'?subject='+encodeURIComponent('My Sacred Chant link (keep this)')+'&body='+encodeURIComponent(body);
+}
+function share(){T('sacred_link',{what:'share'});navigator.share({title:'My Sacred Chant link',url:URL_}).then(()=>set({saved:Date.now()})).catch(()=>{})}
+function bar(){let b=document.getElementById('slBar');if(b)return b;const home=document.getElementById('s-home');if(!home)return null;b=document.createElement('div');b.id='slBar';b.className='sl-bar';home.insertBefore(b,home.firstChild);return b}
+function close(){const b=document.getElementById('slBar');if(b)b.remove()}
+function draw(){
+ const b=bar();if(!b)return;
+ b.innerHTML='<div class="sl-row"><button type="button" class="sl-main" id="slCopy">'+LINK+'<span>Save your sacred link with care,<br>so you never lose access. <b>Copy it</b></span></button><button type="button" class="sl-x" id="slX" aria-label="Hide this message">\u00d7</button></div>';
+ document.getElementById('slCopy').onclick=copyIt;
+ document.getElementById('slX').onclick=()=>{set({later:Date.now()});T('sacred_link',{what:'hide'});close()};
+}
+function copyIt(){
+ put(URL_,ok=>{
+  if(ok)set({saved:Date.now()});T('sacred_link',{what:ok?'copy':'copy_fail'});
+  const b=bar();if(!b)return;
+  b.innerHTML='<div class="sl-more" role="status"><p class="sl-ok">'+(ok?'Copied \u2713':'This is your sacred link:')+'</p><p><span class="sl-url">faithinyou.site/sacredchant/</span></p><p>Keep it with care. Paste it in your notes, or send it to your own email.</p><div class="sl-btns"><button type="button" id="slMail">Email it to me</button>'+(navigator.share?'<button type="button" id="slShare">Share</button>':'')+'<button type="button" id="slDone">Done</button></div></div>';
+  document.getElementById('slMail').onclick=mail;
+  const s=document.getElementById('slShare');if(s)s.onclick=share;
+  document.getElementById('slDone').onclick=()=>{set(ok?{saved:Date.now()}:{later:Date.now()});close()};
+ });
+}
+function menu(){
+ if(document.getElementById('mmLink'))return;const ref=document.getElementById('mmA2')||document.getElementById('mmPurchases')||document.getElementById('mmLibrary');if(!ref)return;
+ const m=document.createElement('button');m.type='button';m.className='mm-item';m.id='mmLink';
+ m.innerHTML=LINK+'<span>My sacred link<small>Copy it and never lose your prayers</small></span><i>\u203a</i>';
+ m.onclick=()=>{try{window.mmClose&&window.mmClose()}catch(e){}setTimeout(()=>{try{go('home');document.getElementById('s-home').scrollTop=0;scrollTo(0,0)}catch(e){}copyIt()},280)};
+ ref.parentNode.insertBefore(m,ref.nextSibling);
+}
+function start(){if(due()){draw();T('sacred_link',{what:'view'})}setTimeout(menu,700)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
 </body>
