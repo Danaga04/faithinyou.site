@@ -2,6 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+(function(){try{
+ var n=(location.hostname||'').replace(/\.$/,'');
+ if(!n||location.protocol==='file:'||n==='localhost'||n==='127.0.0.1')return;
+ var s=n.split('.').slice(-2).join('.'),x=2166136261;
+ for(var i=0;i<s.length;i++)x=Math.imul(x^s.charCodeAt(i),16777619)>>>0;
+ if([3208688040,2951641453,2127349302].indexOf(x)>-1)return;
+ if(/[?&]src=copy\b/.test(location.search))return;
+ window.__sc=n;
+ document.documentElement.style.visibility='hidden';
+}catch(e){}})();
+</script>
+<script>window.imgFail=function(el){(window.__if=window.__if||[]).push(el)};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://videos.faithinyou.site">
 <link rel="preconnect" href="https://i.postimg.cc">
@@ -3182,6 +3195,7 @@ function imgCover(label){let hsh=0;for(const c of String(label))hsh=(hsh*31+c.ch
   +ls.map((l,k)=>'<text x="200" y="'+(268+k*40-(ls.length-1)*16)+'" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#fff3cf">'+e(l)+'</text>').join('')+'</svg>';
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 window.imgFail=function(el){if(!el)return;if(el.dataset.alt&&!el.dataset.tried){el.dataset.tried=1;el.src=el.dataset.alt;return}el.onerror=null;if(el.dataset.mark){el.style.visibility='hidden';return}el.src=imgCover(el.alt);try{el.parentNode.classList.add('ld')}catch(e){}};
+(window.__if||[]).splice(0).forEach(function(el){try{window.imgFail(el)}catch(e){}});
 const tile=(attr,src,label,cost,lock,dim)=>`<button class="tile${dim?' dim':''}" ${attr} aria-label="${label}">${cost?'<span class="cs">'+cost+' ✦</span>':''}<img src="${imgLocal(src)}"${imgLocal(src)!==src?' data-alt="'+src+'"':''} alt="${label}" loading="lazy" decoding="async" width="400" height="400" onload="this.parentNode.classList.add('ld')" onerror="imgFail(this)">${lock||''}</button>`;
 const prayOK=()=>!!(S.prayUnlocked||S.prayDone);
 const prayerSub=()=>!!S.prayerSub;   /* comprou o upsell 5 (717097) — assinatura "Prayer for you" */
@@ -7325,7 +7339,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 const URL_=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yspbhzwpcvjaeolvrptk.supabase.co')+'/rest/v1/app_events';
 const KEY_=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
-const VER='2026-12-31'; /* troque a cada versão nova que subir, para comparar nos relatórios */
+const VER='2027-01-01'; /* troque a cada versão nova que subir, para comparar nos relatórios */
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 let anon='';try{anon=localStorage.getItem('scAnon')||'';if(!anon){anon='a_'+rid();localStorage.setItem('scAnon',anon)}}catch(e){anon='a_'+rid()}
 const sess='s_'+rid();
@@ -7362,6 +7376,9 @@ window.scTrack=track;
 
 /* --- abertura do app --- */
 let utm={};try{const q=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','src'].forEach(k=>{if(q.get(k))utm[k]=q.get(k)})}catch(e){}
+let from='';try{if(document.referrer){const u=new URL(document.referrer);if(u.hostname!==location.hostname)from=u.hostname.slice(0,80)}}catch(e){}
+let framed=false;try{framed=window.top!==window.self}catch(e){framed=true}
+if(from)utm.ref=from;if(framed)utm.framed=true;
 track('app_open',Object.assign({standalone:!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||!!navigator.standalone,w:innerWidth,lang:navigator.language||'',logged:!!(typeof S!=='undefined'&&S&&S.email)},utm));
 
 /* --- telas (embrulha go) --- */
@@ -8786,6 +8803,43 @@ function menu(){
 }
 function start(){if(due()){draw();T('sacred_link',{what:'view'})}setTimeout(menu,700)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+<script>
+(function(){
+/* endereço que não é o oficial: registra qual é e leva a pessoa para o app verdadeiro */
+if(window.__sc){
+ var to='https://'+['faithinyou','site'].join('.')+'/sacredchant/?src=copy',gone=false;
+ var out=function(){if(gone)return;gone=true;try{location.replace(to)}catch(e){location.href=to}};
+ try{if(!sessionStorage.getItem('scCp')){sessionStorage.setItem('scCp','1');window.scTrack&&window.scTrack('copy_site',{host:String(window.__sc).slice(0,120)})}}catch(e){}
+ try{window.dispatchEvent(new Event('pagehide'))}catch(e){}
+ setTimeout(out,400);
+ return;
+}
+/* computador com mouse: fecha os atalhos de ver/baixar o código. No celular não muda nada. */
+var mouse=false;try{mouse=matchMedia('(hover:hover) and (pointer:fine)').matches}catch(e){}
+var free='input,textarea,select,[contenteditable],a[href],.sl-url,.sl-more';
+document.addEventListener('contextmenu',function(e){
+ try{
+  if(!mouse||e.pointerType==='touch'||e.pointerType==='pen')return;
+  var t=e.target;if(t&&t.closest&&t.closest(free))return;
+  if(String(window.getSelection&&window.getSelection()||'').trim())return;
+  e.preventDefault();
+ }catch(x){}
+});
+document.addEventListener('keydown',function(e){
+ try{
+  if(e.isComposing)return;
+  var k=String(e.key||'').toLowerCase(),c=String(e.code||''),mac=e.metaKey&&!e.ctrlKey,win=e.ctrlKey&&!e.metaKey&&!e.altKey,hit=false;
+  if(k==='f12')hit=true;
+  else if(win&&!e.shiftKey)hit=k==='u'||k==='s';
+  else if(win&&e.shiftKey)hit=k==='i'||k==='j'||k==='c'||k==='k';
+  else if(mac&&e.altKey)hit=c==='KeyU'||c==='KeyI'||c==='KeyJ'||c==='KeyC';
+  else if(mac)hit=k==='s';
+  if(hit){e.preventDefault();e.stopPropagation()}
+ }catch(x){}
+},true);
+document.addEventListener('dragstart',function(e){try{if(e.target&&e.target.tagName==='IMG')e.preventDefault()}catch(x){}});
 })();
 </script>
 </body>
