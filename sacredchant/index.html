@@ -4079,12 +4079,14 @@ function getSupabase() {
 
             // Bloqueio por reembolso/chargeback (produto principal 680704) — verificado no servidor.
             (async () => {
-              let blocked = false;
+              let blocked = false, sure = false;
               try {
                 const { data } = await sbClient.rpc('sc_account_blocked');
-                blocked = data === true;
+                blocked = data === true; sure = data === false;
               } catch (e) { blocked = false; } // falha de rede: nao tranca por engano
-              if (blocked) { let binfo=null; try { const { data: bi } = await sbClient.rpc('sc_block_info'); binfo = bi; } catch (e) {} showBanned(binfo); try { await sbClient.auth.signOut(); } catch (e) {} return; }
+              if (blocked) { let binfo=null; try { const { data: bi } = await sbClient.rpc('sc_block_info'); binfo = bi; } catch (e) {} showBanned(Object.assign({}, binfo || {}, { email: String(user.email || '').toLowerCase() })); try { await sbClient.auth.signOut(); } catch (e) {} return; }
+              // Aparelho com bloqueio guardado: só solta quando o servidor confirma que a conta foi liberada.
+              if (hasBlock()) { if (!sure) return; clearBlock(); }
               // Resultados do servidor são guardados aqui e aplicados DEPOIS de carregar a conta (enterApp troca o S).
               const srv = {};
               try { const { data: ps, error: e1 } = await sbClient.rpc('sc_prayer_active'); if (!e1) srv.prayerSub = (ps === true); } catch (e) {}
@@ -4140,7 +4142,30 @@ function getSupabase() {
   return sbPromise;
 }
 
+function hasBlock(){try{return !!localStorage.getItem('sc-blocked')}catch(e){return false}}
+function clearBlock(){
+  try{localStorage.removeItem('sc-blocked')}catch(e){}
+  try{clearTimeout(window.__blkT);const b=document.getElementById('banned');if(b)b.remove()}catch(e){}
+}
+/* Aparelho com bloqueio guardado: se soubermos o e-mail (link ?email=, bloqueio ou conta deste aparelho),
+   confere de novo no servidor. Liberada no Supabase = entra; ainda bloqueada = continua fechada. */
+function blockedEmail(info){
+  const u=urlEmail();if(u)return u;
+  const m=String(info&&info.email||'').toLowerCase();if(EM.test(m))return m;
+  return rememberedEmail();
+}
+function recheckBlock(info){
+  const em=blockedEmail(info);
+  if(!em){showBanned(info);return}
+  let b=document.getElementById('banned');
+  if(!b){b=document.createElement('div');b.id='banned';document.body.appendChild(b)}
+  b.innerHTML='<div class="bwrap"><h2>One moment, please</h2><p>We are checking your access.</p></div>';
+  b.classList.add('on');
+  window.__blkT=setTimeout(function(){if(hasBlock())showBanned(info)},15000);
+  if(!urlEmail())doLogin(em,null,null,true); /* com e-mail no link, o autoLogin já entra sozinho */
+}
 function showBanned(info){
+  try{clearTimeout(window.__blkT)}catch(e){}
   try{localStorage.setItem('sc-blocked',JSON.stringify(info||{}))}catch(e){}
   try{$('#auth').classList.remove('on');}catch(e){}
   try{document.getElementById('app')?.remove();}catch(e){}
@@ -4497,7 +4522,7 @@ document.addEventListener('DOMContentLoaded', () => {
 /* ENTRA DIRETO no app (visitante), sem muro de login. Se houver sessão salva ou e-mail na URL,
    o login acontece sozinho. O e-mail só é pedido quando a pessoa clica em pegar +10 tokens ou gastar tokens. */
 window.__account=false;window.__pendingAction=null;
-try{var __bk=localStorage.getItem('sc-blocked');if(__bk){var __bi=null;try{__bi=JSON.parse(__bk)}catch(e){}setTimeout(function(){showBanned(__bi)},0)}}catch(e){}
+try{var __bk=localStorage.getItem('sc-blocked');if(__bk){var __bi=null;try{__bi=JSON.parse(__bk)}catch(e){}setTimeout(function(){recheckBlock(__bi)},0)}}catch(e){}
 function loggedIn(){return window.__account===true}
 function showEmailPrompt(reason){try{var n=$('#authReason');if(n){n.textContent=reason||'';n.hidden=!reason}}catch(e){}try{document.body.classList.add('auth-popup')}catch(e){}$('#auth').classList.add('on');try{setTimeout(function(){var m=$('#aMail');if(m)m.focus()},150)}catch(e){}}
 function closeEmailPrompt(){if(document.body.classList.contains('auth-lock'))return;$('#auth').classList.remove('on');try{document.body.classList.remove('auth-popup')}catch(e){}window.__pendingAction=null;}
@@ -7339,7 +7364,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 const URL_=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yspbhzwpcvjaeolvrptk.supabase.co')+'/rest/v1/app_events';
 const KEY_=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
-const VER='2027-01-01'; /* troque a cada versão nova que subir, para comparar nos relatórios */
+const VER='2027-01-02'; /* troque a cada versão nova que subir, para comparar nos relatórios */
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 let anon='';try{anon=localStorage.getItem('scAnon')||'';if(!anon){anon='a_'+rid();localStorage.setItem('scAnon',anon)}}catch(e){anon='a_'+rid()}
 const sess='s_'+rid();
