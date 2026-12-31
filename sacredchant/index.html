@@ -1495,8 +1495,8 @@ const FAQ2=[
   {q:'How does the Family plan work?', a:`Sacred Premium is a shared account for the family: everyone signs in with the same email and shares the plan's benefits and Light Tokens.`},
  ]},
  {g:'Content', items:[
-  {q:'What is included in each plan?', a:`Higher plans unlock more of the Store and more features. Sacred Premium adds the chat with Mark and the entire Store. Each plan card shows exactly what it unlocks.`},
-  {q:'Who is Mark?', a:`Mark is your spiritual companion inside the app — he prays with you, listens, and guides you through the programs. The chat with Mark is part of Sacred Premium (3 ✦ per message).`},
+  {q:'What is included in each plan?', a:`Higher plans unlock more of the Store and more features. Sacred Premium opens the entire Store. The chat with Mark, the 21-day prayer plan, the Healing Prayers and the Prayer Circle are open to everyone, with no plan needed. Each plan card shows exactly what it unlocks.`},
+  {q:'Who is Mark?', a:`Mark is your spiritual companion inside the app — he prays with you, listens, and guides you through the programs. The chat with Mark is open to everyone: your first 48 hours are free, then it uses 3 ✦ per message.`},
  ]},
 ];
 function faqGroupHTML(g){return '<p class="faqx-g">'+g.g+'</p>'+g.items.map(it=>'<details><summary>'+it.q+'</summary><div class="faqx-a">'+it.a+'</div></details>').join('')}
@@ -1547,6 +1547,7 @@ if($('#tutSkip'))$('#tutSkip').onclick=closeTut;
    Liberada só p/ quem comprou o upsell 2 (assinatura $49/mês). Quem não comprou vê quiz -> relatório -> oferta. ===== */
 const HEALTH_URL='https://www.checkout-ds24.com/product/680707';   /* upsell 2 — libera a aba Health */
 const HEALTH_PRICE='$49';
+const PREM_OPEN=true; /* 31/12/2026: Sacred Premium (Accelerator + Mark) grátis para todos */
 const PREMIUM_GATE_AT='2026-12-03T03:00:00Z'; /* contas/visitantes NOVOS a partir daqui: Accelerator (após 3 orações) e Mark (após o teste) pedem o Sacred Premium */
 const HEALTH_GATE_AT='2026-11-15T00:00:00Z'; /* contas criadas a partir daqui precisam comprar o upsell 2 p/ abrir a aba Health; antigas ficam livres */
 function healthOK(){return !!S.health2}
@@ -2534,7 +2535,7 @@ function play(c){spend(PLAY_COST,()=>open(c))}
 const PLANS=[
  {id:'734741',name:'ESSENTIAL',oldPrice:'$9.99',price:'$4.99',tokens:100,best:false,badge:'',monthly:true,yearly:false,cta:'Get Essential',url:'https://www.checkout-ds24.com/product/734741',perks:['2 Store programs unlocked','Secret 12 Words Prayer & The Miracle Prayer','100 Light Tokens every month','Cancel anytime']},
  {id:'734742',name:'BLESSED',oldPrice:'$19.99',price:'$9.99',tokens:600,best:true,badge:'MOST POPULAR',monthly:true,yearly:false,cta:'Get Blessed',url:'https://www.checkout-ds24.com/product/734742',perks:['4 Store programs unlocked','Adds Prayer for Arthritis & Diabetes','600 Light Tokens every month','Cancel anytime']},
- {id:'734743',name:'SACRED PREMIUM',oldPrice:'$29.99',price:'$14.99',tokens:1200,best:false,badge:'EVERYTHING UNLOCKED',monthly:true,yearly:false,cta:'Get Sacred Premium',url:'https://www.checkout-ds24.com/product/734743',perks:['The entire Store unlocked (all programs)','Chat with Mark unlocked (3 ✦ per message)','1,200 Light Tokens every month','Priority support · Cancel anytime']}
+ {id:'734743',name:'SACRED PREMIUM',oldPrice:'$29.99',price:'$14.99',tokens:1200,best:false,badge:'EVERYTHING UNLOCKED',monthly:true,yearly:false,cta:'Get Sacred Premium',url:'https://www.checkout-ds24.com/product/734743',perks:['The entire Store unlocked (all programs)','1,200 Light Tokens every month','Priority support · Cancel anytime']}
 ];
 const BUY_DEFAULT='Choose a plan to add Light Tokens to your account.';
 let buyFocus=null,buyBusy=false,purchaseStarted=false;
@@ -3318,9 +3319,10 @@ const ENTITLE={
 };
 function markTrialActive(){return !!S.markTrialStart && (Date.now()-Number(S.markTrialStart) < 48*36e5)}
 function markTrialLeftH(){return Math.max(0,Math.ceil((48*36e5-(Date.now()-Number(S.markTrialStart||0)))/36e5))}
-const markUnlocked=()=>!!S.markUnlocked || markTrialActive() || (typeof window.premiumOK==='function' && window.premiumOK());
-function startMarkTrial(){S.markTrialStart=Date.now();S.markTrialUsed=true;save();try{if(sbClient)sbClient.auth.updateUser({data:{sc_mark_trial:S.markTrialStart}}).catch(()=>{})}catch(e){}const lk=$('#lk');if(lk)lk.classList.remove('on');if(typeof updateMarkCard==='function')updateMarkCard();try{toast('Your 48-hour Mark trial has started 🎉')}catch(e){}if(window.openMarkChat)window.openMarkChat()}
-function updateMarkCard(){const el=document.querySelector('.mark-card .mark-free');if(el){el.textContent=markTrialActive()?('FREE · '+markTrialLeftH()+'H LEFT'):(markUnlocked()?'3 CREDITS / MESSAGE':'FREE 48H TRIAL');el.style.color='#f0d58a';el.style.background='rgba(224,173,62,.2)'}}
+const markUnlocked=()=>PREM_OPEN || !!S.markUnlocked || markTrialActive() || (typeof window.premiumOK==='function' && window.premiumOK());
+function startMarkTrial(){S.markTrialStart=Date.now();S.markTrialUsed=true;save();try{if(sbClient)sbClient.auth.updateUser({data:{sc_mark_trial:S.markTrialStart}}).catch(()=>{})}catch(e){}const lk=$('#lk');if(lk)lk.classList.remove('on');if(typeof updateMarkCard==='function')updateMarkCard();try{toast('Your 48 free hours with Mark have started 🎉')}catch(e){}if(window.openMarkChat)window.openMarkChat()}
+function markNewcomer(){return !S.markTrialUsed&&!S.markUnlocked&&!(typeof window.premiumOK==='function'&&window.premiumOK())} /* ainda não usou as 48h de mensagens grátis */
+function updateMarkCard(){const el=document.querySelector('.mark-card .mark-free');if(el){el.textContent=markTrialActive()?('FREE · '+markTrialLeftH()+'H LEFT'):(markNewcomer()?'FREE FOR 48 HOURS':'3 CREDITS / MESSAGE');el.style.color='#f0d58a';el.style.background='rgba(224,173,62,.2)'}}
 function applyTier(tier){
  if(!tier||!ENTITLE[tier])return;
  if((TIER_RANK[tier]||0)>(TIER_RANK[S.tier||'none']||0))S.tier=tier;
@@ -3382,7 +3384,7 @@ function renderBilling(){
  const box=$('#billBody');if(!box)return;
  const pl=currentPlan();
  if(!pl){
-  box.innerHTML='<div class="bill-row"><span>Plan</span><b>Free</b></div><div class="bill-row"><span>Light Tokens</span><b>+10 ✦ free every day</b></div><p class="lab" style="font-weight:500;margin:10px 0 0">Unlock Mark and the Store with a plan.</p>';
+  box.innerHTML='<div class="bill-row"><span>Plan</span><b>Free</b></div><div class="bill-row"><span>Light Tokens</span><b>+10 ✦ free every day</b></div><p class="lab" style="font-weight:500;margin:10px 0 0">Open the Store programs with a plan.</p>';
   const nb=document.createElement('button');nb.type='button';nb.className='btn';nb.style.marginTop='10px';nb.textContent='See plans';nb.onclick=()=>openBuy();box.appendChild(nb);
   return;
  }
@@ -3729,13 +3731,13 @@ if($('#skSol'))$('#skSol').onclick=()=>openPrayersDirect('solomon');
 if($('#skJes'))$('#skJes').onclick=()=>openPrayersDirect('jesus');
 function mod(id){
  if(id==='mark'){
-  if(!markUnlocked()){
+  if(!markUnlocked()||markNewcomer()){
    lkCost=0;
    if(!S.markTrialUsed){
     lkAct=()=>startMarkTrial();
     $('#lkH').textContent='Meet Mark — free for 48 hours';
-    $('#lkT').textContent='Mark is your spiritual companion: he prays with you, listens, and guides you through your journey. Try the full chat free for 48 hours — no tokens, no charge. After that, it stays with Sacred Premium.';
-    $('#lkU').hidden=false;$('#lkU').textContent='Start my 48-hour free trial';$('#lkX').textContent='Maybe later';
+    $('#lkT').textContent='Mark is your spiritual companion: he prays with you, listens, and guides you through your journey. Your first 48 hours of messages are free. After that, each message uses 3 ✦. No subscription.';
+    $('#lkU').hidden=false;$('#lkU').textContent='Start talking with Mark';$('#lkX').textContent='Maybe later';
    }else{
     lkAct=()=>{if(window.openPremium)window.openPremium('mark');else openBuy('Unlock the chat with Mark with Sacred Premium.')};
     $('#lkH').textContent='Mark is part of Sacred Premium';
@@ -5469,7 +5471,8 @@ const PC_FREE=1;
    (a vaga fica pra sempre; se remover alguém, a vaga pode ser reusada). */
 const PC_INCLUDED=5, PC_EXTRA_COST=30;
 function pcCap(){return PC_INCLUDED+(Number(st().slots)||0)}
-function pcNeedsSlot(){return pcPro()&&!(window.subActive&&window.subActive('circle'))&&active().length>=pcCap()}
+const PC_UNLIMITED=true; /* 31/12/2026: sem cobrança a partir da 6ª pessoa */
+function pcNeedsSlot(){return !PC_UNLIMITED&&pcPro()&&!(window.subActive&&window.subActive('circle'))&&active().length>=pcCap()}
 const PC_IC={
  health:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7.5 12.5h2.3l1.4-2.4 1.9 3.8 1.3-1.4h2.1"/>',
  peace:'<path d="M3.5 15.5c3.2.2 5.6-1.2 7.1-3.9L13.7 6l1.1 3.6 5.2 1.2-4 3c-1.6 3.7-5 5.7-8.9 5.7H3.5z"/><path d="M15.2 7.6h.01"/>',
@@ -5987,6 +5990,7 @@ const DW1_URL='https://www.checkout-ds24.com/product/'+DW1_PRODUCT_ID;
 const DW1_PRICE='$69';
 const dw1Ready=()=>!/TROQUE/.test(DW1_PRODUCT_ID);
 function circleUntil(){const u=S.prem&&S.prem.circleUntil;const t=u?Date.parse(u):0;return t>Date.now()?t:0}
+/* 31/12/2026: Accelerator e Mark liberados para TODOS. O chat segue usando 3 ✦ por mensagem. */
 const BA_FREE_STEPS=3;
 function premApply(pm){
  if(!pm||typeof pm!=='object')return;
@@ -6001,7 +6005,7 @@ function premGated(){
  try{const t=Number(localStorage.getItem('sc-guest-start'))||Date.now();return t>=Date.parse(PREMIUM_GATE_AT)}catch(e){return true}
 }
 function premLockBA(step){
- if(premiumOK()||!premGated())return false;
+ if(PREM_OPEN||premiumOK()||!premGated())return false;
  if((Number(step)||0)<=BA_FREE_STEPS)return false;
  openPremium('ba');return true;
 }
@@ -6025,6 +6029,7 @@ function premCheckout(base){
 }
 let premSrc='';
 function openPremium(src,person){
+ if(PREM_OPEN)return; /* não vende mais o que já é grátis */
  premSrc=src||'';
  const lapsed=!!(S.prem&&S.prem.had&&!premiumOK());
  const self=person?relOf(person.rel).self:false;
@@ -7364,7 +7369,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 const URL_=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yspbhzwpcvjaeolvrptk.supabase.co')+'/rest/v1/app_events';
 const KEY_=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
-const VER='2027-01-02'; /* troque a cada versão nova que subir, para comparar nos relatórios */
+const VER='2027-01-03'; /* troque a cada versão nova que subir, para comparar nos relatórios */
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 let anon='';try{anon=localStorage.getItem('scAnon')||'';if(!anon){anon='a_'+rid();localStorage.setItem('scAnon',anon)}}catch(e){anon='a_'+rid()}
 const sess='s_'+rid();
